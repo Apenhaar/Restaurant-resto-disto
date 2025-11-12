@@ -13,7 +13,27 @@ namespace Restaurant.Controllers
             _logger = logger;
         }
 
-        public IActionResult Index()
+        public IActionResult HomePage()
+        {
+            return View();
+        }
+
+        public IActionResult Contact()
+        {
+            return View();
+        }
+
+        public IActionResult Inloggen()
+        {
+            return View();
+        }
+
+        public IActionResult Menukaart()
+        {
+            return View();
+        }
+
+        public IActionResult Reserveren()
         {
             return View();
         }
