@@ -28,10 +28,6 @@ namespace Restaurant.Controllers
             return View();
         }
 
-        public IActionResult Menukaart()
-        {
-            return View();
-        }
 
         public IActionResult Reserveren()
         {
