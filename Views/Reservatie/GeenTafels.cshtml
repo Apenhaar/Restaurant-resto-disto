@@ -1,0 +1,25 @@
+﻿@model ReservatieViewModel
+@{
+    ViewData["Title"] = "Geen Tafels";
+}
+
+<h2>Geen tafels beschikbaar</h2>
+
+<p>Op de gekozen datum en tijdslot zijn geen tafels vrij.</p>
+
+@if (Model.AlternatieveTijdsloten?.Any() == true)
+{
+    <h4>Beschikbare alternatieven:</h4>
+    <ul>
+        @foreach (var ts in Model.AlternatieveTijdsloten)
+        {
+            <li>@ts.Naam</li>
+        }
+    </ul>
+}
+else
+{
+    <p>Er zijn geen alternatieve tijdstippen beschikbaar.</p>
+}
+
+<a asp-action="Create" class="btn btn-secondary mt-3">Nieuwe keuze maken</a>

@@ -1,0 +1,52 @@
+﻿namespace Restaurant.Data.Repository
+{
+    public class ReservatieRepository : GenericRepository<Reservatie>, IReservatieRepository
+    {
+        public ReservatieRepository(RestaurantContext context) : base(context)
+        {
+        }
+
+        public async Task<List<Reservatie>> GetReservatieByTimeslotAndDate(
+            int tijdslotId,
+            DateTime datum)
+        {
+            return await _context.Reservaties
+                .Where(r =>
+                    r.TijdSlotId == tijdslotId &&
+                    r.Datum == datum.Date)
+                .ToListAsync();
+        }
+
+        public async Task<List<Tijdslot>> GetAlternatieveTijdslotenAsync(
+            DateTime datum,
+            int aantalPersonen)
+        {
+            // alle tijdsloten ophalen
+            var tijdsloten = await _context.Tijdslots
+                .Where(t => t.Actief)
+                .OrderBy(t => t.Naam)
+                .ToListAsync();
+
+            List<Tijdslot> alternatieven = new();
+
+            foreach (var ts in tijdsloten)
+            {
+                bool heeftVrijeTafel = await _context.Tafels
+                    .Include(t => t.TafelLijsten)
+                        .ThenInclude(tl => tl.Reservatie)
+                    .AnyAsync(t =>
+                        t.Actief &&
+                        t.AantalPersonen >= aantalPersonen &&
+                        !t.TafelLijsten.Any(tl =>
+                            tl.Reservatie.Datum == datum.Date &&
+                            tl.Reservatie.TijdSlotId == ts.Id));
+
+                if (heeftVrijeTafel)
+                    alternatieven.Add(ts);
+            }
+
+            return alternatieven;
+        }
+    }
+
+}

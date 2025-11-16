@@ -1,4 +1,6 @@
 ﻿
+using Restaurant.Models;
+
 namespace Restaurant.Data.UnitOfWork
 {
     public class UnitOfWork : IUnitOfWork
@@ -6,11 +8,31 @@ namespace Restaurant.Data.UnitOfWork
         private readonly RestaurantContext _context;
 
         public IProductRepository Producten { get; }
+        public ITafelRepository Tafels { get; }
+        public IReservatieRepository Reservaties { get; }
+        public IParameterRepository Parameters { get; }
 
-        public UnitOfWork(RestaurantContext context, IProductRepository producten)
+        public IGenericRepository<Tijdslot> Tijdsloten { get; }
+        public IGenericRepository<TafelLijst> TafelLijsten { get; }
+
+        public UnitOfWork(
+            RestaurantContext context, 
+            IProductRepository producten, 
+            ITafelRepository tafels,
+            IReservatieRepository reservaties,
+            IParameterRepository parameters,
+            IGenericRepository<Tijdslot> tijdsloten,
+            IGenericRepository<TafelLijst> tafellijsten)
         {
             _context = context;
+
             Producten = producten;
+
+            Tafels = tafels;
+            Reservaties = reservaties;
+            Parameters = parameters;
+            Tijdsloten = tijdsloten;
+            TafelLijsten = tafellijsten;
         }
 
         public async Task<int> SaveChangesAsync()

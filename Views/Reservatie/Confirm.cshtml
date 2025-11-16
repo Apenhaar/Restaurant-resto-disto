@@ -1,0 +1,28 @@
+﻿@model ReservatieViewModel
+
+@{
+    ViewData["Title"] = "Reservatie bevestigen";
+}
+
+<h2>Bevestig uw reservatie</h2>
+
+<div class="card p-3 mt-3">
+    <p><strong>Datum:</strong> @Model.Datum.ToShortDateString()</p>
+    <p><strong>Tijdslot:</strong> @Model.Tijdsloten.First(t => t.Id == Model.TijdslotId).Naam</p>
+    <p><strong>Aantal personen:</strong> @Model.AantalPersonen</p>
+
+    <h4 class="mt-3">Gekozen tafel</h4>
+    <p><strong>Tafel ID:</strong> @Model.GekozenTafel.Id</p>
+    <p><strong>Capaciteit:</strong> @Model.GekozenTafel.AantalPersonen personen</p>
+    <p><strong>Locatie:</strong> @Model.GekozenTafel.Locatie</p>
+</div>
+
+<form asp-action="Confirm" method="post" class="mt-3">
+    <input type="hidden" asp-for="Datum" />
+    <input type="hidden" asp-for="TijdslotId" />
+    <input type="hidden" asp-for="AantalPersonen" />
+    <input type="hidden" asp-for="Opmerking" />
+    <input type="hidden" asp-for="GekozenTafel.Id" />
+
+    <button type="submit" class="btn btn-success">Reservatie bevestigen</button>
+</form>
