@@ -14,8 +14,7 @@ namespace Restaurant.ViewModels
         public int TijdslotId { get; set; }
 
         public List<TijdslotViewModel>? Tijdsloten { get; set; }
-        public List<TijdslotViewModel>? AlternatieveTijdsloten { get; set; }
-
+  
         [Required]
         [Range(1, 20)]
         [Display(Name = "Aantal personen")]
@@ -23,6 +22,5 @@ namespace Restaurant.ViewModels
 
         public string? Opmerking { get; set; }
 
-        public TafelViewModel? GekozenTafel { get; set; }
     }
 }

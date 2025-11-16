@@ -15,7 +15,6 @@ namespace Restaurant.Configuration
                 .ForMember(dest => dest.HuidigePrijs, opt => opt.Ignore()); // Wordt manueel ingevuld
 
             CreateMap<Tijdslot, TijdslotViewModel>().ReverseMap();
-            CreateMap<Tafel, TafelViewModel>().ReverseMap();
             CreateMap<Reservatie, ReservatieViewModel>().ReverseMap();
 
         }

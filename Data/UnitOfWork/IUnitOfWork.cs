@@ -11,6 +11,7 @@ namespace Restaurant.Data.UnitOfWork
 
         ITafelRepository Tafels { get; }
         IReservatieRepository Reservaties { get; }
+        IParameterRepository Parameters { get; }
 
         IGenericRepository<Tijdslot> Tijdsloten { get; }
         IGenericRepository<TafelLijst> TafelLijsten { get; }

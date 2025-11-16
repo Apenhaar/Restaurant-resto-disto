@@ -37,12 +37,28 @@ namespace Restaurant.Controllers
         [HttpPost]
         public async Task<IActionResult> Create(ReservatieViewModel vm)
         {
+            var minPersonen = await _unitOfWork.Parameters.GetMinPersonenPerReservatie();
+            var maxPersonen = await _unitOfWork.Parameters.GetMaxPersonenPerReservatie();
+
+            if (vm.AantalPersonen < int.Parse(minPersonen.Waarde))
+            {
+                ModelState.AddModelError("", $"Het minimum aantel personen voor een reservatie is {minPersonen.Waarde}");
+                vm.Tijdsloten = await MapTijdslotenAsync();
+                return View(vm);
+            }
+            else if (vm.AantalPersonen > int.Parse(maxPersonen.Waarde)){
+                ModelState.AddModelError("", $"Het maximaal aantel personen voor een reservatie is {maxPersonen.Waarde}");
+                vm.Tijdsloten = await MapTijdslotenAsync();
+                return View(vm);
+            }
+
             if (vm.Datum.Date < DateTime.Today)
             {
                 ModelState.AddModelError("", "De gekozen datum ligt in het verleden.");
                 vm.Tijdsloten = await MapTijdslotenAsync();
                 return View(vm);
             }
+
 
             return RedirectToAction("CheckAvailability", vm);
         }
@@ -97,7 +113,7 @@ namespace Restaurant.Controllers
                 {
                     ModelState.AddModelError("", "Er is geen beschikbare plek voor deze reservatie");
                     vm.Tijdsloten = await MapTijdslotenAsync();
-                    return View(vm);
+                    return View("GeenTafels",vm);
                 }
             }
             else if (!tafels.Any(t => t.MinAantalPersonen <= vm.AantalPersonen &&
@@ -105,9 +121,10 @@ namespace Restaurant.Controllers
             {
                 ModelState.AddModelError("", "Er is geen beschikbare plek voor deze reservatie");
                 vm.Tijdsloten = await MapTijdslotenAsync();
-                return View(vm);
+                return View("GeenTafels",vm);
             }
 
+            vm.Tijdsloten = await MapTijdslotenAsync();
             return View("Confirm", vm);
         }
 
