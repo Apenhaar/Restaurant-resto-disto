@@ -1,25 +1,20 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+﻿using Microsoft.AspNetCore.Identity;
 
 namespace Restaurant.Models
 {
-    public class CustomUser: IdentityUser
+    public class CustomUser : IdentityUser
     {
-        [Key]
-        public int Id { get; set; }
-        public string? Voornaam { get; set; }
-        public string? Achternaam { get; set; }
+        public string Voornaam { get; set; } = "NA";
+        public string Achternaam { get; set; } = "NA";
         public string? Adres { get; set; }
         public string? Huisnummer { get; set; }
         public string? Postcode { get; set; }
         public string? Gemeente { get; set; }
         public bool Actief { get; set; }
 
-        [ForeignKey("Land")]
         public int LandId { get; set; }
 
-        // Navigation properties
         public virtual Land Land { get; set; }
         public virtual ICollection<Reservatie> Reservaties { get; set; } = new List<Reservatie>();
-
     }
 }

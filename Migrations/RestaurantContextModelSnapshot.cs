@@ -244,6 +244,7 @@ namespace Restaurant.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Achternaam")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("Actief")
@@ -309,6 +310,7 @@ namespace Restaurant.Migrations
                         .HasColumnType("nvarchar(256)");
 
                     b.Property<string>("Voornaam")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
