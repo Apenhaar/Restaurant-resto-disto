@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Mvc;
 using Restaurant.Data.UnitOfWork;
 using Restaurant.Models;
@@ -12,6 +13,7 @@ namespace Restaurant.Controllers
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
+        public List<TijdslotViewModel>? Test_Tijdsloten { get; set; }
 
         public ReservatieController(IUnitOfWork unitOfWork, IMapper mapper)
         {
@@ -85,10 +87,12 @@ namespace Restaurant.Controllers
                     t.AantalPersonen >= aantal1 && t.Actief).ToList();
 
                     var tempTafels2 = tafels.Where(t => t.MinAantalPersonen <= aantal2 &&
-                    t.AantalPersonen >= aantal2 && t.Actief).ToList();
+                    t.AantalPersonen >= aantal2 && t.Actief && t != tempTafels1.First()).ToList();
 
-                    tafels[tempTafels1.First().Id].Actief = false;
-                    tafels[tempTafels2.First().Id].Actief = false;
+                    int index1 = tafels.IndexOf(tempTafels1.First());
+                    int index2 = tafels.IndexOf(tempTafels2.First());
+                    tafels[index1].Actief = false;
+                    tafels[index2].Actief = false;
                 }
 
                 else
@@ -96,7 +100,8 @@ namespace Restaurant.Controllers
                     var tempTafels = tafels.Where(t => t.MinAantalPersonen <= reservatie.AantalPersonen &&
                     t.AantalPersonen >= reservatie.AantalPersonen && t.Actief).ToList();
 
-                    tafels[tempTafels.First().Id].Actief = false;
+                    int index = tafels.FindIndex(t => t.Id == tempTafels.First().Id);
+                    tafels[index].Actief = false;
                 }
             }
 
@@ -108,11 +113,11 @@ namespace Restaurant.Controllers
                 var tempTafels1 = tafels.Where(t => t.MinAantalPersonen <= aantal1 &&
                 t.AantalPersonen >= aantal1 && t.Actief).ToList();
                 var tempTafels2 = tafels.Where(t => t.MinAantalPersonen <= aantal2 &&
-                t.AantalPersonen >= aantal2 && t.Actief).ToList();
+                t.AantalPersonen >= aantal2 && t.Actief && t != tempTafels1.First()).ToList();
                 if (tempTafels1.Count == 0 || tempTafels2.Count == 0)
                 {
                     ModelState.AddModelError("", "Er is geen beschikbare plek voor deze reservatie");
-                    vm.Tijdsloten = await MapTijdslotenAsync();
+                    vm.Tijdsloten = Test_Tijdsloten ?? await MapTijdslotenAsync();
                     return View("GeenTafels",vm);
                 }
             }
@@ -120,11 +125,11 @@ namespace Restaurant.Controllers
                 t.AantalPersonen >= vm.AantalPersonen && t.Actief))
             {
                 ModelState.AddModelError("", "Er is geen beschikbare plek voor deze reservatie");
-                vm.Tijdsloten = await MapTijdslotenAsync();
+                vm.Tijdsloten = Test_Tijdsloten ?? await MapTijdslotenAsync();
                 return View("GeenTafels",vm);
             }
 
-            vm.Tijdsloten = await MapTijdslotenAsync();
+            vm.Tijdsloten = Test_Tijdsloten ?? await MapTijdslotenAsync();
             return View("Confirm", vm);
         }
 
@@ -191,7 +196,9 @@ namespace Restaurant.Controllers
         }
 
         private async Task<List<TijdslotViewModel>> MapTijdslotenAsync()
+
         {
+
             var tijdsloten = await _unitOfWork.Tijdsloten.GetAllAsync();
             return _mapper.Map<List<TijdslotViewModel>>(tijdsloten);
         }
