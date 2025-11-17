@@ -1,9 +1,9 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Restaurant.Data;
 using Restaurant.Models;
 using Restaurant.ViewModels;
-using Restaurant.Data;
-using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace Restaurant.Controllers
 {
@@ -36,7 +36,7 @@ namespace Restaurant.Controllers
         }
 
         // --------------------------
-        // GET: Register
+        // GET: Register (stap 1: formulier)
         // --------------------------
         [HttpGet]
         public IActionResult Register()
@@ -49,7 +49,7 @@ namespace Restaurant.Controllers
         }
 
         // --------------------------
-        // POST: Register
+        // POST: Register (stap 1: validatie + email-check + bevestigingspagina)
         // --------------------------
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -57,34 +57,84 @@ namespace Restaurant.Controllers
         {
             if (!ModelState.IsValid)
             {
+                // verplichte velden niet ingevuld → validatiefouten
                 model.Landen = GetLandenSelectList();
                 return View(model);
             }
 
-            var user = new CustomUser
+            // Emailadres bestaat al?
+            var existingUser = await _userManager.FindByEmailAsync(model.Email);
+            if (existingUser != null)
             {
-                UserName = model.Email,
-                Email = model.Email,
-                Voornaam = model.Voornaam,
-                Achternaam = model.Achternaam,
-                LandId = model.LandId,
-                Actief = model.Actief
-            };
-
-            var result = await _userManager.CreateAsync(user, model.Password);
-
-            if (result.Succeeded)
-            {
-                // GEEN AddToRoleAsync totdat rollen 100% bestaan
-                await _signInManager.SignInAsync(user, isPersistent: false);
-                return RedirectToAction("Index", "Home");
+                ModelState.AddModelError("Email", "Dit emailadres is al geregistreerd.");
+                model.Landen = GetLandenSelectList();
+                return View(model);
             }
 
-            foreach (var error in result.Errors)
-                ModelState.AddModelError(string.Empty, error.Description);
+            // Alles ok → toon bevestigingspagina
+            // (hier wordt nog NIETS opgeslagen in de database)
+            return View("RegisterBevestiging", model);
+        }
 
-            model.Landen = GetLandenSelectList();
-            return View(model);
+        // --------------------------
+        // POST: BevestigRegistratie (stap 2: effectief opslaan + rol klant + inloggen)
+        // --------------------------
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> BevestigRegistratie(RegisterViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                // normaal gezien komt dit niet vaak voor, maar we gaan terug naar formulier
+                model.Landen = GetLandenSelectList();
+                return View("Register", model);
+            }
+
+            try
+            {
+                var user = new CustomUser
+                {
+                    UserName = model.Email,
+                    Email = model.Email,
+                    Voornaam = model.Voornaam,
+                    Achternaam = model.Achternaam,
+                    Adres = model.Adres,
+                    Huisnummer = model.Huisnummer,
+                    Postcode = model.Postcode,
+                    Gemeente = model.Gemeente,
+                    LandId = model.LandId,
+                    Actief = model.Actief
+                };
+
+                var result = await _userManager.CreateAsync(user, model.Password);
+
+                if (!result.Succeeded)
+                {
+                    // Systeemfout bij opslaan / identity errors
+                    ModelState.AddModelError(string.Empty, "Er is een fout opgetreden bij het opslaan van uw account.");
+                    foreach (var error in result.Errors)
+                        ModelState.AddModelError(string.Empty, error.Description);
+
+                    model.Landen = GetLandenSelectList();
+                    return View("Register", model);
+                }
+
+                // Rol klant toekennen (use case: rol klant)
+                await _userManager.AddToRoleAsync(user, "Klant");
+
+                // Automatisch inloggen
+                await _signInManager.SignInAsync(user, isPersistent: false);
+
+                // Doorsturen naar reservatieformulier (UseCase 3) - lege view is prima
+                return RedirectToAction("Reserveren", "Home");
+            }
+            catch
+            {
+                // Systeemfout bij opslaan (exception)
+                ModelState.AddModelError(string.Empty, "Er is een onverwachte fout opgetreden bij het opslaan. Probeer later opnieuw.");
+                model.Landen = GetLandenSelectList();
+                return View("Register", model);
+            }
         }
 
         // --------------------------
@@ -131,7 +181,7 @@ namespace Restaurant.Controllers
                 if (!string.IsNullOrEmpty(model.ReturnUrl) && Url.IsLocalUrl(model.ReturnUrl))
                     return Redirect(model.ReturnUrl);
 
-                return RedirectToAction("Index", "Home");
+                return RedirectToAction("HomePage", "Home");
             }
 
             ModelState.AddModelError(string.Empty, "Onjuist wachtwoord.");
@@ -146,7 +196,7 @@ namespace Restaurant.Controllers
         public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("HomePage", "Home");
         }
     }
 }
