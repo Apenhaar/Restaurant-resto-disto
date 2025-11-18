@@ -1,5 +1,5 @@
-﻿
-using Microsoft.Extensions.Options;
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Restaurant.Models;
 
 namespace Restaurant.Data
@@ -12,7 +12,7 @@ namespace Restaurant.Data
 
         // DbSets
         public DbSet<Land> Landen { get; set; }
-        public DbSet<CustomUser> CustomUsers { get; set; }
+
         public DbSet<Status> Statussen { get; set; }
         public DbSet<Tijdslot> Tijdslots { get; set; }
         public DbSet<Reservatie> Reservaties { get; set; }
@@ -31,7 +31,6 @@ namespace Restaurant.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // Configure relationships and constraints
             // Land
             modelBuilder.Entity<Land>(entity =>
             {
@@ -55,16 +54,18 @@ namespace Restaurant.Data
             {
                 entity.ToTable("Reservatie");
 
-                entity.HasOne(r => r.CustomUser)
+                // KlantId moet nu ook int zijn in Reservatie!
+                modelBuilder.Entity<Reservatie>()
+                    .HasOne(r => r.CustomUser)
                     .WithMany(cu => cu.Reservaties)
                     .HasForeignKey(r => r.KlantId)
                     .OnDelete(DeleteBehavior.Restrict);
 
-                entity.HasOne(r => r.Tijdslot)
+                modelBuilder.Entity<Reservatie>()
+                    .HasOne(r => r.Tijdslot)
                     .WithMany(ts => ts.Reservaties)
                     .HasForeignKey(r => r.TijdSlotId)
                     .OnDelete(DeleteBehavior.Restrict);
-
             });
 
             // TafelLijst
