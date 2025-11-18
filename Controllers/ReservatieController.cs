@@ -160,7 +160,8 @@ namespace Restaurant.Controllers
                     AantalPersonen = vm.AantalPersonen,
                     KlantId = GetUserId(),
                     Opmerking = vm.Opmerking,
-                    IsAanwezig = false
+                    IsAanwezig = false,
+                    Betaald = false,
                 };
 
                 await _unitOfWork.Reservaties.AddAsync(reservatie);
