@@ -41,94 +41,101 @@ namespace Restaurant.Controllers
         {
             var minPersonen = await _unitOfWork.Parameters.GetMinPersonenPerReservatie();
             var maxPersonen = await _unitOfWork.Parameters.GetMaxPersonenPerReservatie();
+            var maxDagenVooruitReserveren = await _unitOfWork.Parameters.GetMaxDagenVooruitReserveren();
 
             if (vm.AantalPersonen < int.Parse(minPersonen.Waarde))
             {
-                ModelState.AddModelError("", $"Het minimum aantel personen voor een reservatie is {minPersonen.Waarde}");
-                vm.Tijdsloten = await MapTijdslotenAsync();
-                return View(vm);
+                ModelState.AddModelError("AantalPersonen", $"Het minimum aantel personen voor een reservatie is {minPersonen.Waarde}");
+                
             }
             else if (vm.AantalPersonen > int.Parse(maxPersonen.Waarde)){
-                ModelState.AddModelError("", $"Het maximaal aantel personen voor een reservatie is {maxPersonen.Waarde}");
-                vm.Tijdsloten = await MapTijdslotenAsync();
-                return View(vm);
+                ModelState.AddModelError("AantalPersonen", $"Het maximaal aantel personen voor een reservatie is {maxPersonen.Waarde}");
+                
             }
 
             if (vm.Datum.Date < DateTime.Today)
             {
-                ModelState.AddModelError("", "De gekozen datum ligt in het verleden.");
+                ModelState.AddModelError("Datum", "De gekozen datum ligt in het verleden.");
+
+            } 
+            else if (vm.Datum.Date > DateTime.Now.AddDays(int.Parse(maxDagenVooruitReserveren.Waarde)))
+            {
+                ModelState.AddModelError("Datum", $"U kunt maximaal {maxDagenVooruitReserveren.Waarde} dagen vooraf reserveren.");
+
+            }
+
+            if (ModelState.ErrorCount == 0)
+            {
+                //Checken of reservatie weldegelijk mogelijk is!
+                var tafels = await _unitOfWork
+                   .Tafels
+                   .GetActiveTafels();
+
+                var reservatiesOpMoment = await _unitOfWork
+                    .Reservaties
+                    .GetReservatieByTimeslotAndDate(vm.TijdslotId, vm.Datum);
+
+                //Simuleer toewijzing van tafels om te zien of er nog plek is
+                foreach (var reservatie in reservatiesOpMoment)
+                {
+                    if (reservatie.AantalPersonen > tafels.Max(t => t.AantalPersonen))
+                    {
+                        int aantal1 = reservatie.AantalPersonen - tafels.Max(t => t.AantalPersonen);
+                        int aantal2 = reservatie.AantalPersonen - aantal1;
+
+                        var tempTafels1 = tafels.Where(t => t.MinAantalPersonen <= aantal1 &&
+                        t.AantalPersonen >= aantal1 && t.Actief).ToList();
+
+                        var tempTafels2 = tafels.Where(t => t.MinAantalPersonen <= aantal2 &&
+                        t.AantalPersonen >= aantal2 && t.Actief && t != tempTafels1.First()).ToList();
+
+                        int index1 = tafels.IndexOf(tempTafels1.First());
+                        int index2 = tafels.IndexOf(tempTafels2.First());
+                        tafels[index1].Actief = false;
+                        tafels[index2].Actief = false;
+                    }
+
+                    else
+                    {
+                        var tempTafels = tafels.Where(t => t.MinAantalPersonen <= reservatie.AantalPersonen &&
+                        t.AantalPersonen >= reservatie.AantalPersonen && t.Actief).ToList();
+
+                        int index = tafels.FindIndex(t => t.Id == tempTafels.First().Id);
+                        tafels[index].Actief = false;
+                    }
+                }
+
+                //Check of er nog plek is voor de nieuwe reservatie
+                if (vm.AantalPersonen > tafels.Max(t => t.AantalPersonen))
+                {
+                    int aantal1 = vm.AantalPersonen - tafels.Max(t => t.AantalPersonen);
+                    int aantal2 = vm.AantalPersonen - aantal1;
+                    var tempTafels1 = tafels.Where(t => t.MinAantalPersonen <= aantal1 &&
+                    t.AantalPersonen >= aantal1 && t.Actief).ToList();
+                    var tempTafels2 = tafels.Where(t => t.MinAantalPersonen <= aantal2 &&
+                    t.AantalPersonen >= aantal2 && t.Actief && t != tempTafels1.First()).ToList();
+                    if (tempTafels1.Count == 0 || tempTafels2.Count == 0)
+                    {
+                        ModelState.AddModelError("Beschikbaarheid", "Er is geen beschikbare plek voor deze reservatie");
+                    }
+                }
+                else if (!tafels.Any(t => t.MinAantalPersonen <= vm.AantalPersonen &&
+                    t.AantalPersonen >= vm.AantalPersonen && t.Actief))
+                {
+                    ModelState.AddModelError("Beschikbaarheid", "Er is geen beschikbare plek voor deze reservatie");
+                }
+            }
+            if (ModelState.ErrorCount > 0)
+            {
                 vm.Tijdsloten = await MapTijdslotenAsync();
                 return View(vm);
             }
-
 
             return RedirectToAction("CheckAvailability", vm);
         }
 
         public async Task<IActionResult> CheckAvailability(ReservatieViewModel vm)
         {
-            var tafels = await _unitOfWork
-                .Tafels
-                .GetActiveTafels();
-
-            var reservatiesOpMoment= await _unitOfWork
-                .Reservaties
-                .GetReservatieByTimeslotAndDate(vm.TijdslotId, vm.Datum);
-
-            //Simuleer toewijzing van tafels om te zien of er nog plek is
-            foreach(var reservatie in reservatiesOpMoment)
-            {
-                if(reservatie.AantalPersonen > tafels.Max(t => t.AantalPersonen))
-                {
-                    int aantal1 = reservatie.AantalPersonen - tafels.Max(t => t.AantalPersonen);
-                    int aantal2 = reservatie.AantalPersonen - aantal1;
-
-                    var tempTafels1 = tafels.Where(t => t.MinAantalPersonen <= aantal1 &&
-                    t.AantalPersonen >= aantal1 && t.Actief).ToList();
-
-                    var tempTafels2 = tafels.Where(t => t.MinAantalPersonen <= aantal2 &&
-                    t.AantalPersonen >= aantal2 && t.Actief && t != tempTafels1.First()).ToList();
-
-                    int index1 = tafels.IndexOf(tempTafels1.First());
-                    int index2 = tafels.IndexOf(tempTafels2.First());
-                    tafels[index1].Actief = false;
-                    tafels[index2].Actief = false;
-                }
-
-                else
-                {
-                    var tempTafels = tafels.Where(t => t.MinAantalPersonen <= reservatie.AantalPersonen &&
-                    t.AantalPersonen >= reservatie.AantalPersonen && t.Actief).ToList();
-
-                    int index = tafels.FindIndex(t => t.Id == tempTafels.First().Id);
-                    tafels[index].Actief = false;
-                }
-            }
-
-            //Check of er nog plek is voor de nieuwe reservatie
-            if(vm.AantalPersonen > tafels.Max(t => t.AantalPersonen))
-            {
-                int aantal1 = vm.AantalPersonen - tafels.Max(t => t.AantalPersonen);
-                int aantal2 = vm.AantalPersonen - aantal1;
-                var tempTafels1 = tafels.Where(t => t.MinAantalPersonen <= aantal1 &&
-                t.AantalPersonen >= aantal1 && t.Actief).ToList();
-                var tempTafels2 = tafels.Where(t => t.MinAantalPersonen <= aantal2 &&
-                t.AantalPersonen >= aantal2 && t.Actief && t != tempTafels1.First()).ToList();
-                if (tempTafels1.Count == 0 || tempTafels2.Count == 0)
-                {
-                    ModelState.AddModelError("", "Er is geen beschikbare plek voor deze reservatie");
-                    vm.Tijdsloten = Test_Tijdsloten ?? await MapTijdslotenAsync();
-                    return View("GeenTafels",vm);
-                }
-            }
-            else if (!tafels.Any(t => t.MinAantalPersonen <= vm.AantalPersonen &&
-                t.AantalPersonen >= vm.AantalPersonen && t.Actief))
-            {
-                ModelState.AddModelError("", "Er is geen beschikbare plek voor deze reservatie");
-                vm.Tijdsloten = Test_Tijdsloten ?? await MapTijdslotenAsync();
-                return View("GeenTafels",vm);
-            }
-
             vm.Tijdsloten = Test_Tijdsloten ?? await MapTijdslotenAsync();
             return View("Confirm", vm);
         }

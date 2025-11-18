@@ -33,5 +33,13 @@
     </div>
 
     <button type="submit" class="btn btn-primary mt-4">Beschikbaarheid controleren</button>
-
+    
+    @if (!ViewData.ModelState.ContainsKey("Beschikbaarheid"))
+    {
+        <script>Swal.fire({
+            icon: 'error',
+            title: 'Fout',
+            text: '@ViewData.ModelState.Values.FirstOrDefault()'
+            });</script>
+    }
 </form>

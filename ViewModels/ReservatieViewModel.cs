@@ -16,7 +16,6 @@ namespace Restaurant.ViewModels
         public List<TijdslotViewModel>? Tijdsloten { get; set; }
   
         [Required]
-        [Range(1, 20)]
         [Display(Name = "Aantal personen")]
         public int AantalPersonen { get; set; }
 

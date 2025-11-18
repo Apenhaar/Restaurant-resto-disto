@@ -5,5 +5,6 @@
         Task<Parameter> GetMaxReservaties();
         Task<Parameter> GetMaxPersonenPerReservatie();
         Task<Parameter> GetMinPersonenPerReservatie();
+        Task<Parameter> GetMaxDagenVooruitReserveren();
     }
 }

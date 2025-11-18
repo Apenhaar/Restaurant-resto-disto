@@ -16,6 +16,9 @@
         public async Task<Parameter> GetMinPersonenPerReservatie()
         {
             return await _context.Parameters.FirstAsync(p => p.Naam == "MinPersonenPerReservatie");
+        } public async Task<Parameter> GetMaxDagenVooruitReserveren()
+        {
+            return await _context.Parameters.FirstAsync(p => p.Naam == "MaxDagenVooruitReserveren");
         }   
     }
 }
