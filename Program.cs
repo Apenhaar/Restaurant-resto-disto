@@ -1,10 +1,10 @@
 using AutoMapper;
+using Restaurant.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Restaurant.Data;
-using Restaurant.Models;
 using Restaurant.Data.Repository;
-using Restaurant.Models;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
