@@ -1,0 +1,363 @@
+﻿@model MenuViewModel
+
+@{
+    ViewData["Title"] = "Bestellen";
+}
+
+<style>
+    .aantal-controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .aantal-controls button {
+        width: 35px;
+        height: 35px;
+        padding: 0;
+        font-size: 1.2rem;
+        border-radius: 5px;
+    }
+
+    .aantal-display {
+        width: 50px;
+        text-align: center;
+        font-weight: bold;
+        font-size: 1.1rem;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        padding: 5px;
+    }
+
+    .bestellingen-overzicht {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 30px;
+    }
+
+    body {
+        background: linear-gradient(135deg, var(--color-bg-gradient-start) 0%, var(--color-bg-gradient-end) 80%) !important;
+        background-attachment: fixed !important;
+    }
+
+    body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background: url('/images/FoodAndDrinkDesign.png') repeat;
+        background-size: 600px 600px;
+        opacity: 0.12;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    main, nav, header {
+        position: relative;
+        z-index: 1;
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>🍽️ Bestellen</h2>
+            <p class="text-muted">Kies je gerechten en dranken</p>
+        </div>
+        <div>
+            <a asp-action="MijnBestellingen" class="btn btn-outline-primary">
+                <i class="bi bi-receipt"></i> Alle Bestellingen
+            </a>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs mb-4" id="bestelTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="eten-tab" data-bs-toggle="tab"
+                    data-bs-target="#eten" type="button">
+                🍽️ Eten
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="drinken-tab" data-bs-toggle="tab"
+                    data-bs-target="#drinken" type="button">
+                🍹 Drinken
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="overzicht-tab" data-bs-toggle="tab"
+                    data-bs-target="#overzicht" type="button">
+                📋 Overzicht
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="bestelTabContent">
+
+        <!-- ETEN TAB -->
+        <div class="tab-pane fade show active" id="eten" role="tabpanel">
+            @foreach (var categorie in Model.EtenProducten.GroupBy(p => p.CategorieNaam))
+            {
+                <div class="mb-4">
+                    <h4 class="border-bottom pb-2 text-primary">@categorie.Key</h4>
+
+                    <div class="row g-3">
+                        @foreach (var product in categorie)
+                        {
+                            <div class="col-md-6">
+                                <div class="card h-100 shadow-sm">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <h5 class="mb-0">
+                                                @product.Naam
+                                                @if (product.IsSuggestie)
+                                                {
+                                                    <span class="badge bg-warning text-dark">Suggestie</span>
+                                                }
+                                            </h5>
+                                            <strong class="text-primary fs-5">€@product.HuidigePrijs.ToString("F2")</strong>
+                                        </div>
+
+                                        <p class="card-text small text-muted">@product.Beschrijving</p>
+
+                                        @if (!string.IsNullOrEmpty(product.AllergenenInfo))
+                                        {
+                                            <small class="text-danger">
+                                                ⚠️ @product.AllergenenInfo
+                                            </small>
+                                        }
+                                    </div>
+
+                                    <div class="card-footer bg-white">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <!-- +/- Controls -->
+                                            <div class="aantal-controls">
+                                                <button type="button" class="btn btn-outline-secondary btn-minus"
+                                                        data-product-id="@product.Id">
+                                                    −
+                                                </button>
+                                                <div class="aantal-display" data-product-id="@product.Id">1</div>
+                                                <button type="button" class="btn btn-outline-secondary btn-plus"
+                                                        data-product-id="@product.Id">
+                                                    +
+                                                </button>
+                                            </div>
+
+                                            <!-- Bestel Button -->
+                                            <button type="button" class="btn btn-success bestel-btn"
+                                                    data-product-id="@product.Id"
+                                                    data-product-naam="@product.Naam">
+                                                ✓ Bestellen
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- DRINKEN TAB -->
+        <div class="tab-pane fade" id="drinken" role="tabpanel">
+            @foreach (var categorie in Model.DrinkenProducten.GroupBy(p => p.CategorieNaam))
+            {
+                <div class="mb-4">
+                    <h4 class="border-bottom pb-2 text-info">@categorie.Key</h4>
+
+                    <div class="row g-3">
+                        @foreach (var product in categorie)
+                        {
+                            <div class="col-md-6">
+                                <div class="card h-100 shadow-sm">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <h5 class="mb-0">
+                                                @product.Naam
+                                                @if (product.IsSuggestie)
+                                                {
+                                                    <span class="badge bg-warning text-dark">Suggestie</span>
+                                                }
+                                            </h5>
+                                            <strong class="text-primary fs-5">€@product.HuidigePrijs.ToString("F2")</strong>
+                                        </div>
+
+                                        <p class="card-text small text-muted">@product.Beschrijving</p>
+
+                                        @if (!string.IsNullOrEmpty(product.AllergenenInfo))
+                                        {
+                                            <small class="text-danger">
+                                                ⚠️ @product.AllergenenInfo
+                                            </small>
+                                        }
+                                    </div>
+
+                                    <div class="card-footer bg-white">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <!-- +/- Controls -->
+                                            <div class="aantal-controls">
+                                                <button type="button" class="btn btn-outline-secondary btn-minus"
+                                                        data-product-id="@product.Id">
+                                                    −
+                                                </button>
+                                                <div class="aantal-display" data-product-id="@product.Id">1</div>
+                                                <button type="button" class="btn btn-outline-secondary btn-plus"
+                                                        data-product-id="@product.Id">
+                                                    +
+                                                </button>
+                                            </div>
+
+                                            <!-- Bestel Button -->
+                                            <button type="button" class="btn btn-success bestel-btn"
+                                                    data-product-id="@product.Id"
+                                                    data-product-naam="@product.Naam">
+                                                ✓ Bestellen
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- OVERZICHT TAB -->
+        <div class="tab-pane fade" id="overzicht" role="tabpanel">
+            <div class="bestellingen-overzicht" id="bestellingenOverzicht">
+                <h3 class="mb-4">📋 Jouw bestellingen vandaag</h3>
+                <div id="bestellingenLijst">
+                    <div class="text-center text-muted">
+                        <p>Aan het laden...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast voor feedback -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="successToast" class="toast align-items-center text-white bg-success border-0" role="alert">
+        <div class="d-flex">
+            <div class="toast-body" id="toastMessage">
+                Bestelling toegevoegd!
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+
+            // +/- Buttons
+            $('.btn-plus').click(function() {
+                const productId = $(this).data('product-id');
+                const display = $(`.aantal-display[data-product-id="${productId}"]`);
+                let aantal = parseInt(display.text());
+                if (aantal < 10) {
+                    display.text(aantal + 1);
+                }
+            });
+
+            $('.btn-minus').click(function() {
+                const productId = $(this).data('product-id');
+                const display = $(`.aantal-display[data-product-id="${productId}"]`);
+                let aantal = parseInt(display.text());
+                if (aantal > 1) {
+                    display.text(aantal - 1);
+                }
+            });
+
+            // Bestel button
+            $('.bestel-btn').click(function() {
+                const productId = $(this).data('product-id');
+                const productNaam = $(this).data('product-naam');
+                const aantal = parseInt($(`.aantal-display[data-product-id="${productId}"]`).text());
+
+                $.ajax({
+                    url: '@Url.Action("VoegToe", "Bestelling")',
+                    type: 'POST',
+                    data: {
+                        productId: productId,
+                        aantal: aantal
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            // Toon toast
+                            $('#toastMessage').text(`${aantal}x ${productNaam} toegevoegd!`);
+                            const toast = new bootstrap.Toast($('#successToast')[0]);
+                            toast.show();
+
+                            // Reset aantal
+                            $(`.aantal-display[data-product-id="${productId}"]`).text(1);
+
+                            // Herlaad bestellingen overzicht
+                            laadBestellingen();
+                        } else {
+                            alert('Error: ' + response.message);
+                        }
+                    },
+                    error: function() {
+                        alert('Er ging iets mis. Probeer opnieuw.');
+                    }
+                });
+            });
+
+            // Laad bestellingen overzicht
+            function laadBestellingen() {
+                $.ajax({
+                    url: '@Url.Action("GetHuidigeBestellingen", "Bestelling")',
+                    type: 'GET',
+                    success: function(response) {
+                        if (response.success && response.bestellingen.length > 0) {
+                            renderBestellingen(response.bestellingen);
+                        } else {
+                            $('#bestellingenLijst').html('<div class="text-center text-muted"><p>Je hebt nog niets besteld.</p></div>');
+                        }
+                    },
+                    error: function() {
+                        $('#bestellingenLijst').html('<div class="alert alert-danger">Kan bestellingen niet laden.</div>');
+                    }
+                });
+            }
+
+            // Render bestellingen
+            function renderBestellingen(bestellingen) {
+                let html = '<div class="table-responsive"><table class="table table-hover">';
+                html += '<thead class="table-light">';
+                html += '<tr><th>Product</th><th class="text-center">Aantal</th><th class="text-end">Prijs</th><th class="text-end">Totaal</th></tr>';
+                html += '</thead><tbody>';
+
+                let totaalBedrag = 0;
+
+                bestellingen.forEach(function(bestelling) {
+                    html += '<tr>';
+                    html += `<td><strong>${bestelling.productNaam}</strong></td>`;
+                    html += `<td class="text-center"><span class="badge bg-secondary">${bestelling.aantal}x</span></td>`;
+                    html += `<td class="text-end">€${bestelling.prijs.toFixed(2)}</td>`;
+                    html += `<td class="text-end"><strong>€${bestelling.totaal.toFixed(2)}</strong></td>`;
+                    html += '</tr>';
+
+                    totaalBedrag += bestelling.totaal;
+                });
+
+                html += '</tbody>';
+                html += '<tfoot class="table-light"><tr>';
+                html += '<td colspan="3" class="text-end"><strong>Totaal:</strong></td>';
+                html += `<td class="text-end"><strong class="text-primary fs-5">€${totaalBedrag.toFixed(2)}</strong></td>`;
+                html += '</tr></tfoot>';
+                html += '</table></div>';
+
+                $('#bestellingenLijst').html(html);
+            }
+
+            // Laad bestellingen bij page load
+            laadBestellingen();
+        });
+    </script>
+}
