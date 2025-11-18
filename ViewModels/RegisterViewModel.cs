@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace Restaurant.ViewModels
 {
@@ -21,8 +22,21 @@ namespace Restaurant.ViewModels
         public string Achternaam { get; set; }
 
         [Required]
+        public string Adres { get; set; }
+
+        [Required]
+        public string Huisnummer { get; set; }
+
+        [Required]
+        public string Postcode { get; set; }
+
+        [Required]
+        public string Gemeente { get; set; }
+
+        [Required]
         public int LandId { get; set; }
 
+        // Voor de dropdown
         public IEnumerable<SelectListItem>? Landen { get; set; }
 
         public bool Actief { get; set; } = true;
