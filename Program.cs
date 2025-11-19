@@ -12,6 +12,8 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<IBestellingRepository, BestellingRepository>();
+builder.Services.AddScoped<IStatusRepository, StatusRepository>();
 
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
@@ -21,7 +23,7 @@ builder.Services.AddDbContext<RestaurantContext>(options =>
 
 // Identity: gebruik IdentityRole (string key)
 builder.Services.AddIdentity<CustomUser, IdentityRole>()
-    .AddEntityFrameworkStores<RestaurantContext>()
+    .AddEntityFrameworkStores<RestaurantContext>();
     .AddDefaultTokenProviders();
 
 builder.Services.ConfigureApplicationCookie(options =>

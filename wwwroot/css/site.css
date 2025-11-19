@@ -63,7 +63,30 @@ body {
 
 nav {
     background-color: var(--color-primary-orange);
+    
 }
+
+header {
+    
+    border-bottom: 1px solid var(--color-primary-blue) !important;
+}
+
+footer {
+    background-color: var(--color-bg-card) !important;
+    border-top: 1px solid var(--color-primary-blue) !important;
+    color: var(--color-text-primary) !important;
+    text-decoration-style: solid;
+}
+
+    footer a {
+        color: var(--color-text-dark) !important;
+    }
+
+    footer * {
+        color: var(--color-text-dark) !important;
+    }
+
+
 
 .herocontainer {
     background: linear-gradient(var(--color-bg-overlay), var(--color-bg-overlay)), url('/images/hero.jpg');
@@ -81,43 +104,47 @@ nav {
    ============================================ */
 /* Tabs styling */
 .nav-tabs {
-    border-bottom: 3px solid var(--color-primary-blue);
+    border-bottom: 1px solid var(--color-primary-blue);
 }
 
     .nav-tabs .nav-link {
         color: var(--color-primary-blue);
         font-weight: 600;
-        border: 2px solid transparent;
-        border-radius: 10px 10px 0 0;
+        border: 1px solid transparent;
+        border-radius: 12px 12px 0 0;
         padding: 12px 24px;
-        margin: 0 5px;
-        transition: all 0.3s ease;
+        border-color: var(--color-primary-blue) var(--color-primary-blue) transparent;
+        background-color: var(--color-bg-card);
+        border-bottom: 1px solid
     }
 
         .nav-tabs .nav-link:hover {
-            background-color: var(--color-primary-blue-lighter);
+            background-color: var(--color-primary-blue-light);
             color: var(--color-primary-blue-dark);
             border-color: var(--color-primary-blue) var(--color-primary-blue) transparent;
+            border-bottom: 1px solid
         }
 
         .nav-tabs .nav-link.active {
             background-color: var(--color-primary-blue);
             color: white;
             border-color: var(--color-primary-blue) var(--color-primary-blue) transparent;
+            
             font-weight: 700;
         }
 
 /* Menu cards styling */
 .menu-card {
-    border: 2px solid var(--color-primary-blue-light);
     border-radius: 12px;
+    border: 1px solid transparent;
+    border-color: var(--color-primary-blue) ;
     background-color: var(--color-bg-card);
     transition: all 0.3s ease;
-    box-shadow: 0 2px 8px var(--shadow-light);
+    
 }
 
     .menu-card:hover {
-        transform: translateY(-5px);
+        
         box-shadow: 0 8px 20px var(--shadow-medium);
         border-color: var(--color-primary-blue);
         background-color: var(--color-bg-card-hover);
@@ -133,6 +160,13 @@ nav {
         font-size: 0.95rem;
     }
 
+#MenukaartContainer {
+    background-color: var(--color-bg-card);
+    border-radius: 12px;
+    color: var(--color-text-primary) !important;
+    border: 1px solid var(--color-primary-blue) !important;
+    
+}
 /* Prijs styling */
 .menu-prijs {
     color: var(--color-primary-blue);
@@ -156,17 +190,28 @@ nav {
     color: var(--color-warning-text);
 }
 
-/* Categorie headers */
 .menu-categorie-header {
     color: var(--color-text-primary);
-    border-bottom: 3px solid var(--color-primary-blue) !important;
-    padding-bottom: 10px;
+    border: 1px solid var(--color-primary-blue) !important;
+    border-radius: 12px;
+    padding: 15px 10px; /* Gelijke padding top/bottom */
     margin-bottom: 20px;
     font-weight: 700;
+    background-color: var(--color-bg-card);
+    /* Centreren */
+    display: flex;
+    justify-content: center; /* Horizontaal */
+    align-items: center; /* Verticaal */
+    min-height: 50px; /* Optioneel: minimum hoogte */
 }
 
 /* Icons in tabs */
 .nav-tabs .nav-link i {
     margin-right: 8px;
     font-size: 1.1rem;
+}
+
+.etendrinken {
+    background: url('/images/FoodAndDrinkDesign.svg');
+    background-size:auto
 }
