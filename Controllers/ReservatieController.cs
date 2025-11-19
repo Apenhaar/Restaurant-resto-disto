@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Restaurant.Data.UnitOfWork;
 using Restaurant.Models;
 using Restaurant.ViewModels;
+using Microsoft.AspNetCore.Identity;
 
 namespace Restaurant.Controllers
 {
@@ -13,12 +14,15 @@ namespace Restaurant.Controllers
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
+        UserManager<CustomUser> _userManager;
         public List<TijdslotViewModel>? Test_Tijdsloten { get; set; }
 
-        public ReservatieController(IUnitOfWork unitOfWork, IMapper mapper)
+        public ReservatieController(IUnitOfWork unitOfWork, IMapper mapper, UserManager<CustomUser> userManager)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
+            _userManager = userManager;
+
         }
 
         // Stap 1: Formulier
@@ -64,8 +68,7 @@ namespace Restaurant.Controllers
 
             }
 
-            if (ModelState.ErrorCount == 0)
-            {
+            
                 //Checken of reservatie weldegelijk mogelijk is!
                 var tafels = await _unitOfWork
                    .Tafels
@@ -124,14 +127,19 @@ namespace Restaurant.Controllers
                 {
                     ModelState.AddModelError("Beschikbaarheid", "Er is geen beschikbare plek voor deze reservatie");
                 }
-            }
+            
             if (ModelState.ErrorCount > 0)
             {
+                if (ModelState.ContainsKey("Beschikbaarheid"))
+                {
+                    TempData["BeschikbaarheidError"] = ModelState["Beschikbaarheid"].Errors.First().ErrorMessage;
+                }
                 vm.Tijdsloten = await MapTijdslotenAsync();
                 return View(vm);
             }
 
-            return RedirectToAction("CheckAvailability", vm);
+            vm.Tijdsloten = await MapTijdslotenAsync();
+            return View("Confirm", vm);
         }
 
         public async Task<IActionResult> CheckAvailability(ReservatieViewModel vm)
@@ -147,6 +155,7 @@ namespace Restaurant.Controllers
             if (!ModelState.IsValid)
             {
                 vm.Tijdsloten = await MapTijdslotenAsync();
+                ModelState.AddModelError("", "Model state is niet valid.");
                 return View(vm);
             }
 
@@ -155,13 +164,15 @@ namespace Restaurant.Controllers
                 // Reservatie aanmaken
                 var reservatie = new Reservatie
                 {
-                    Datum = vm.Datum,
                     TijdSlotId = vm.TijdslotId,
-                    AantalPersonen = vm.AantalPersonen,
-                    KlantId = GetUserId(),
                     Opmerking = vm.Opmerking,
-                    IsAanwezig = false,
+                    KlantId = GetUserId(),
+                    Datum = vm.Datum,
+                    AantalPersonen = vm.AantalPersonen,
                     Betaald = false,
+                    IsAanwezig = false,
+                    
+
                 };
 
                 await _unitOfWork.Reservaties.AddAsync(reservatie);
@@ -189,7 +200,7 @@ namespace Restaurant.Controllers
                 return NotFound();
 
             var vm = _mapper.Map<ReservatieViewModel>(reservatie);
-
+            vm.Tijdsloten = Test_Tijdsloten ?? await MapTijdslotenAsync();
             return View(vm);
         }
 
@@ -200,7 +211,7 @@ namespace Restaurant.Controllers
 
         private string GetUserId()
         {
-            return User.Claims.First(c => c.Type == "id").Value;
+            return _userManager.GetUserId(User);
         }
 
         private async Task<List<TijdslotViewModel>> MapTijdslotenAsync()

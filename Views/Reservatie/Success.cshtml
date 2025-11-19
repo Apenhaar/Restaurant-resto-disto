@@ -11,8 +11,8 @@
 <div class="card p-3 mt-3">
     <p><strong>Reservatienummer:</strong> @Model.Id</p>
     <p><strong>Datum:</strong> @Model.Datum.ToShortDateString()</p>
-    <p><strong>Tijdslot:</strong> @Model.TijdslotId</p>
+    <p><strong>Tijdslot:</strong> @Model.Tijdsloten.First(t => t.Id == Model.TijdslotId).Naam</p>
     <p><strong>Aantal personen:</strong> @Model.AantalPersonen</p>
 </div>
 
-<a asp-controller="Home" asp-action="Index" class="btn btn-primary mt-3">Terug naar home</a>
+<a asp-controller="Home" asp-action="HomePage" class="btn btn-primary mt-3">Terug naar home</a>
