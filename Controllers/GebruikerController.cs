@@ -85,6 +85,22 @@ namespace Restaurant.Controllers
         {
             if (!ModelState.IsValid)
             {
+                //  HIER: automatisch rol "Klant" geven
+                var roleResult = await _userManager.AddToRoleAsync(user, "Klant");
+
+                if (!roleResult.Succeeded)
+                {
+                    // Als het toewijzen van de rol mislukt → fouten tonen
+                    foreach (var error in roleResult.Errors)
+                        ModelState.AddModelError(string.Empty, error.Description);
+
+                    model.Landen = GetLandenSelectList();
+                    return View(model);
+                }
+
+                // automatisch inloggen
+                await _signInManager.SignInAsync(user, isPersistent: false);
+                return RedirectToAction("HomePage", "Home");
                 // normaal gezien komt dit niet vaak voor, maar we gaan terug naar formulier
                 model.Landen = GetLandenSelectList();
                 return View("Register", model);
