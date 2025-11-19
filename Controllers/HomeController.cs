@@ -29,11 +29,10 @@ namespace Restaurant.Controllers
             return View();
         }
 
-        public IActionResult Inloggen()
+        public IActionResult Inloggen(string? returnUrl = null)
         {
-            return View();
+            return RedirectToAction("Login", "Gebruiker", new { returnUrl });
         }
-
 
         public IActionResult Reserveren()
         {
@@ -45,7 +44,7 @@ namespace Restaurant.Controllers
             return View();
         }
 
-        // ✔ PERSOONLIJKE PAGINA — enkel voor ingelogde gebruikers
+        // PERSOONLIJKE PAGINA — enkel voor ingelogde gebruikers
         [Authorize]
         public async Task<IActionResult> Profiel()
         {
@@ -57,7 +56,7 @@ namespace Restaurant.Controllers
             return View(user);
         }
 
-        // ✔ Error page
+        //  Error page
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {
