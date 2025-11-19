@@ -10,11 +10,6 @@
         public ITafelRepository Tafels { get; }
         public IReservatieRepository Reservaties { get; }
         public IParameterRepository Parameters { get; }
-
-        public UnitOfWork(RestaurantContext context,
-            IProductRepository producten,
-            IBestellingRepository bestellingen,
-            IStatusRepository statussen)
         public IGenericRepository<Tijdslot> Tijdsloten { get; }
         public IGenericRepository<TafelLijst> TafelLijsten { get; }
 
@@ -24,6 +19,8 @@
             ITafelRepository tafels,
             IReservatieRepository reservaties,
             IParameterRepository parameters,
+            IBestellingRepository bestellingen,
+            IStatusRepository statussen,
             IGenericRepository<Tijdslot> tijdsloten,
             IGenericRepository<TafelLijst> tafellijsten)
         {

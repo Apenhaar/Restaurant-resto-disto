@@ -107,7 +107,8 @@ namespace Restaurant.Controllers
                         tafels[index].Actief = false;
                     }
                 }
-
+            if (ModelState.ErrorCount == 0)
+            {
                 //Check of er nog plek is voor de nieuwe reservatie
                 if (vm.AantalPersonen > tafels.Max(t => t.AantalPersonen))
                 {
@@ -127,7 +128,7 @@ namespace Restaurant.Controllers
                 {
                     ModelState.AddModelError("Beschikbaarheid", "Er is geen beschikbare plek voor deze reservatie");
                 }
-            
+            }
             if (ModelState.ErrorCount > 0)
             {
                 if (ModelState.ContainsKey("Beschikbaarheid"))
