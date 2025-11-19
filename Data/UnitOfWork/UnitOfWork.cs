@@ -1,17 +1,20 @@
-﻿
-using Restaurant.Models;
-
-namespace Restaurant.Data.UnitOfWork
+﻿namespace Restaurant.Data.UnitOfWork
 {
     public class UnitOfWork : IUnitOfWork
     {
         private readonly RestaurantContext _context;
 
         public IProductRepository Producten { get; }
+        public IBestellingRepository Bestellingen { get; }
+        public IStatusRepository Statussen { get; }
         public ITafelRepository Tafels { get; }
         public IReservatieRepository Reservaties { get; }
         public IParameterRepository Parameters { get; }
 
+        public UnitOfWork(RestaurantContext context,
+            IProductRepository producten,
+            IBestellingRepository bestellingen,
+            IStatusRepository statussen)
         public IGenericRepository<Tijdslot> Tijdsloten { get; }
         public IGenericRepository<TafelLijst> TafelLijsten { get; }
 
@@ -27,6 +30,8 @@ namespace Restaurant.Data.UnitOfWork
             _context = context;
 
             Producten = producten;
+            Bestellingen = bestellingen;
+            Statussen = statussen;
 
             Tafels = tafels;
             Reservaties = reservaties;

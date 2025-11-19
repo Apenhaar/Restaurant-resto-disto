@@ -1,12 +1,10 @@
-﻿
-
-using Restaurant.Models;
-
-namespace Restaurant.Data.UnitOfWork
+﻿namespace Restaurant.Data.UnitOfWork
 {
     public interface IUnitOfWork
     {
         IProductRepository Producten { get; }
+        IBestellingRepository Bestellingen { get; }
+        IStatusRepository Statussen { get; }
 
 
         ITafelRepository Tafels { get; }

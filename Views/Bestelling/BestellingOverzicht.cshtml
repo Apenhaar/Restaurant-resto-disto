@@ -1,0 +1,158 @@
+﻿@model List<BestellingOverzichtViewModel>
+
+@{
+    ViewData["Title"] = "Mijn Bestellingen";
+    var totaalBedrag = Model.Sum(b => b.Totaal);
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>📋 Mijn Bestellingen</h2>
+            <p class="text-muted">Volledig overzicht van al je bestellingen</p>
+        </div>
+        <div>
+            <a asp-action="Bestellen" class="btn btn-primary">
+                ← Terug naar Bestellen
+            </a>
+        </div>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="row">
+            <div class="col-lg-8">
+
+                <!-- ETEN -->
+                @if (Model.Any(b => b.TypeNaam == "Eten"))
+                {
+                    <div class="card mb-4">
+                        <div class="card-header bg-primary text-white">
+                            <h4 class="mb-0">🍽️ Eten</h4>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Product</th>
+                                            <th class="text-center">Aantal</th>
+                                            <th class="text-end">Prijs</th>
+                                            <th class="text-center">Status</th>
+                                            <th class="text-center">Tijd</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var bestelling in Model.Where(b => b.TypeNaam == "Eten"))
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <strong>@bestelling.ProductNaam</strong>
+                                                    <br />
+                                                    <small class="text-muted">@bestelling.CategorieNaam</small>
+                                                </td>
+                                                <td class="text-center">
+                                                    <span class="badge bg-secondary">@bestelling.Aantal x</span>
+                                                </td>
+                                                <td class="text-end">
+                                                    <strong>€@bestelling.Totaal.ToString("F2")</strong>
+                                                </td>
+                                                <td class="text-center">
+                                                    <span class="badge bg-info">@bestelling.StatusNaam</span>
+                                                </td>
+                                                <td class="text-center">
+                                                    <small>@bestelling.TijdstipBestelling.ToString("HH:mm")</small>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <!-- DRINKEN -->
+                @if (Model.Any(b => b.TypeNaam == "Dranken"))
+                {
+                    <div class="card mb-4">
+                        <div class="card-header bg-info text-white">
+                            <h4 class="mb-0">🍹 Drinken</h4>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Product</th>
+                                            <th class="text-center">Aantal</th>
+                                            <th class="text-end">Prijs</th>
+                                            <th class="text-center">Status</th>
+                                            <th class="text-center">Tijd</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var bestelling in Model.Where(b => b.TypeNaam == "Dranken"))
+                                        {
+                                            <tr>
+                                                <td>
+                                                    <strong>@bestelling.ProductNaam</strong>
+                                                    <br />
+                                                    <small class="text-muted">@bestelling.CategorieNaam</small>
+                                                </td>
+                                                <td class="text-center">
+                                                    <span class="badge bg-secondary">@bestelling.Aantal x</span>
+                                                </td>
+                                                <td class="text-end">
+                                                    <strong>€@bestelling.Totaal.ToString("F2")</strong>
+                                                </td>
+                                                <td class="text-center">
+                                                    <span class="badge bg-info">@bestelling.StatusNaam</span>
+                                                </td>
+                                                <td class="text-center">
+                                                    <small>@bestelling.TijdstipBestelling.ToString("HH:mm")</small>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <!-- TOTAAL SIDEBAR -->
+            <div class="col-lg-4">
+                <div class="card shadow sticky-top" style="top: 20px;">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0">💰 Totaal</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-3 pb-3 border-bottom">
+                            <span>Totaal items:</span>
+                            <strong>@Model.Sum(b => b.Aantal)</strong>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-4">
+                            <span class="fw-bold fs-5">Totaal:</span>
+                            <strong class="fs-3 text-primary">€@totaalBedrag.ToString("F2")</strong>
+                        </div>
+
+                        <a asp-action="Bestellen" class="btn btn-primary w-100">
+                            + Meer Bestellen
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <h4>Nog geen bestellingen</h4>
+            <p>Je hebt nog niets besteld.</p>
+            <a asp-action="Bestellen" class="btn btn-primary">Start met Bestellen</a>
+        </div>
+    }
+</div>

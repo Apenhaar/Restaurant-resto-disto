@@ -18,6 +18,8 @@ builder.Services.AddScoped<IParameterRepository, ParameterRepository>();
 builder.Services.AddScoped<IReservatieRepository, ReservatieRepository>();
 builder.Services.AddScoped<IGenericRepository<Tijdslot>, GenericRepository<Tijdslot>>();
 builder.Services.AddScoped<IGenericRepository<TafelLijst>, GenericRepository<TafelLijst>>();
+builder.Services.AddScoped<IBestellingRepository, BestellingRepository>();
+builder.Services.AddScoped<IStatusRepository, StatusRepository>();
 
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
@@ -33,7 +35,7 @@ builder.Services.AddIdentity<CustomUser, IdentityRole>()
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Gebruiker/Login";
-    options.AccessDeniedPath = "/Home/Index";
+    options.AccessDeniedPath = "/Home/HomePage";
 });
 
 var app = builder.Build();
