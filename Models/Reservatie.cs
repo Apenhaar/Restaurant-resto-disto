@@ -11,7 +11,7 @@ namespace Restaurant.Models
         public string KlantId { get; set; }
 
         [Column(TypeName = "date")]
-        public DateTime? Datum { get; set; }
+        public DateTime Datum { get; set; }
 
         public int AantalPersonen { get; set; }
 
@@ -19,13 +19,13 @@ namespace Restaurant.Models
         public int TijdSlotId { get; set; }
 
         public string? Opmerking { get; set; }
-        public bool Bestaald { get; set; }
+        public bool Betaald { get; set; }
         public bool IsAanwezig { get; set; }
 
         [Column(TypeName = "date")]
         public DateTime? WelkomstmailVerstuurdOp { get; set; }
 
-        public int EvaluatieAantalSterren { get; set; }
+        public int? EvaluatieAantalSterren { get; set; }
         public string? EvaluatieOpmerkingen { get; set; }
 
         // Navigation properties

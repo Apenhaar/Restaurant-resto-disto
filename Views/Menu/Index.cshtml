@@ -3,9 +3,37 @@
 @{
     ViewData["Title"] = "Menu";
 }
+<style>
+    body {
+        background: linear-gradient(135deg, var(--color-bg-gradient-start) 0%, var(--color-bg-gradient-end) 80%) !important;
+        background-attachment: fixed !important;
+    }
 
-<div class="container mt-4">
-    <div class="text-center mb-4">
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: url('/images/FoodAndDrinkDesign.png') repeat;
+            background-size: 600px 600px;
+            opacity: 0.12;
+            
+            pointer-events: none;
+            z-index: 0;
+        }
+
+    main, nav, header {
+        position: relative;
+        z-index: 1;
+    }
+
+
+</style>
+
+
+
+
+<div class="container mt-4" id="etendrinken">
+    <div class="text-center mb-4" id="MenukaartContainer">
         <h1>Menukaart</h1>
         <p class="lead text-muted">Ontdek onze selectie</p>
     </div>
@@ -50,7 +78,7 @@
 
                                         <p class="card-text">@product.Beschrijving</p>
 
-                                        @if (!string.IsNullOrEmpty(product.AllergenenInfo))
+                                        @if (!string.IsNullOrEmpty(product.AllergenenInfo) && product.AllergenenInfo != "Geen")
                                         {
                                             <small class="text-danger">
                                                 Allergenen: @product.AllergenenInfo
@@ -90,7 +118,7 @@
 
                                         <p class="card-text">@product.Beschrijving</p>
 
-                                        @if (!string.IsNullOrEmpty(product.AllergenenInfo))
+                                        @if (!string.IsNullOrEmpty(product.AllergenenInfo) && product.AllergenenInfo != "Geen")
                                         {
                                             <small class="text-danger">
                                                 Allergenen: @product.AllergenenInfo

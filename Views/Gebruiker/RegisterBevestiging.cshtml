@@ -1,0 +1,52 @@
+﻿@model Restaurant.ViewModels.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Registratie bevestigen";
+}
+
+<h2>Bevestig uw gegevens</h2>
+
+<p>Controleer uw gegevens voordat u verdergaat.</p>
+
+<dl class="row">
+    <dt class="col-sm-3">Voornaam</dt>
+    <dd class="col-sm-9">@Model.Voornaam</dd>
+
+    <dt class="col-sm-3">Achternaam</dt>
+    <dd class="col-sm-9">@Model.Achternaam</dd>
+
+    <dt class="col-sm-3">Adres</dt>
+    <dd class="col-sm-9">@Model.Adres @Model.Huisnummer</dd>
+
+    <dt class="col-sm-3">Postcode / Gemeente</dt>
+    <dd class="col-sm-9">@Model.Postcode @Model.Gemeente</dd>
+
+    <dt class="col-sm-3">Land</dt>
+    <dd class="col-sm-9">
+        <!-- Landnaam tonen is optioneel, want we hebben alleen LandId in model.
+             Voor nu tonen we gewoon LandId, of je vult die zelf aan. -->
+        @Model.LandId
+    </dd>
+
+    <dt class="col-sm-3">Email</dt>
+    <dd class="col-sm-9">@Model.Email</dd>
+</dl>
+
+<form asp-action="BevestigRegistratie" method="post">
+    @Html.AntiForgeryToken()
+
+    @* alle velden als hidden zodat we ze terug meekrijgen *@
+    <input type="hidden" asp-for="Voornaam" />
+    <input type="hidden" asp-for="Achternaam" />
+    <input type="hidden" asp-for="Adres" />
+    <input type="hidden" asp-for="Huisnummer" />
+    <input type="hidden" asp-for="Postcode" />
+    <input type="hidden" asp-for="Gemeente" />
+    <input type="hidden" asp-for="LandId" />
+    <input type="hidden" asp-for="Email" />
+    <input type="hidden" asp-for="Password" />
+    <input type="hidden" asp-for="ConfirmPassword" />
+    <input type="hidden" asp-for="Actief" />
+
+    <button type="submit" class="btn btn-primary">Volgende</button>
+</form>
