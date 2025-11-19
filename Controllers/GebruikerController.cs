@@ -1,9 +1,10 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Restaurant.Data;
 using Restaurant.Models;
 using Restaurant.ViewModels;
-using Restaurant.Data;
-using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace Restaurant.Controllers
 {
@@ -12,15 +13,18 @@ namespace Restaurant.Controllers
         private readonly UserManager<CustomUser> _userManager;
         private readonly SignInManager<CustomUser> _signInManager;
         private readonly RestaurantContext _context;
+        private readonly IMapper _mapper;
 
         public GebruikerController(
             UserManager<CustomUser> userManager,
             SignInManager<CustomUser> signInManager,
-            RestaurantContext context)
+            RestaurantContext context,
+            IMapper mapper)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _context = context;
+            _mapper = mapper;
         }
 
         private IEnumerable<SelectListItem> GetLandenSelectList()
@@ -61,26 +65,27 @@ namespace Restaurant.Controllers
                 return View(model);
             }
 
-            var user = new CustomUser
+            // Emailadres bestaat al?
+            var existingUser = await _userManager.FindByEmailAsync(model.Email);
+            if (existingUser != null)
             {
-                UserName = model.Email,
-                Email = model.Email,
-                Voornaam = model.Voornaam,
-                Achternaam = model.Achternaam,
-                LandId = model.LandId,
-                Actief = model.Actief
-            };
+                ModelState.AddModelError("Email", "Dit emailadres is al geregistreerd.");
+                model.Landen = GetLandenSelectList();
+                return View(model);
+            }
+
+            // ⭐ AutoMapper doet de mapping naar CustomUser
+            var user = _mapper.Map<CustomUser>(model);
 
             var result = await _userManager.CreateAsync(user, model.Password);
 
             if (result.Succeeded)
             {
-                //  HIER: automatisch rol "Klant" geven
+                // automatisch rol "Klant" geven
                 var roleResult = await _userManager.AddToRoleAsync(user, "Klant");
 
                 if (!roleResult.Succeeded)
                 {
-                    // Als het toewijzen van de rol mislukt → fouten tonen
                     foreach (var error in roleResult.Errors)
                         ModelState.AddModelError(string.Empty, error.Description);
 
