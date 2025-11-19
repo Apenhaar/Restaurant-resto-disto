@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -8,21 +9,24 @@ using Restaurant.ViewModels;
 
 namespace Restaurant.Controllers
 {
-   // [Authorize(Roles = "Eigenaar")]
+    // [Authorize(Roles = "Eigenaar")]
     public class AccountBeheerController : Controller
     {
         private readonly UserManager<CustomUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly RestaurantContext _context;
+        private readonly IMapper _mapper;
 
         public AccountBeheerController(
             UserManager<CustomUser> userManager,
             RoleManager<IdentityRole> roleManager,
-            RestaurantContext context)
+            RestaurantContext context,
+            IMapper mapper)
         {
             _userManager = userManager;
             _roleManager = roleManager;
             _context = context;
+            _mapper = mapper;
         }
 
         private async Task<List<MedewerkerListViewModel>> BouwGebruikerLijstAsync()
@@ -120,15 +124,7 @@ namespace Restaurant.Controllers
                 return View("Edit", model);
             }
 
-            var user = new CustomUser
-            {
-                UserName = model.Email,
-                Email = model.Email,
-                Voornaam = model.Voornaam,
-                Achternaam = model.Achternaam,
-                Actief = model.Actief,
-                LandId = model.LandId
-            };
+            var user = _mapper.Map<CustomUser>(model);
 
             IdentityResult result;
             try
@@ -154,10 +150,10 @@ namespace Restaurant.Controllers
                 return View("Edit", model);
             }
 
-            // rol toewijzen (model.GeselecteerdeRol is nu de rolnaam)
+            // rol toewijzen (model.GeselecteerdeRol is de rolnaam)
             await _userManager.AddToRoleAsync(user, model.GeselecteerdeRol);
 
-            // TODO: mail met resetlink sturen (use case beschrijft dit)
+            // TODO: mail met resetlink sturen (use case)
 
             return RedirectToAction(nameof(Index));
         }
@@ -169,20 +165,17 @@ namespace Restaurant.Controllers
             var user = await _userManager.FindByIdAsync(id);
             if (user == null) return NotFound();
 
+            // haal rol op
             var rollen = await _userManager.GetRolesAsync(user);
+            var toegewezenRol = rollen.FirstOrDefault() ?? "";
 
-            var model = new MedewerkerFormViewModel
-            {
-                Id = user.Id,
-                Voornaam = user.Voornaam,
-                Achternaam = user.Achternaam,
-                Email = user.Email,
-                Actief = user.Actief,
-                LandId = user.LandId,
-                GeselecteerdeRol = rollen.FirstOrDefault() ?? "",
-                Rollen = BouwRollenSelectList(),
-                Landen = BouwLandenSelectList()
-            };
+            // ⭐ AutoMapper doet de basis-mapping
+            var model = _mapper.Map<MedewerkerFormViewModel>(user);
+
+            // ⭐ Zelf de extra velden toevoegen
+            model.GeselecteerdeRol = toegewezenRol;
+            model.Rollen = BouwRollenSelectList();
+            model.Landen = BouwLandenSelectList();
 
             return View(model);
         }
@@ -212,12 +205,9 @@ namespace Restaurant.Controllers
                 return View(model);
             }
 
-            user.Voornaam = model.Voornaam;
-            user.Achternaam = model.Achternaam;
-            user.Email = model.Email;
-            user.UserName = model.Email;
-            user.Actief = model.Actief;
-            user.LandId = model.LandId;
+            // bestaande user updaten via AutoMapper
+            _mapper.Map(model, user);
+            user.UserName = model.Email; // expliciet, zodat login op email blijft
 
             var result = await _userManager.UpdateAsync(user);
             if (!result.Succeeded)
