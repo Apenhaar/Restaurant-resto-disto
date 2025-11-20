@@ -23,7 +23,7 @@ builder.Services.AddDbContext<RestaurantContext>(options =>
 
 // Identity: gebruik IdentityRole (string key)
 builder.Services.AddIdentity<CustomUser, IdentityRole>()
-    .AddEntityFrameworkStores<RestaurantContext>();
+    .AddEntityFrameworkStores<RestaurantContext>()
     .AddDefaultTokenProviders();
 
 builder.Services.ConfigureApplicationCookie(options =>
