@@ -11,7 +11,7 @@ using System.Text.RegularExpressions;
 
 namespace Restaurant.Controllers
 {
-    //[Authorize] // klant moet ingelogd zijn
+    [Authorize] // klant moet ingelogd zijn
     public class ReservatieController : Controller
     {
         private readonly IUnitOfWork _unitOfWork;
