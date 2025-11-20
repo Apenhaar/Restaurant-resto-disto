@@ -5,4 +5,6 @@ public interface IReservatieRepository : IGenericRepository<Reservatie>
 {
     Task<List<Tijdslot>> GetAlternatieveTijdslotenAsync(DateTime datum, int aantalPersonen);
     Task<List<Reservatie>> GetReservatieByTimeslotAndDate(int tijdslotId, DateTime datum);
+
+    Task<List<Reservatie>> GetReservatiesVoorKlantAsync(string klantId);
 }
