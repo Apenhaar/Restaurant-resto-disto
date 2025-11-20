@@ -1,9 +1,10 @@
 using AutoMapper;
+using Restaurant.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Restaurant.Data;
-using Restaurant.Models;
 using Restaurant.Data.Repository;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +13,11 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<ITafelRepository, TafelRepository>();
+builder.Services.AddScoped<IParameterRepository, ParameterRepository>();
+builder.Services.AddScoped<IReservatieRepository, ReservatieRepository>();
+builder.Services.AddScoped<IGenericRepository<Tijdslot>, GenericRepository<Tijdslot>>();
+builder.Services.AddScoped<IGenericRepository<TafelLijst>, GenericRepository<TafelLijst>>();
 builder.Services.AddScoped<IBestellingRepository, BestellingRepository>();
 builder.Services.AddScoped<IStatusRepository, StatusRepository>();
 
