@@ -1,0 +1,56 @@
+﻿@model IEnumerable<Restaurant.ViewModels.MedewerkerListViewModel>
+
+@{
+    ViewData["Title"] = "Gebruikers beheren";
+}
+
+<h2>Gebruikers beheren</h2>
+
+@if (TempData["Fout"] != null)
+{
+    <div class="alert alert-danger">@TempData["Fout"]</div>
+}
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Medewerker toevoegen</a>
+</p>
+
+<!-- Scrollbare container -->
+<div style="max-height: 400px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; border-radius: 5px;">
+
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Naam</th>
+                <th>Email</th>
+                <th>Rol</th>
+                <th>Actief</th>
+                <th style="width: 180px;">Acties</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var g in Model)
+            {
+                <tr>
+                    <td>@g.Naam</td>
+                    <td>@g.Email</td>
+                    <td>@g.Rol</td>
+                    <td>@(g.Actief ? "Ja" : "Nee")</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@g.Id" class="btn btn-sm btn-secondary">Wijzigen</a>
+
+                        <form asp-action="Delete" asp-route-id="@g.Id"
+                              method="post" style="display:inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-sm btn-danger"
+                                    onclick="return confirm('Weet je zeker dat je deze gebruiker wil verwijderen?');">
+                                Verwijderen
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>

@@ -1,10 +1,12 @@
 using System;
 using AutoMapper;
+using Restaurant.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Restaurant.Data;
 using Restaurant.Data.Repository;
 using Restaurant.Models;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +15,13 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<ITafelRepository, TafelRepository>();
+builder.Services.AddScoped<IParameterRepository, ParameterRepository>();
+builder.Services.AddScoped<IReservatieRepository, ReservatieRepository>();
+builder.Services.AddScoped<IGenericRepository<Tijdslot>, GenericRepository<Tijdslot>>();
+builder.Services.AddScoped<IGenericRepository<TafelLijst>, GenericRepository<TafelLijst>>();
+builder.Services.AddScoped<IBestellingRepository, BestellingRepository>();
+builder.Services.AddScoped<IStatusRepository, StatusRepository>();
 
 builder.Services.AddScoped<IMailRepository, MailRepository>();
 
@@ -36,7 +45,7 @@ builder.Services.AddAuthorization(options =>
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Gebruiker/Login";
-    options.AccessDeniedPath = "/Home/Index";
+    options.AccessDeniedPath = "/Home/HomePage";
 });
 
 var app = builder.Build();

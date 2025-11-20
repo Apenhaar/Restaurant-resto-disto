@@ -1,0 +1,8 @@
+﻿namespace Restaurant.Data.Repository;
+using Restaurant.Models;
+
+public interface IReservatieRepository : IGenericRepository<Reservatie>
+{
+    Task<List<Tijdslot>> GetAlternatieveTijdslotenAsync(DateTime datum, int aantalPersonen);
+    Task<List<Reservatie>> GetReservatieByTimeslotAndDate(int tijdslotId, DateTime datum);
+}
