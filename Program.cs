@@ -1,9 +1,11 @@
+using System;
 using AutoMapper;
 using Restaurant.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Restaurant.Data;
 using Restaurant.Data.Repository;
+using Restaurant.Models;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -21,6 +23,8 @@ builder.Services.AddScoped<IGenericRepository<TafelLijst>, GenericRepository<Taf
 builder.Services.AddScoped<IBestellingRepository, BestellingRepository>();
 builder.Services.AddScoped<IStatusRepository, StatusRepository>();
 
+builder.Services.AddScoped<IMailRepository, MailRepository>();
+
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
 // DbContext
@@ -31,6 +35,12 @@ builder.Services.AddDbContext<RestaurantContext>(options =>
 builder.Services.AddIdentity<CustomUser, IdentityRole>()
     .AddEntityFrameworkStores<RestaurantContext>()
     .AddDefaultTokenProviders();
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("RequireEigenaar", policy =>
+        policy.RequireRole("Eigenaar"));
+});
 
 builder.Services.ConfigureApplicationCookie(options =>
 {

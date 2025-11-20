@@ -2,6 +2,7 @@
 {
     public interface IUnitOfWork
     {
+        IMailRepository Mails { get; }
         IProductRepository Producten { get; }
         IBestellingRepository Bestellingen { get; }
         IStatusRepository Statussen { get; }

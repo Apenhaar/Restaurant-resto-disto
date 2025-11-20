@@ -5,6 +5,9 @@
         private readonly RestaurantContext _context;
 
         public IProductRepository Producten { get; }
+        public IMailRepository Mails { get; }
+
+        public UnitOfWork(RestaurantContext context, IProductRepository producten, IMailRepository mails)
         public IBestellingRepository Bestellingen { get; }
         public IStatusRepository Statussen { get; }
         public ITafelRepository Tafels { get; }
@@ -15,7 +18,8 @@
 
         public UnitOfWork(
             RestaurantContext context, 
-            IProductRepository producten, 
+            IProductRepository producten,
+            IMailRepository mails,
             ITafelRepository tafels,
             IReservatieRepository reservaties,
             IParameterRepository parameters,
@@ -27,6 +31,7 @@
             _context = context;
 
             Producten = producten;
+            Mails = mails;
             Bestellingen = bestellingen;
             Statussen = statussen;
 

@@ -493,6 +493,33 @@ namespace Restaurant.Migrations
                     b.ToTable("Reservatie", (string)null);
                 });
 
+            modelBuilder.Entity("Restaurant.Models.SentEmail", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsSuccessful")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Recipient")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("SentDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SentEmails");
+                });
+
             modelBuilder.Entity("Restaurant.Models.Sluitingsdag", b =>
                 {
                     b.Property<int>("Id")

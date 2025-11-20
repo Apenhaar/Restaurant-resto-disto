@@ -29,6 +29,8 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
+                @inject IHttpContextAccessor HttpContextAccessor
+
                 <div class="navbar-collapse collapse d-sm-inline-flex">
                     <ul class="navbar-nav ms-auto">
 
@@ -58,6 +60,13 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-controller="Home" asp-action="Contact">Contact</a>
                         </li>
+                      
+                        @if (HttpContextAccessor.HttpContext?.User?.Identity?.IsAuthenticated == true
+                                                && HttpContextAccessor.HttpContext.User.IsInRole("Eigenaar"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Mail" asp-action="Index">Mails beheren</a>
+                        }
 
                         @* GEBRUIKER INGELOGD? *@
                         @if (SignInManager.IsSignedIn(User))
