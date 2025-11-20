@@ -22,7 +22,7 @@
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-light box-shadow">
+        <nav class="navbar navbar-expand-sm navbar-light border-bottom box-shadow">
             <div class="container-fluid">
 
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
@@ -59,6 +59,14 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-controller="Home" asp-action="Contact">Contact</a>
                         </li>
+                      
+                        @if (HttpContextAccessor.HttpContext?.User?.Identity?.IsAuthenticated == true
+                                                && HttpContextAccessor.HttpContext.User.IsInRole("Eigenaar"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Mail" asp-action="Index">Mails beheren</a>
+                            </li>
+                        }
 
                         @* GEBRUIKER INGELOGD? *@
                         @if (SignInManager.IsSignedIn(User))
@@ -124,7 +132,6 @@
                         }
                     </ul>
                 </div>
-
             </div>
         </nav>
     </header>

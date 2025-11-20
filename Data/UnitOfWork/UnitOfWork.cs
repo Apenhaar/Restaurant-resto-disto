@@ -6,6 +6,7 @@
 
         public IProductRepository Producten { get; }
         public IMailRepository Mails { get; }
+
         public IBestellingRepository Bestellingen { get; }
         public IStatusRepository Statussen { get; }
         public ITafelRepository Tafels { get; }
@@ -15,7 +16,7 @@
         public IGenericRepository<TafelLijst> TafelLijsten { get; }
 
         public UnitOfWork(
-            RestaurantContext context, 
+            RestaurantContext context,
             IProductRepository producten,
             IMailRepository mails,
             ITafelRepository tafels,

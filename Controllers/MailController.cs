@@ -6,10 +6,14 @@ namespace Restaurant.Controllers
     public class MailController : Controller
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IEmailService _emailService;
+        private readonly RestaurantContext _context;
 
-        public MailController(IUnitOfWork unitOfWork)
+        public MailController(IUnitOfWork unitOfWork, IEmailService emailService, RestaurantContext context)
         {
             _unitOfWork = unitOfWork;
+            _emailService = emailService;
+            _context = context;
         }
 
         public async Task<IActionResult> Index()
@@ -142,6 +146,65 @@ namespace Restaurant.Controllers
                 ModelState.AddModelError(string.Empty, "Unable to save changes: " + ex.Message);
                 return View(mail);
             }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Compose(int id, string? ontvanger = null)
+        {
+            var template = await _unitOfWork.Mails.GetByIdAsync(id);
+            if (template == null)
+                return NotFound();
+
+            var vm = new ComposeMailViewModel
+            {
+                Id = template.Id,
+                Naam = template.Naam,
+                Onderwerp = template.Onderwerp ?? string.Empty,
+                Body = template.Body ?? string.Empty,
+                Ontvanger = ontvanger ?? string.Empty
+            };
+
+            return View(vm);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Send(ComposeMailViewModel vm)
+        {
+            if (!ModelState.IsValid)
+            {
+                return View("Compose", vm);
+            }
+
+            if (string.IsNullOrWhiteSpace(vm.Ontvanger))
+            {
+                ModelState.AddModelError(nameof(vm.Ontvanger), "Ontvanger is verplicht.");
+                return View("Compose", vm);
+            }
+
+            var htmlBody = System.Web.HttpUtility.HtmlEncode(vm.Body).Replace("\n", "<br/>");
+
+            var result = await _emailService.SendAsync(vm.Ontvanger!, vm.Onderwerp, htmlBody);
+
+            try
+            {
+                var sent = new SentEmail
+                {
+                    Ontvanger = vm.Ontvanger!,
+                    Onderwerp = vm.Onderwerp ?? string.Empty,
+                    VerzendDatum = DateTime.UtcNow,
+                    IsSuccessful = result.IsSuccess
+                };
+
+                _context.SentEmails.Add(sent);
+                await _context.SaveChangesAsync();
+            }
+            catch
+            {
+            }
+
+            TempData["Message"] = result.IsSuccess ? "Email succesvol verstuurd." : $"Versturen mislukt: {result.ErrorMessage}";
+            return RedirectToAction(nameof(Index));
         }
     }
 }

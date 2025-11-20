@@ -32,7 +32,7 @@
                     <td>
                         <a href="@Url.Action("Edit", "Mail", new { id = email.Id })" class="btn btn-warning">Edit</a>
                         <a href="@Url.Action("Delete", "Mail", new { id = email.Id })" class="btn btn-danger">Delete</a>
-                        <a href="@Url.Action("SendTestEmail", "Mail", new { id = email.Id })" class="btn btn-info">Verstuur testmail</a>
+                        <a asp-action="Compose" asp-route-id="@email.Id" class="btn btn-sm btn-primary">Verstuur</a>
                     </td>
                 </tr>
             }

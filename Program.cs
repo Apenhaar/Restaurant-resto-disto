@@ -6,6 +6,9 @@ using Microsoft.EntityFrameworkCore;
 using Restaurant.Data;
 using Restaurant.Data.Repository;
 
+using Restaurant.Models;
+
+using Restaurant.MailServices;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -46,6 +49,9 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/Home/HomePage";
 });
 
+builder.Services.Configure<ResendOptions>(builder.Configuration.GetSection("Resend"));
+builder.Services.AddHttpClient<IEmailService, ResendEmailService>()
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler());
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
