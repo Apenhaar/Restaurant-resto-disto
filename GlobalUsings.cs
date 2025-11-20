@@ -13,3 +13,4 @@ global using Microsoft.AspNetCore.Identity;
 global using Microsoft.AspNetCore.Authorization;
 global using Microsoft.AspNetCore.Mvc.Rendering;
 global using Restaurant.Data;
+global using Restaurant.MailServices;

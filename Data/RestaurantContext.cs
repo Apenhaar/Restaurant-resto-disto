@@ -27,6 +27,7 @@ namespace Restaurant.Data
         public DbSet<PrijsProduct> PrijsProducten { get; set; }
         public DbSet<Bestelling> Bestellingen { get; set; }
         public DbSet<Mail> Emails { get; set; }
+        public DbSet<SentEmail> SentEmails { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -101,6 +102,11 @@ namespace Restaurant.Data
             modelBuilder.Entity<Mail>(entity =>
             {
                 entity.ToTable("Mail");
+            });
+
+            modelBuilder.Entity<SentEmail>(entity =>
+            {
+                entity.ToTable("SentEmail");
             });
 
             // Type
