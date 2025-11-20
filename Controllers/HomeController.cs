@@ -34,7 +34,6 @@ namespace Restaurant.Controllers
             return View();
         }
 
-
         public IActionResult Reserveren()
         {
             return View();

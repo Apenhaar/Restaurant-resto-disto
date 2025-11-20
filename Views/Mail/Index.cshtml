@@ -1,0 +1,50 @@
+﻿@attribute [Authorize(Roles = "Eigenaar")]
+@model List<Restaurant.ViewModels.EmailViewModel>
+
+@{
+    ViewData["Title"] = "Mails beheren";
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+
+<div class="text-center container-fluid">
+    <h1>Mails beheren</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Naam</th>
+                <th>Onderwerp</th>
+                <th>Bericht</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var email in Model)
+            {
+                <tr>
+                    <td>@email.Naam</td>
+                    <td>@email.Onderwerp</td>
+                    <td style="white-space:pre-wrap;">@email.body</td>
+                    <td>
+                        <a href="@Url.Action("Edit", "Mail", new { id = email.Id })" class="btn btn-warning">Edit</a>
+                        <a href="@Url.Action("Delete", "Mail", new { id = email.Id })" class="btn btn-danger">Delete</a>
+                        <a href="@Url.Action("SendTestEmail", "Mail", new { id = email.Id })" class="btn btn-info">Verstuur testmail</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <p>
+        <a asp-controller="Mail" asp-action="Create" class="btn btn-primary" title="Nieuwe template" aria-label="Nieuwe template">
+            <svg xmlns="http://www.w3.org/2000/svg" width="1rem" height="1rem" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M8 4a.5.5 0 0 1 .5.5V7.5H11.5a.5.5 0 0 1 0 1H8.5V11.5a.5.5 0 0 1-1 0V8.5H4.5a.5.5 0 0 1 0-1H7.5V4.5A.5.5 0 0 1 8 4z" />
+            </svg>
+            <span class="visually-hidden">Nieuwe template</span>
+        </a>
+    </p>
+</div>
+
