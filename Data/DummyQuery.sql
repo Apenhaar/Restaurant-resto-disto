@@ -65,7 +65,7 @@ ELSE
 IF NOT EXISTS (SELECT 1 FROM Reservatie WHERE KlantId = 'dummy-klant-123')
 BEGIN
     INSERT INTO Reservatie 
-    (KlantId, Datum, AantalPersonen, TijdSlotId, Bestaald, IsAanwezig, EvaluatieAantalSterren)
+    (KlantId, Datum, AantalPersonen, TijdSlotId, Betaald, IsAanwezig, EvaluatieAantalSterren)
     VALUES 
     ('dummy-klant-123',
      CAST(GETDATE() AS DATE),

@@ -24,7 +24,6 @@ builder.Services.AddScoped<IGenericRepository<Tijdslot>, GenericRepository<Tijds
 builder.Services.AddScoped<IGenericRepository<TafelLijst>, GenericRepository<TafelLijst>>();
 builder.Services.AddScoped<IBestellingRepository, BestellingRepository>();
 builder.Services.AddScoped<IStatusRepository, StatusRepository>();
-
 builder.Services.AddScoped<IMailRepository, MailRepository>();
 
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
@@ -53,6 +52,13 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.Configure<ResendOptions>(builder.Configuration.GetSection("Resend"));
 builder.Services.AddHttpClient<IEmailService, ResendEmailService>()
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler());
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromHours(2);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
 
 var app = builder.Build();
 
@@ -67,7 +73,10 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+app.UseSession(); // Voeg dit toe VOOR UseAuthentication!
+
 app.UseAuthentication();
+
 app.UseAuthorization();
 
 app.MapControllerRoute(

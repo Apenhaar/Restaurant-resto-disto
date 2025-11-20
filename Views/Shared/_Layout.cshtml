@@ -2,6 +2,7 @@
 @using Restaurant.Models
 @inject SignInManager<CustomUser> SignInManager
 @inject UserManager<CustomUser> UserManager
+@inject IHttpContextAccessor HttpContextAccessor
 
 <!DOCTYPE html>
 <html lang="en">
@@ -29,8 +30,6 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
-                @inject IHttpContextAccessor HttpContextAccessor
-
                 <div class="navbar-collapse collapse d-sm-inline-flex">
                     <ul class="navbar-nav ms-auto">
 
@@ -43,9 +42,19 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Reservatie" asp-action="Create">Reserveer nu</a>
                         </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Menu" asp-action="Index">Menu</a>
-                        </li>
+                        @* ✅ Menu/Bestellen afhankelijk van login status *@
+                        @if (SignInManager.IsSignedIn(User))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Bestelling" asp-action="Bestellen">Bestellen</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Menu" asp-action="Index">Menu</a>
+                            </li>
+                        }
 
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-controller="Home" asp-action="Contact">Contact</a>
@@ -65,9 +74,13 @@
                             var user = await UserManager.GetUserAsync(User);
                             var rollen = await UserManager.GetRolesAsync(user);
 
-                            @* Alleen eigenaar ziet Account beheren *@
+                            @* ✅ Mails beheren (alleen eigenaar) *@
                             if (rollen.Contains("Eigenaar"))
                             {
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-controller="Mail" asp-action="Index">Mails beheren</a>
+                                </li>
+                                
                                 <li class="nav-item">
                                     <a class="nav-link text-dark"
                                        asp-controller="AccountBeheer"

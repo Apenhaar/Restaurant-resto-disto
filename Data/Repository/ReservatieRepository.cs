@@ -47,6 +47,14 @@
 
             return alternatieven;
         }
+
+        public async Task<List<Reservatie>> GetReservatiesVoorKlantAsync(string klantId)
+        {
+            return await _context.Reservaties
+                .Include(r => r.Tijdslot)
+                .Where(r => r.KlantId == klantId)
+                .ToListAsync();
+        }
     }
 
 }
