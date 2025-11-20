@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Restaurant.Data;
 using Restaurant.Data.Repository;
-using Restaurant.Models;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -22,7 +21,6 @@ builder.Services.AddScoped<IGenericRepository<Tijdslot>, GenericRepository<Tijds
 builder.Services.AddScoped<IGenericRepository<TafelLijst>, GenericRepository<TafelLijst>>();
 builder.Services.AddScoped<IBestellingRepository, BestellingRepository>();
 builder.Services.AddScoped<IStatusRepository, StatusRepository>();
-
 builder.Services.AddScoped<IMailRepository, MailRepository>();
 
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
@@ -69,9 +67,9 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-app.UseAuthentication();
+app.UseSession(); // Voeg dit toe VOOR UseAuthentication!
 
-app.UseSession(); // Voeg dit toe VOOR UseAuthorization!
+app.UseAuthentication();
 
 app.UseAuthorization();
 
