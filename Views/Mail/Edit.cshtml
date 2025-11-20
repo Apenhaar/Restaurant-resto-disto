@@ -1,0 +1,26 @@
+﻿@model Restaurant.ViewModels.EmailViewModel
+
+@{
+    ViewData["Title"] = "Edit Email";
+}
+
+<h1>Edit Email</h1>
+
+<form method="post">
+    <div class="form-group">
+        <label for="Naam">Naam</label>
+        <input type="text" class="form-control" id="Naam" name="Naam" value="@Model.Naam" required />
+    </div>
+
+    <div class="form-group">
+        <label for="Onderwerp">Onderwerp</label>
+        <input type="text" class="form-control" id="Onderwerp" name="Onderwerp" value="@Model.Onderwerp" required />
+    </div>
+
+    <div class="form-group">
+        <label for="Body">Bericht</label>
+        <textarea class="form-control" id="Body" name="Body" rows="6" required>@Model.body</textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save</button>
+</form>

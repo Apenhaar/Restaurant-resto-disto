@@ -1,0 +1,24 @@
+﻿@model Restaurant.Models.Mail
+
+@{
+    ViewData["Title"] = "Delete Email";
+}
+
+<h1>Are you sure you want to delete this email?</h1>
+
+<div>
+    <strong>Naam:</strong> @Model.Naam
+</div>
+<div>
+    <strong>Onderwerp:</strong> @Model.Onderwerp
+</div>
+<div>
+    <strong>Bericht:</strong> @Model.Body
+</div>
+
+<form method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="id" value="@Model.Id" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a href="@Url.Action("Index", "Mail")" class="btn btn-secondary">Cancel</a>
+</form>

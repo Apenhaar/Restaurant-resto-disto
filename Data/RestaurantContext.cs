@@ -26,6 +26,7 @@ namespace Restaurant.Data
         public DbSet<Parameter> Parameters { get; set; }
         public DbSet<PrijsProduct> PrijsProducten { get; set; }
         public DbSet<Bestelling> Bestellingen { get; set; }
+        public DbSet<Mail> Emails { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
