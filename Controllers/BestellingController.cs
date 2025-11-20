@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Restaurant.Data.UnitOfWork;
 using Restaurant.Models;
 using Restaurant.ViewModels;
+using System.Text;
 
 namespace Restaurant.Controllers
 {
@@ -10,11 +11,16 @@ namespace Restaurant.Controllers
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly UserManager<CustomUser> _userManager;
+        private readonly IEmailService _emailService; // 🆕
 
-        public BestellingController(IUnitOfWork unitOfWork, UserManager<CustomUser> userManager)
+        public BestellingController(
+            IUnitOfWork unitOfWork, 
+            UserManager<CustomUser> userManager,
+            IEmailService emailService) // 🆕
         {
             _unitOfWork = unitOfWork;
             _userManager = userManager;
+            _emailService = emailService; // 🆕
         }
 
         // Helper: Haal actieve reservatie ID op (alleen niet-betaalde reservaties)
@@ -466,7 +472,7 @@ namespace Restaurant.Controllers
                 .FirstOrDefault();
         }
 
-        // POST: Verwerk betaling (placeholder voor mailservice)
+        // POST: Verwerk betaling
         [HttpPost]
         public async Task<IActionResult> VerwerkBetaling()
         {
@@ -478,25 +484,137 @@ namespace Restaurant.Controllers
                     return Json(new { success = false, message = "Geen actieve reservatie gevonden." });
                 }
 
-                // TODO: Hier komt later de betaallogic + mailservice
-                // - Update Reservatie.Betaald = true
-                // - Verstuur bevestigingsmail met alle bestellingen
-                // - Update bestellingen naar status "Betaald" (indien gewenst)
-
-                // Voor nu: simuleer succesvolle betaling
                 var reservatie = await _unitOfWork.Reservaties.GetByIdAsync(reservatieId.Value);
                 if (reservatie != null)
                 {
                     reservatie.Betaald = true;
                     _unitOfWork.Reservaties.Update(reservatie);
                     await _unitOfWork.SaveChangesAsync();
+                    
+                    // 🆕 Verstuur factuur mail
+                    var (onderwerp, body) = await BouwFactuurMailAsync(reservatieId.Value);
+                    if (!string.IsNullOrEmpty(onderwerp) && !string.IsNullOrEmpty(body))
+                    {
+                        // Converteer plain text naar HTML
+                        var htmlBody = System.Web.HttpUtility.HtmlEncode(body).Replace("\n", "<br/>");
+                        
+                        var mailResult = await _emailService.SendAsync(
+                            reservatie.CustomUser.Email, 
+                            onderwerp, 
+                            htmlBody
+                        );
+
+                        if (mailResult.IsSuccess)
+                        {
+                            Console.WriteLine($"✅ Factuur mail verstuurd naar {reservatie.CustomUser.Email}");
+                        }
+                        else
+                        {
+                            Console.WriteLine($"⚠️ Mail versturen mislukt: {mailResult.ErrorMessage}");
+                        }
+                    }
+                    
+                    // Clear sessions
+                    HttpContext.Session.Remove("ReservatieId");
+                    HttpContext.Session.Remove("Winkelmandje");
                 }
 
-                return Json(new { success = true, message = "Betaling verwerkt!" });
+                return Json(new { 
+                    success = true, 
+                    message = "Betaling verwerkt!",
+                    redirectUrl = Url.Action("HomePage", "Home") 
+                });
             }
             catch (Exception ex)
             {
                 return Json(new { success = false, message = "Er ging iets mis: " + ex.Message });
+            }
+        }
+
+        // Helper: Bouw factuur mail
+        private async Task<(string onderwerp, string body)> BouwFactuurMailAsync(int reservatieId)
+        {
+            try
+            {
+                // Haal mail template op (Id 6 = FactuurBestelling)
+                var mailTemplate = await _unitOfWork.Mails.GetByIdAsync(6);
+                if (mailTemplate == null)
+                {
+                    Console.WriteLine("⚠️ Mail template 6 niet gevonden!");
+                    return (null, null);
+                }
+
+                // ✅ Haal reservatie op MET CustomUser en Tijdslot
+                var reservatie = await _unitOfWork.Reservaties.GetReservatieMetDetailsAsync(reservatieId);
+                if (reservatie == null)
+                {
+                    Console.WriteLine("⚠️ Reservatie niet gevonden!");
+                    return (null, null);
+                }
+
+                // ✅ Extra null check voor CustomUser
+                if (reservatie.CustomUser == null)
+                {
+                    Console.WriteLine("⚠️ CustomUser niet geladen!");
+                    return (null, null);
+                }
+
+                // Haal bestellingen op
+                var bestellingen = await _unitOfWork.Bestellingen.GetBestellingenVoorReservatieAsync(reservatieId);
+                if (!bestellingen.Any())
+                {
+                    Console.WriteLine("⚠️ Geen bestellingen gevonden!");
+                    return (null, null);
+                }
+
+                // Bouw bestelling items - VERTICALE LAYOUT
+                var bestellingItems = new StringBuilder();
+                decimal totaalBedrag = 0;
+
+                foreach (var bestelling in bestellingen)
+                {
+                    var prijs = BerekenHuidigePrijs(bestelling.Product);
+                    var subtotaal = bestelling.Aantal * prijs;
+                    totaalBedrag += subtotaal;
+
+                    bestellingItems.AppendLine($"• {bestelling.Product.Naam}");
+                    bestellingItems.AppendLine($"  Aantal: {bestelling.Aantal}x");
+                    bestellingItems.AppendLine($"  Prijs per stuk: € {prijs:F2}");
+                    bestellingItems.AppendLine($"  Subtotaal: € {subtotaal:F2}");
+                    bestellingItems.AppendLine(); // Lege regel tussen items
+                }
+
+                // Vervang placeholders in onderwerp
+                var onderwerp = mailTemplate.Onderwerp
+                    .Replace("[VOORNAAM]", reservatie.CustomUser.Voornaam ?? "")
+                    .Replace("[ACHTERNAAM]", reservatie.CustomUser.Achternaam ?? "")
+                    .Replace("[RESERVATIE_ID]", $"#{reservatie.Id}");
+
+                // Vervang placeholders in body
+                var body = mailTemplate.Body
+                    .Replace("[VOORNAAM]", reservatie.CustomUser.Voornaam ?? "")
+                    .Replace("[ACHTERNAAM]", reservatie.CustomUser.Achternaam ?? "")
+                    .Replace("[RESERVATIE_ID]", $"#{reservatie.Id}")
+                    .Replace("[DATUM]", reservatie.Datum.ToString("dd-MM-yyyy"))
+                    .Replace("[TIJD]", reservatie.Tijdslot?.Naam ?? "TBD")
+                    .Replace("[AANTAL_PERSONEN]", reservatie.AantalPersonen.ToString())
+                    .Replace("[TAFEL]", "TBD")
+                    .Replace("[BESTELLING_ITEMS]", bestellingItems.ToString().TrimEnd())
+                    .Replace("[TOTAAL_BEDRAG]", totaalBedrag.ToString("F2"))
+                    .Replace("[CONTACT_EMAIL]", "info@restodisto.be")
+                    .Replace("[CONTACT_TELEFOON]", "+32 123 45 67 89")
+                    .Replace("[NAAM]", "Resto Disto")
+                    .Replace("[RESTAURANT_ADRES]", "Stationsstraat 1, 2440 Geel")
+                    .Replace("[RESTAURANT_EMAIL]", "info@restodisto.be")
+                    .Replace("[RESTAURANT_TELEFOON]", "+32 123 45 67 89");
+
+                Console.WriteLine("✅ Factuur mail opgebouwd!");
+                return (onderwerp, body);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"❌ Fout bij bouwen factuur: {ex.Message}");
+                return (null, null);
             }
         }
     }

@@ -55,6 +55,15 @@
                 .Where(r => r.KlantId == klantId)
                 .ToListAsync();
         }
+
+
+        public async Task<Reservatie?> GetReservatieMetDetailsAsync(int reservatieId)
+        {
+            return await _context.Reservaties
+                .Include(r => r.CustomUser)
+                .Include(r => r.Tijdslot)
+                .FirstOrDefaultAsync(r => r.Id == reservatieId);
+        }
     }
 
 }
