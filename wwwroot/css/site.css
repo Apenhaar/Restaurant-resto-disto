@@ -63,11 +63,9 @@ body {
 
 nav {
     background-color: var(--color-primary-orange);
-    
 }
 
 header {
-    
     border-bottom: 1px solid var(--color-primary-blue) !important;
 }
 
@@ -86,7 +84,9 @@ footer {
         color: var(--color-text-dark) !important;
     }
 
-
+.logo-img {
+    height: 55px;
+}
 
 .herocontainer {
     background: linear-gradient(var(--color-bg-overlay), var(--color-bg-overlay)), url('/images/hero.jpg');
@@ -97,7 +97,60 @@ footer {
     margin-left: calc(-50vw + 50%);
     margin-right: calc(-50vw + 50%);
     height: 60vh;
+    /* NIEUW: centreren van de tekst */
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
+
+.hero-title-box {
+    background: rgba(0, 0, 0, 0.45);
+    padding: 25px 35px;
+    border-radius: 12px;
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    /* Dit centreert alles erin, inclusief de knop */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.hero-title {
+    margin: 0;
+    color: #ffffff;
+    font-size: 3rem;
+    font-weight: 600;
+    font-family: "Quicksand", sans-serif;
+    text-align: center;
+}
+
+.hero-btn {
+    background-color: var(--color-primary-orange);
+    color: var(--color-primary-blue-dark);
+    border: none;
+    padding: 12px 30px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 30px;
+    transition: 0.3s ease;
+}
+
+    .hero-btn:hover {
+        background-color: var(--color-primary-blue);
+        color: white;
+    }
+
+.form-wrapper {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+    .form-wrapper input,
+    .form-wrapper select,
+    .form-wrapper textarea {
+        max-width: 100% !important;
+    }
 
 /* ============================================
    MENUKAART STYLING
@@ -129,7 +182,6 @@ footer {
             background-color: var(--color-primary-blue);
             color: white;
             border-color: var(--color-primary-blue) var(--color-primary-blue) transparent;
-            
             font-weight: 700;
         }
 
@@ -137,14 +189,12 @@ footer {
 .menu-card {
     border-radius: 12px;
     border: 1px solid transparent;
-    border-color: var(--color-primary-blue) ;
+    border-color: var(--color-primary-blue);
     background-color: var(--color-bg-card);
     transition: all 0.3s ease;
-    
 }
 
     .menu-card:hover {
-        
         box-shadow: 0 8px 20px var(--shadow-medium);
         border-color: var(--color-primary-blue);
         background-color: var(--color-bg-card-hover);
@@ -165,7 +215,6 @@ footer {
     border-radius: 12px;
     color: var(--color-text-primary) !important;
     border: 1px solid var(--color-primary-blue) !important;
-    
 }
 /* Prijs styling */
 .menu-prijs {
@@ -213,5 +262,5 @@ footer {
 
 .etendrinken {
     background: url('/images/FoodAndDrinkDesign.svg');
-    background-size:auto
+    background-size: auto
 }

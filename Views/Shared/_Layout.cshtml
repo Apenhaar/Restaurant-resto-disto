@@ -2,7 +2,7 @@
 @using Restaurant.Models
 @inject SignInManager<CustomUser> SignInManager
 @inject UserManager<CustomUser> UserManager
-@inject IHttpContextAccessor HttpContextAccessor
+
 
 <!DOCTYPE html>
 <html lang="en">
@@ -14,17 +14,26 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Restaurant.styles.css" asp-append-version="true" />
+   <link rel="icon" href="~/favicon.ico?v=2" />
+<link rel="shortcut icon" href="~/favicon.ico?v=2" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+
 </head>
 <body>
     <header>
         <nav class="navbar navbar-expand-sm navbar-light border-bottom box-shadow">
             <div class="container-fluid">
 
+                 @* ✅ Logo + merknaam links *@
+                <a class="navbar-brand d-flex align-items-center" asp-controller="Home" asp-action="HomePage">
+                    <img src="~/images/logoResto.png" alt="Resto Disto logo" class="logo-img me-2" />
+                    <span class="fw-bold">Resto Disto</span>
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
                         aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -60,13 +69,7 @@
                             <a class="nav-link text-dark" asp-controller="Home" asp-action="Contact">Contact</a>
                         </li>
                       
-                        @if (HttpContextAccessor.HttpContext?.User?.Identity?.IsAuthenticated == true
-                                                && HttpContextAccessor.HttpContext.User.IsInRole("Eigenaar"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Mail" asp-action="Index">Mails beheren</a>
-                            </li>
-                        }
+                        
 
                         @* GEBRUIKER INGELOGD? *@
                         @if (SignInManager.IsSignedIn(User))
@@ -75,20 +78,17 @@
                             var rollen = await UserManager.GetRolesAsync(user);
 
                             @* ✅ Mails beheren (alleen eigenaar) *@
-                            if (rollen.Contains("Eigenaar"))
+                            @if (rollen.Contains("Eigenaar"))
                             {
-                                <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-controller="Mail" asp-action="Index">Mails beheren</a>
-                                </li>
-                                
                                 <li class="nav-item">
                                     <a class="nav-link text-dark"
                                        asp-controller="AccountBeheer"
                                        asp-action="Index">
-                                        Account beheren
+                                        Dashboard
                                     </a>
                                 </li>
                             }
+
 
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle text-dark"
@@ -124,11 +124,7 @@
                                     Inloggen
                                 </a>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Gebruiker" asp-action="Register">
-                                    Account aanmaken
-                                </a>
-                            </li>
+                           
                         }
                     </ul>
                 </div>

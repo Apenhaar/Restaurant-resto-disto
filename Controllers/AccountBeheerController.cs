@@ -75,8 +75,15 @@ namespace Restaurant.Controllers
                 .ToList();
         }
 
-        // OVERZICHT
-        public async Task<IActionResult> Index()
+        // DASHBOARD
+        public IActionResult Index()
+        {
+            // Dashboard heeft voorlopig geen model nodig
+            return View();
+        }
+
+        // OVERZICHT GEBRUIKERS
+        public async Task<IActionResult> GebruikersOverzicht()
         {
             var model = await BouwGebruikerLijstAsync();
             return View(model);

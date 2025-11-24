@@ -5,21 +5,31 @@
     ViewData["Title"] = "Mails beheren";
 }
 
+<h2 class="mb-4">Mails beheren</h2>
+
 @if (TempData["Success"] != null)
 {
     <div class="alert alert-success">@TempData["Success"]</div>
 }
 
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <a asp-controller="Mail"
+       asp-action="Create"
+       class="btn btn-primary"
+       title="Nieuwe template">
+        + Nieuwe template
+    </a>
+</div>
 
-<div class="text-center container-fluid">
-    <h1>Mails beheren</h1>
-
-    <table class="table">
-        <thead>
+<div class="table-container"
+     style="max-height:60vh; overflow-y:auto; border-radius:12px; background-color:rgba(255,255,255,0.2);">
+    <table class="table table-striped mb-0">
+        <thead class="table-dark">
             <tr>
-                <th>Naam</th>
-                <th>Onderwerp</th>
-                <th>Bericht</th>
+                <th style="width:15%">Naam</th>
+                <th style="width:20%">Onderwerp</th>
+                <th style="width:45%">Bericht</th>
+                <th style="width:20%" class="text-end">Acties</th>
             </tr>
         </thead>
         <tbody>
@@ -28,23 +38,55 @@
                 <tr>
                     <td>@email.Naam</td>
                     <td>@email.Onderwerp</td>
-                    <td style="white-space:pre-wrap;">@email.body</td>
-                    <td>
-                        <a href="@Url.Action("Edit", "Mail", new { id = email.Id })" class="btn btn-warning">Edit</a>
-                        <a href="@Url.Action("Delete", "Mail", new { id = email.Id })" class="btn btn-danger">Delete</a>
-                        <a asp-action="Compose" asp-route-id="@email.Id" class="btn btn-sm btn-primary">Verstuur</a>
+                    <td style="white-space:pre-line;">@email.body</td>
+                    <td class="text-end">
+
+                        <!-- ✏️ EDIT (pen) -->
+                        <a asp-controller="Mail"
+                           asp-action="Edit"
+                           asp-route-id="@email.Id"
+                           class="btn btn-sm btn-warning me-1"
+                           title="Bewerken">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M15.502 1.94a.5.5 0 0 1 0 .706l-1 1-2.147-2.146 1-1a.5.5 0 0 1 .707 0l1.44 1.44z" />
+                                <path d="M11.854 3.146 2 13v2h2l9.854-9.854-2-2z" />
+                            </svg>
+                        </a>
+
+                        <!-- 🗑️ DELETE (prullenbak) -->
+                        <a asp-controller="Mail"
+                           asp-action="Delete"
+                           asp-route-id="@email.Id"
+                           class="btn btn-sm btn-danger me-1"
+                           title="Verwijderen"
+                           onclick="return confirm('Ben je zeker dat je deze mail wilt verwijderen?');">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M5.5 5.5A.5.5 0 0 1 6 6v7a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5.5a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V6zm3-.5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5z" />
+                                <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1 0-2H5.5l1-1h3l1 1H14a1 1 0 0 1 .5 1z" />
+                            </svg>
+                        </a>
+
+                        <!-- ✈️ VERSTUUR (mail/vliegtuig) -->
+                        <a asp-controller="Mail"
+                           asp-action="Compose"
+                           asp-route-id="@email.Id"
+                           class="btn btn-sm btn-primary"
+                           title="Versturen">
+
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                                <!-- beweging streepjes -->
+                                <path d="M2 8h4v2H2V8zm0 4h6v2H2v-2zm0 4h8v2H2v-2z" />
+
+                                <!-- envelop -->
+                                <path d="M10 6h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm0 2v.01l6 4.49 6-4.49V8H10zm12 2.99-5.5 4.11a1 1 0 0 1-1.2 0L10 10.99V16h12v-5.01z" />
+                            </svg>
+
+                        </a>
+
+
                     </td>
                 </tr>
             }
         </tbody>
     </table>
-    <p>
-        <a asp-controller="Mail" asp-action="Create" class="btn btn-primary" title="Nieuwe template" aria-label="Nieuwe template">
-            <svg xmlns="http://www.w3.org/2000/svg" width="1rem" height="1rem" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
-                <path d="M8 4a.5.5 0 0 1 .5.5V7.5H11.5a.5.5 0 0 1 0 1H8.5V11.5a.5.5 0 0 1-1 0V8.5H4.5a.5.5 0 0 1 0-1H7.5V4.5A.5.5 0 0 1 8 4z" />
-            </svg>
-            <span class="visually-hidden">Nieuwe template</span>
-        </a>
-    </p>
 </div>
-
