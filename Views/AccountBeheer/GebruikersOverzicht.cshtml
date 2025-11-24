@@ -1,0 +1,81 @@
+﻿@model IEnumerable<Restaurant.ViewModels.MedewerkerListViewModel>
+
+@{
+    ViewData["Title"] = "Gebruikers beheren";
+}
+
+<h2 class="mb-4">Gebruikers beheren</h2>
+
+@if (TempData["Fout"] != null)
+{
+    <div class="alert alert-danger">@TempData["Fout"]</div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <a asp-action="Create"
+       class="btn btn-primary"
+       title="Medewerker toevoegen">
+        + Medewerker toevoegen
+    </a>
+</div>
+
+<div class="table-container"
+     style="max-height:60vh; overflow-y:auto; border-radius:12px; background-color:rgba(255,255,255,0.2);">
+    <table class="table table-striped mb-0">
+        <thead class="table-dark">
+            <tr>
+                <th style="width:25%">Naam</th>
+                <th style="width:25%">Email</th>
+                <th style="width:15%">Rol</th>
+                <th style="width:10%">Actief</th>
+                <th style="width:25%" class="text-end">Acties</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var g in Model)
+            {
+                <tr>
+                    <td>@g.Naam</td>
+                    <td>@g.Email</td>
+                    <td>@g.Rol</td>
+                    <td>@(g.Actief ? "Ja" : "Nee")</td>
+                    <td class="text-end">
+
+                        <!-- ✏️ WIJZIGEN (pen) -->
+                        <a asp-action="Edit"
+                           asp-route-id="@g.Id"
+                           class="btn btn-sm btn-warning me-1"
+                           title="Wijzigen">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                 fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M15.502 1.94a.5.5 0 0 1 0 .706l-1 1-2.147-2.146 1-1a.5.5 0 0 1 .707 0l1.44 1.44z" />
+                                <path d="M11.854 3.146 2 13v2h2l9.854-9.854-2-2z" />
+                            </svg>
+                        </a>
+
+                        <!-- 🗑️ VERWIJDEREN (prullenbak) -->
+                        <form asp-action="Delete"
+                              asp-route-id="@g.Id"
+                              method="post"
+                              class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit"
+                                    class="btn btn-sm btn-danger"
+                                    title="Verwijderen"
+                                    onclick="return confirm('Weet je zeker dat je deze gebruiker wil verwijderen?');">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                     fill="currentColor" viewBox="0 0 16 16">
+                                    <path d="M5.5 5.5A.5.5 0 0 1 6 6v7a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5z" />
+                                    <path d="M8 5.5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5z" />
+                                    <path d="M10.5 5.5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5z" />
+                                    <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1 0-2H5.5l1-1h3l1 1H14a1 1 0 0 1 .5 1z" />
+                                </svg>
+                            </button>
+                        </form>
+
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

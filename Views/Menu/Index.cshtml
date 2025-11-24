@@ -1,0 +1,109 @@
+﻿@model MenuViewModel
+
+@{
+    ViewData["Title"] = "Menu";
+}
+
+<div class="container mt-4" id="etendrinken">
+    <div class="text-center mb-4" id="MenukaartContainer">
+        <h1>Menukaart</h1>
+        <p class="lead text-muted">Ontdek onze selectie</p>
+    </div>
+
+    <ul class="nav nav-tabs nav-fill mb-4" id="menuTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="eten-tab" data-bs-toggle="tab" data-bs-target="#eten" type="button">
+                Eten
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="drinken-tab" data-bs-toggle="tab" data-bs-target="#drinken" type="button">
+                Drinken
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="menuTabContent">
+
+        <div class="tab-pane fade show active" id="eten" role="tabpanel">
+            @foreach (var categorie in Model.EtenProducten.GroupBy(p => p.CategorieNaam))
+            {
+                <div class="mb-5">
+                    <h3 class="menu-categorie-header">@categorie.Key</h3>
+
+                    <div class="row g-3">
+                        @foreach (var product in categorie)
+                        {
+                            <div class="col-md-6">
+                                <div class="card h-100 menu-card">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <h5 class="card-title mb-0">
+                                                @product.Naam
+                                                @if (product.IsSuggestie)
+                                                {
+                                                    <span class="badge bg-warning">Suggestie</span>
+                                                }
+                                            </h5>
+                                            <strong class="menu-prijs">€@product.HuidigePrijs.ToString("F2")</strong>
+                                        </div>
+
+                                        <p class="card-text">@product.Beschrijving</p>
+
+                                        @if (!string.IsNullOrEmpty(product.AllergenenInfo) && product.AllergenenInfo != "Geen")
+                                        {
+                                            <small class="text-danger">
+                                                Allergenen: @product.AllergenenInfo
+                                            </small>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="tab-pane fade" id="drinken" role="tabpanel">
+            @foreach (var categorie in Model.DrinkenProducten.GroupBy(p => p.CategorieNaam))
+            {
+                <div class="mb-5">
+                    <h3 class="menu-categorie-header">@categorie.Key</h3>
+
+                    <div class="row g-3">
+                        @foreach (var product in categorie)
+                        {
+                            <div class="col-md-6">
+                                <div class="card h-100 menu-card">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <h5 class="card-title mb-0">
+                                                @product.Naam
+                                                @if (product.IsSuggestie)
+                                                {
+                                                    <span class="badge bg-warning">Suggestie</span>
+                                                }
+                                            </h5>
+                                            <strong class="menu-prijs">€@product.HuidigePrijs.ToString("F2")</strong>
+                                        </div>
+
+                                        <p class="card-text">@product.Beschrijving</p>
+
+                                        @if (!string.IsNullOrEmpty(product.AllergenenInfo) && product.AllergenenInfo != "Geen")
+                                        {
+                                            <small class="text-danger">
+                                                Allergenen: @product.AllergenenInfo
+                                            </small>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+    </div>
+</div>

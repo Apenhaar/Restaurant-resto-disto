@@ -1,34 +1,70 @@
+using System;
 using AutoMapper;
+using Restaurant.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Restaurant.Data;
+using Restaurant.Data.Repository;
+
+using Restaurant.Models;
+
+using Restaurant.MailServices;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<ITafelRepository, TafelRepository>();
+builder.Services.AddScoped<IParameterRepository, ParameterRepository>();
+builder.Services.AddScoped<IReservatieRepository, ReservatieRepository>();
+builder.Services.AddScoped<IGenericRepository<Tijdslot>, GenericRepository<Tijdslot>>();
+builder.Services.AddScoped<IGenericRepository<TafelLijst>, GenericRepository<TafelLijst>>();
+builder.Services.AddScoped<IBestellingRepository, BestellingRepository>();
+builder.Services.AddScoped<IStatusRepository, StatusRepository>();
+builder.Services.AddScoped<IMailRepository, MailRepository>();
+
 builder.Services.AddAutoMapper(AppDomain.CurrentDomain.GetAssemblies());
 
-builder.Services.AddDbContext<RestaurantContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("LocalDBConnection")));
+// DbContext
+builder.Services.AddDbContext<RestaurantContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("LocalDBConnection")));
 
+// Identity: gebruik IdentityRole (string key)
 builder.Services.AddIdentity<CustomUser, IdentityRole>()
-    .AddEntityFrameworkStores<RestaurantContext>();
+    .AddEntityFrameworkStores<RestaurantContext>()
+    .AddDefaultTokenProviders();
 
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("RequireEigenaar", policy =>
+        policy.RequireRole("Eigenaar"));
+});
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
-    options.LoginPath = "/Gebruiker/Login"; // Pad naar de inlogpagina
-    options.AccessDeniedPath = "/Home/Index"; // Pad naar de homepagina
+    options.LoginPath = "/Gebruiker/Login";
+    options.AccessDeniedPath = "/Home/HomePage";
 });
 
+builder.Services.Configure<ResendOptions>(builder.Configuration.GetSection("Resend"));
+builder.Services.AddHttpClient<IEmailService, ResendEmailService>()
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler());
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromHours(2);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
@@ -36,12 +72,15 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
-app.UseAuthentication();
-app.UseAuthorization();
 
+app.UseSession(); // Voeg dit toe VOOR UseAuthentication!
+
+app.UseAuthentication();
+
+app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}");
+    pattern: "{controller=Home}/{action=HomePage}/{id?}");
 
 app.Run();

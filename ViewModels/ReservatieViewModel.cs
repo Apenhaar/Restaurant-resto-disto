@@ -1,0 +1,25 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace Restaurant.ViewModels
+{
+    public class ReservatieViewModel
+    {
+        public int Id { get; set; }
+
+        [Required]
+        public DateTime Datum { get; set; }
+
+        [Required]
+        [Display(Name = "Tijdslot")]
+        public int TijdslotId { get; set; }
+
+        public List<TijdslotViewModel>? Tijdsloten { get; set; }
+  
+        [Required]
+        [Display(Name = "Aantal personen")]
+        public int AantalPersonen { get; set; }
+
+        public string? Opmerking { get; set; }
+
+    }
+}

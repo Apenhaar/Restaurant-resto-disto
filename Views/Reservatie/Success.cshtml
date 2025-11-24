@@ -1,0 +1,19 @@
+﻿@model ReservatieViewModel
+
+@{
+    ViewData["Title"] = "Reservatie bevestigd";
+}
+
+<h2>Reservatie bevestigd!</h2>
+
+<p>Bedankt voor uw reservatie.</p>
+
+<div class="card p-3 mt-3">
+    <p><strong>Reservatienummer:</strong> @Model.Id</p>
+    <p><strong>Datum:</strong> @Model.Datum.ToShortDateString()</p>
+    <p><strong>Tijdslot:</strong> @Model.Tijdsloten.First(t => t.Id == Model.TijdslotId).Naam</p>
+    <p><strong>Aantal personen:</strong> @Model.AantalPersonen</p>
+    <p><strong>Opmerking:</strong> @Model.Opmerking</p>
+</div>
+
+<a asp-controller="Home" asp-action="HomePage" class="btn btn-primary mt-3">Terug naar home</a>

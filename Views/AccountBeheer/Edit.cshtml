@@ -1,0 +1,71 @@
+﻿@model Restaurant.ViewModels.MedewerkerFormViewModel
+
+@{
+    ViewData["Title"] = Model.IsNieuw ? "Medewerker toevoegen" : "Medewerker wijzigen";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<div class="form-wrapper">
+    <form asp-action="@(Model.IsNieuw ? "Create" : "Edit")" method="post">
+        @Html.AntiForgeryToken()
+
+        @if (!Model.IsNieuw)
+        {
+            <input type="hidden" asp-for="Id" />
+        }
+
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="Voornaam"></label>
+            <input asp-for="Voornaam" class="form-control" />
+            <span asp-validation-for="Voornaam" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Achternaam"></label>
+            <input asp-for="Achternaam" class="form-control" />
+            <span asp-validation-for="Achternaam" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Email"></label>
+            <input asp-for="Email" class="form-control" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+
+        @if (Model.IsNieuw)
+        {
+            <div class="mb-3">
+                <label asp-for="TijdelijkWachtwoord"></label>
+                <input asp-for="TijdelijkWachtwoord" class="form-control" />
+                <span asp-validation-for="TijdelijkWachtwoord" class="text-danger"></span>
+            </div>
+        }
+
+        <div class="mb-3">
+            <label asp-for="GeselecteerdeRol"></label>
+            <select asp-for="GeselecteerdeRol" asp-items="Model.Rollen" class="form-select"></select>
+            <span asp-validation-for="GeselecteerdeRol" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="LandId"></label>
+            <select asp-for="LandId" asp-items="Model.Landen" class="form-select"></select>
+            <span asp-validation-for="LandId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3 form-check">
+            <input asp-for="Actief" class="form-check-input" />
+            <label asp-for="Actief" class="form-check-label"></label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Opslaan</button>
+        <a asp-action="Index" class="btn btn-secondary">Annuleren</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

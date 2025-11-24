@@ -1,0 +1,40 @@
+﻿Views/Mail/Compose.cshtml
+@model Restaurant.ViewModels.ComposeMailViewModel
+
+@{
+    ViewData["Title"] = "Compose mail";
+}
+
+<h1>Compose mail - @Model.Naam</h1>
+
+<form asp-action="Send" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label asp-for="Ontvanger" class="form-label"></label>
+        <input asp-for="Ontvanger" class="form-control" />
+        <span asp-validation-for="Ontvanger" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Onderwerp" class="form-label"></label>
+        <input asp-for="Onderwerp" class="form-control" />
+        <span asp-validation-for="Onderwerp" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Body" class="form-label"></label>
+        <textarea asp-for="Body" class="form-control" rows="10"></textarea>
+        <span asp-validation-for="Body" class="text-danger"></span>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">Verstuur</button>
+        <a asp-action="Index" class="btn btn-secondary">Annuleren</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

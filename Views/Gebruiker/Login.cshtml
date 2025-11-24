@@ -1,0 +1,45 @@
+﻿@model Restaurant.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Inloggen";
+}
+
+<h2>Inloggen</h2>
+
+<div class="form-wrapper">
+    <form asp-action="Login" method="post">
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="form-group mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+
+        <div class="form-group mb-3">
+            <label asp-for="Password" class="form-label"></label>
+            <input asp-for="Password" class="form-control" />
+            <span asp-validation-for="Password" class="text-danger"></span>
+        </div>
+
+        <input type="hidden" asp-for="ReturnUrl" />
+
+        <div class="d-flex gap-3 mt-3 align-items-center">
+            <button type="submit" class="btn btn-primary">
+                Inloggen
+            </button>
+
+            <a asp-controller="Gebruiker"
+               asp-action="Register"
+               class="btn btn-primary">
+                Account aanmaken
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

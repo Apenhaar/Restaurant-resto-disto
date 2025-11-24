@@ -244,6 +244,7 @@ namespace Restaurant.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Achternaam")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("Actief")
@@ -309,6 +310,7 @@ namespace Restaurant.Migrations
                         .HasColumnType("nvarchar(256)");
 
                     b.Property<string>("Voornaam")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -454,13 +456,13 @@ namespace Restaurant.Migrations
                     b.Property<int>("AantalPersonen")
                         .HasColumnType("int");
 
-                    b.Property<bool>("Bestaald")
+                    b.Property<bool>("Betaald")
                         .HasColumnType("bit");
 
-                    b.Property<DateTime?>("Datum")
+                    b.Property<DateTime>("Datum")
                         .HasColumnType("date");
 
-                    b.Property<int>("EvaluatieAantalSterren")
+                    b.Property<int?>("EvaluatieAantalSterren")
                         .HasColumnType("int");
 
                     b.Property<string>("EvaluatieOpmerkingen")
@@ -489,6 +491,33 @@ namespace Restaurant.Migrations
                     b.HasIndex("TijdSlotId");
 
                     b.ToTable("Reservatie", (string)null);
+                });
+
+            modelBuilder.Entity("Restaurant.Models.SentEmail", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsSuccessful")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Recipient")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("SentDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SentEmails");
                 });
 
             modelBuilder.Entity("Restaurant.Models.Sluitingsdag", b =>
