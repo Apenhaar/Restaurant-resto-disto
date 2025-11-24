@@ -51,19 +51,17 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Reservatie" asp-action="Create">Reserveer nu</a>
                         </li>
 
-                        @* ✅ Menu/Bestellen afhankelijk van login status *@
                         @if (SignInManager.IsSignedIn(User))
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Bestelling" asp-action="Bestellen">Bestellen</a>
                             </li>
                         }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Menu" asp-action="Index">Menu</a>
-                            </li>
-                        }
+                      
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-controller="Menu" asp-action="Index">Menu</a>
+                        </li>
+                        
 
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-controller="Home" asp-action="Contact">Contact</a>
