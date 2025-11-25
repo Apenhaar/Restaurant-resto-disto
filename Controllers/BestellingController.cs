@@ -55,7 +55,7 @@ namespace Restaurant.Controllers
                     var actieveReservatie = reservaties
                         .Where(r => r.Datum >= DateTime.Today && !r.Betaald) // ✅ Filter op Betaald == false
                         .OrderBy(r => r.Datum)
-                        .ThenBy(r => r.Tijdslot)
+                        .ThenBy(r => r.TijdSlotId) // ✅ GEFIXED: Sorteer op TijdSlotId (int) ipv Tijdslot object
                         .FirstOrDefault();
 
                     if (actieveReservatie != null)
