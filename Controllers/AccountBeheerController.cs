@@ -9,7 +9,7 @@ using Restaurant.ViewModels;
 
 namespace Restaurant.Controllers
 {
-    // [Authorize(Roles = "Eigenaar")]
+    [Authorize(Roles = "Eigenaar")]
     public class AccountBeheerController : Controller
     {
         private readonly UserManager<CustomUser> _userManager;

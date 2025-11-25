@@ -1,0 +1,29 @@
+﻿@attribute [Authorize(Roles = "Zaalverantwoordelijke,Eigenaar")]
+@model TafelViewModel
+
+
+@{
+    ViewData["Title"] = "Tafel toewijzen";
+}
+
+<h2 class="mb-4">Tafel toewijzen</h2>
+
+<form asp-action="Create" method="post" class="mt-3">
+
+    <div class="form-group">
+        <label>Datum</label>
+        <input asp-for="Datum" type="date" class="form-control" />
+        <span asp-validation-for="Datum" class="text-danger"></span>
+    </div>
+
+    <div class="form-group mt-3">
+        <label>Tijdslot</label>
+        <select asp-for="TijdslotId"
+                class="form-control"
+                asp-items="@(new SelectList(Model.Tijdsloten, "Id", "Naam"))">
+        </select>
+        <span asp-validation-for="TijdslotId" class="text-danger"></span>
+    </div>
+
+
+</form>

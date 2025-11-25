@@ -74,7 +74,7 @@ main {
 
 main, nav, header {
     position: relative;
-    z-index: 1;
+    z-index: ;
 }
 
 * {
