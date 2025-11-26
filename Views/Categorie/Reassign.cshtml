@@ -1,0 +1,42 @@
+﻿@model Restaurant.ViewModels.CategorieHerplaatsViewModel
+
+@{
+    ViewData["Title"] = "Gerechten herplaatsen";
+}
+
+<h2>Gerechten herplaatsen</h2>
+
+<div class="alert alert-warning">
+    Categorie <strong>@Model.TeVerwijderenNaam</strong> bevat nog producten.
+    Kies een nieuwe categorie om deze producten naartoe te verplaatsen.
+</div>
+
+<form asp-action="Reassign" method="post">
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" asp-for="TeVerwijderenCategorieId" />
+
+    <div class="mb-3">
+        <label class="form-label">Nieuwe categorie</label>
+        <select asp-for="NieuweCategorieId"
+                asp-items="Model.Categorieen"
+                class="form-select">
+            <option value="">-- Kies categorie --</option>
+        </select>
+    </div>
+
+    <h5>Te verplaatsen producten</h5>
+
+    <ul class="list-group mb-3">
+        @foreach (var p in Model.Producten)
+        {
+            <li class="list-group-item">@p.Naam</li>
+        }
+    </ul>
+
+    <button type="submit" class="btn btn-danger">
+        Producten verplaatsen & categorie verwijderen
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">Annuleren</a>
+</form>

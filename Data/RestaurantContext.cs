@@ -6,7 +6,8 @@ namespace Restaurant.Data
 {
     public class RestaurantContext : IdentityDbContext<CustomUser>
     {
-        public RestaurantContext(DbContextOptions<RestaurantContext> options) : base(options)
+        public RestaurantContext(DbContextOptions<RestaurantContext> options)
+            : base(options)
         {
         }
 
@@ -19,58 +20,59 @@ namespace Restaurant.Data
         public DbSet<TafelLijst> TafelLijsten { get; set; }
         public DbSet<Tafel> Tafels { get; set; }
         public DbSet<Sluitingsdag> Sluitingsdagen { get; set; }
+
         public DbSet<Mail> Mails { get; set; }
-        public DbSet<CategorieType> Types { get; set; }
-        public DbSet<Categorie> Categorien { get; set; }
+        public DbSet<SentEmail> SentEmails { get; set; }
+
+        // ✅ GECORRIGEERD VOOR JOUW USE CASE
+        public DbSet<CategorieType> CategorieTypes { get; set; }
+
+        public DbSet<Categorie> Categorieen { get; set; }
         public DbSet<Product> Producten { get; set; }
+
         public DbSet<Parameter> Parameters { get; set; }
         public DbSet<PrijsProduct> PrijsProducten { get; set; }
         public DbSet<Bestelling> Bestellingen { get; set; }
-        public DbSet<Mail> Emails { get; set; }
-        public DbSet<SentEmail> SentEmails { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
 
-            // Land
+            // -------- Land --------
             modelBuilder.Entity<Land>(entity =>
             {
                 entity.ToTable("Land");
             });
 
-            // Status
+            // -------- Status --------
             modelBuilder.Entity<Status>(entity =>
             {
                 entity.ToTable("Status");
             });
 
-            // TijdSlot
+            // -------- Tijdslot --------
             modelBuilder.Entity<Tijdslot>(entity =>
             {
                 entity.ToTable("TijdSlot");
             });
 
-            // Reservatie
+            // -------- Reservatie --------
             modelBuilder.Entity<Reservatie>(entity =>
             {
                 entity.ToTable("Reservatie");
 
-                // KlantId moet nu ook int zijn in Reservatie!
-                modelBuilder.Entity<Reservatie>()
-                    .HasOne(r => r.CustomUser)
+                entity.HasOne(r => r.CustomUser)
                     .WithMany(cu => cu.Reservaties)
                     .HasForeignKey(r => r.KlantId)
                     .OnDelete(DeleteBehavior.Restrict);
 
-                modelBuilder.Entity<Reservatie>()
-                    .HasOne(r => r.Tijdslot)
+                entity.HasOne(r => r.Tijdslot)
                     .WithMany(ts => ts.Reservaties)
                     .HasForeignKey(r => r.TijdSlotId)
                     .OnDelete(DeleteBehavior.Restrict);
             });
 
-            // TafelLijst
+            // -------- TafelLijst --------
             modelBuilder.Entity<TafelLijst>(entity =>
             {
                 entity.ToTable("TafelLijst");
@@ -86,19 +88,19 @@ namespace Restaurant.Data
                     .OnDelete(DeleteBehavior.Restrict);
             });
 
-            // Tafel
+            // -------- Tafel --------
             modelBuilder.Entity<Tafel>(entity =>
             {
                 entity.ToTable("Tafel");
             });
 
-            // Sluitingsdag
+            // -------- Sluitingsdag --------
             modelBuilder.Entity<Sluitingsdag>(entity =>
             {
                 entity.ToTable("Sluitingsdag");
             });
 
-            // Mail
+            // -------- Mail --------
             modelBuilder.Entity<Mail>(entity =>
             {
                 entity.ToTable("Mail");
@@ -109,13 +111,13 @@ namespace Restaurant.Data
                 entity.ToTable("SentEmail");
             });
 
-            // Type
+            // ✅ -------- CategorieType --------
             modelBuilder.Entity<CategorieType>(entity =>
             {
                 entity.ToTable("CategorieType");
             });
 
-            // Categorie
+            // ✅ -------- Categorie --------
             modelBuilder.Entity<Categorie>(entity =>
             {
                 entity.ToTable("Categorie");
@@ -126,7 +128,7 @@ namespace Restaurant.Data
                     .OnDelete(DeleteBehavior.Restrict);
             });
 
-            // Product
+            // ✅ -------- Product --------
             modelBuilder.Entity<Product>(entity =>
             {
                 entity.ToTable("Product");
@@ -137,13 +139,13 @@ namespace Restaurant.Data
                     .OnDelete(DeleteBehavior.Restrict);
             });
 
-            // Parameter
+            // -------- Parameter --------
             modelBuilder.Entity<Parameter>(entity =>
             {
                 entity.ToTable("Parameter");
             });
 
-            // PrijsProduct
+            // -------- PrijsProduct --------
             modelBuilder.Entity<PrijsProduct>(entity =>
             {
                 entity.ToTable("PrijsProduct");
@@ -154,7 +156,7 @@ namespace Restaurant.Data
                     .OnDelete(DeleteBehavior.Restrict);
             });
 
-            // Bestelling
+            // -------- Bestelling --------
             modelBuilder.Entity<Bestelling>(entity =>
             {
                 entity.ToTable("Bestelling");
