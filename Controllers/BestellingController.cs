@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authorization;
 using Restaurant.Data.UnitOfWork;
 using Restaurant.Models;
 using Restaurant.ViewModels;
@@ -14,13 +15,21 @@ namespace Restaurant.Controllers
         private readonly IEmailService _emailService; // 🆕
 
         public BestellingController(
-            IUnitOfWork unitOfWork, 
+            IUnitOfWork unitOfWork,
             UserManager<CustomUser> userManager,
             IEmailService emailService) // 🆕
         {
             _unitOfWork = unitOfWork;
             _userManager = userManager;
             _emailService = emailService; // 🆕
+        }
+
+        // ✅ DASHBOARD VOOR KOK
+        [Authorize(Roles = "Kok")]
+        public IActionResult Dashboard()
+        {
+            // Zoekt automatisch de view: Views/Bestelling/Dashboard.cshtml
+            return View();
         }
 
         // Helper: Haal actieve reservatie ID op (alleen niet-betaalde reservaties)
@@ -281,10 +290,11 @@ namespace Restaurant.Controllers
                 if (reservatie?.Betaald == true)
                 {
                     // Als betaald → toon lege lijst met bedankbericht
-                    return Json(new { 
-                        success = true, 
+                    return Json(new
+                    {
+                        success = true,
                         bestellingen = new List<object>(),
-                        isBetaald = true 
+                        isBetaald = true
                     });
                 }
 
@@ -490,17 +500,17 @@ namespace Restaurant.Controllers
                     reservatie.Betaald = true;
                     _unitOfWork.Reservaties.Update(reservatie);
                     await _unitOfWork.SaveChangesAsync();
-                    
+
                     // 🆕 Verstuur factuur mail
                     var (onderwerp, body) = await BouwFactuurMailAsync(reservatieId.Value);
                     if (!string.IsNullOrEmpty(onderwerp) && !string.IsNullOrEmpty(body))
                     {
                         // Converteer plain text naar HTML
                         var htmlBody = System.Web.HttpUtility.HtmlEncode(body).Replace("\n", "<br/>");
-                        
+
                         var mailResult = await _emailService.SendAsync(
-                            reservatie.CustomUser.Email, 
-                            onderwerp, 
+                            reservatie.CustomUser.Email,
+                            onderwerp,
                             htmlBody
                         );
 
@@ -513,16 +523,17 @@ namespace Restaurant.Controllers
                             Console.WriteLine($"⚠️ Mail versturen mislukt: {mailResult.ErrorMessage}");
                         }
                     }
-                    
+
                     // Clear sessions
                     HttpContext.Session.Remove("ReservatieId");
                     HttpContext.Session.Remove("Winkelmandje");
                 }
 
-                return Json(new { 
-                    success = true, 
+                return Json(new
+                {
+                    success = true,
                     message = "Betaling verwerkt!",
-                    redirectUrl = Url.Action("HomePage", "Home") 
+                    redirectUrl = Url.Action("HomePage", "Home")
                 });
             }
             catch (Exception ex)
