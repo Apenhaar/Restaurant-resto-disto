@@ -305,5 +305,132 @@ namespace Restaurant.Controllers
         {
             return View();
         }
+
+        // --------------------------
+        // PROFILE: weergeven/bewerken profiel voor gebruiker die is ingelogd
+        // --------------------------
+        [Authorize]
+        [HttpGet]
+        public async Task<IActionResult> Edit()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+                return RedirectToAction("Login", "Gebruiker");
+
+            var model = new ProfielViewModel
+            {
+                Id = user.Id,
+                Voornaam = user.Voornaam,
+                Achternaam = user.Achternaam,
+                Email = user.Email,
+                Adres = user.Adres,
+                Huisnummer = user.Huisnummer,
+                Postcode = user.Postcode,
+                Gemeente = user.Gemeente,
+                LandId = user.LandId,
+                Landen = GetLandenSelectList()
+            };
+
+            return View(model);
+        }
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(ProfielViewModel model)
+        {
+            if (!ModelState.IsValid)
+            {
+                model.Landen = GetLandenSelectList();
+                return View(model);
+            }
+
+            var user = await _userManager.FindByIdAsync(model.Id!);
+            if (user == null)
+                return RedirectToAction("Login", "Gebruiker");
+
+            if (!string.Equals(user.Email, model.Email, StringComparison.OrdinalIgnoreCase))
+            {
+                var other = await _userManager.FindByEmailAsync(model.Email);
+                if (other != null && other.Id != user.Id)
+                {
+                    ModelState.AddModelError("Email", "Dit emailadres is al in gebruik.");
+                    model.Landen = GetLandenSelectList();
+                    return View(model);
+                }
+
+                user.Email = model.Email;
+                user.UserName = model.Email;
+            }
+
+            user.Voornaam = model.Voornaam;
+            user.Achternaam = model.Achternaam;
+            user.Adres = model.Adres;
+            user.Huisnummer = model.Huisnummer;
+            user.Postcode = model.Postcode;
+            user.Gemeente = model.Gemeente;
+            user.LandId = model.LandId;
+
+            var result = await _userManager.UpdateAsync(user);
+            if (!result.Succeeded)
+            {
+                ModelState.AddModelError(string.Empty, "Er is een fout opgetreden bij het opslaan.");
+                foreach (var err in result.Errors)
+                    ModelState.AddModelError(string.Empty, err.Description);
+
+                model.Landen = GetLandenSelectList();
+                return View(model);
+            }
+
+            await _signInManager.RefreshSignInAsync(user);
+
+            TempData["Success"] = "Profiel opgeslagen.";
+            return RedirectToAction("Edit", "Gebruiker");
+        }
+
+        // --------------------------
+        // VERWIJDER ACCOUNT: gebruiker kan eigen account verwijderen
+        // --------------------------
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteAccount()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+                return RedirectToAction("Login", "Gebruiker");
+
+            var rollen = await _userManager.GetRolesAsync(user);
+
+            user.Voornaam = "<<Verwijderd>>";
+            user.Achternaam = "<<Verwijderd>>";
+            user.Adres = string.Empty;
+            user.Huisnummer = string.Empty;
+            user.Postcode = string.Empty;
+            user.Gemeente = string.Empty;
+
+            user.Email = string.Empty;
+            user.UserName = $"deleted-{user.Id}";
+
+            user.Actief = false;
+
+            var updateResult = await _userManager.UpdateAsync(user);
+
+            if (updateResult.Succeeded)
+            {
+                if (rollen.Any())
+                    await _userManager.RemoveFromRolesAsync(user, rollen);
+
+                await _signInManager.SignOutAsync();
+
+                TempData["Message"] = "Je account is verwijderd.";
+                return RedirectToAction("HomePage", "Home");
+            }
+            else
+            {
+                TempData["Fout"] = "Er is een fout opgetreden bij het verwijderen van je account.";
+                return RedirectToAction("Edit", "Gebruiker");
+            }
+        }
     }
 }
