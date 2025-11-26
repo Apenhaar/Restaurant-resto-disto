@@ -24,6 +24,10 @@
             <span asp-validation-for="Password" class="text-danger"></span>
         </div>
 
+        <div class="mb-2">
+            <a asp-action="WachtwoordVergeten" class="btn btn-link p-0">Wachtwoord vergeten?</a>
+        </div>
+
         <input type="hidden" asp-for="ReturnUrl" />
 
         <div class="d-flex gap-3 mt-3 align-items-center">
