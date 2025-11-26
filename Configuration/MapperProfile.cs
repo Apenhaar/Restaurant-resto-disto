@@ -55,6 +55,32 @@ namespace Restaurant.Configuration
                 .ForMember(dest => dest.AantalPersonen, opt => opt.MapFrom(src => src.AantalPersonen))
                 .ForMember(dest => dest.Opmerking, opt => opt.MapFrom(src => src.Opmerking));
 
+            // Voor VoegToe(): Product → WinkelmandjeItem
+            CreateMap<Product, WinkelmandjeItem>()
+                .ForMember(dest => dest.ProductId, opt => opt.MapFrom(src => src.Id))
+                .ForMember(dest => dest.ProductNaam, opt => opt.MapFrom(src => src.Naam))
+                .ForMember(dest => dest.Aantal, opt => opt.Ignore()) // Wordt later ingevuld
+                .ForMember(dest => dest.Prijs, opt => opt.Ignore()) // Wordt manueel berekend
+                .ForMember(dest => dest.Opmerking, opt => opt.Ignore());
+
+            // Voor GetWinkelmandje(): WinkelmandjeItem → WinkelmandjeItemViewModel
+            CreateMap<WinkelmandjeItem, WinkelmandjeItemViewModel>()
+                .ForMember(dest => dest.Totaal, opt => opt.MapFrom(src => src.Aantal * src.Prijs));
+
+            // Voor GetAlleBestellingen(): Bestelling → BestellingItemViewModel
+            CreateMap<Bestelling, BestellingItemViewModel>()
+                .ForMember(dest => dest.ProductNaam, opt => opt.MapFrom(src => src.Product.Naam))
+                .ForMember(dest => dest.Prijs, opt => opt.Ignore()) // Wordt manueel berekend
+                .ForMember(dest => dest.Totaal, opt => opt.Ignore()); // Wordt manueel berekend
+
+            // Voor MijnBestellingen(): Bestelling → BestellingOverzichtViewModel
+            CreateMap<Bestelling, BestellingOverzichtViewModel>()
+                .ForMember(dest => dest.ProductNaam, opt => opt.MapFrom(src => src.Product.Naam))
+                .ForMember(dest => dest.CategorieNaam, opt => opt.MapFrom(src => src.Product.Categorie.Naam))
+                .ForMember(dest => dest.TypeNaam, opt => opt.MapFrom(src => src.Product.Categorie.Type.Naam))
+                .ForMember(dest => dest.StatusNaam, opt => opt.MapFrom(src => src.Status.Naam))
+                .ForMember(dest => dest.TijdstipBestelling, opt => opt.MapFrom(src => src.TijdstipBestelling ?? DateTime.Now))
+                .ForMember(dest => dest.Prijs, opt => opt.Ignore()); // Wordt manueel berekend
             // Categorie -> CategorieFormViewModel
             CreateMap<Categorie, CategorieFormViewModel>();
 

@@ -57,6 +57,10 @@ body {
     background-attachment: fixed !important;
 }
 
+main {
+    margin-bottom: 50px;
+}
+
     body::before {
         content: '';
         position: fixed;
@@ -279,3 +283,4 @@ footer {
     background: url('/images/FoodAndDrinkDesign.svg');
     background-size: auto
 }
+
