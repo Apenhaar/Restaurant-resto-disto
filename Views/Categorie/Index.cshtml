@@ -43,8 +43,8 @@
                         <a asp-action="Edit"
                            asp-route-id="@c.Id"
                            class="btn btn-sm btn-warning me-2"
-                           title="Wijzigen">
-                            <i class="fa-solid fa-pen"></i>
+                           title="Categorie wijzigen">
+                            <i class="fa-solid fa-pen" aria-hidden="true"></i>
                         </a>
 
                         <!-- 🗑️ VERWIJDEREN -->
@@ -57,9 +57,9 @@
 
                             <button type="submit"
                                     class="btn btn-sm btn-danger"
-                                    title="Verwijderen"
+                                    title="Categorie verwijderen"
                                     onclick="return confirm('Categorie verwijderen?');">
-                                <i class="fa-solid fa-trash"></i>
+                                <i class="fa-solid fa-trash" aria-hidden="true"></i>
                             </button>
 
                         </form>
