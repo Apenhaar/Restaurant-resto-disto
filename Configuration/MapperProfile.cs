@@ -55,13 +55,28 @@ namespace Restaurant.Configuration
                 .ForMember(dest => dest.AantalPersonen, opt => opt.MapFrom(src => src.AantalPersonen))
                 .ForMember(dest => dest.Opmerking, opt => opt.MapFrom(src => src.Opmerking));
 
+            // Mail mappings
+            CreateMap<Mail, EmailViewModel>()
+                .ForMember(dest => dest.body, opt => opt.MapFrom(src => src.Body ?? string.Empty));
+
+            CreateMap<EmailViewModel, Mail>()
+                .ForMember(dest => dest.Body, opt => opt.MapFrom(src => src.body))
+                .ForMember(dest => dest.Id, opt => opt.Ignore());
+
+            CreateMap<Mail, ComposeMailViewModel>()
+                .ForMember(dest => dest.Onderwerp, opt => opt.MapFrom(src => src.Onderwerp ?? string.Empty))
+                .ForMember(dest => dest.Body, opt => opt.MapFrom(src => src.Body ?? string.Empty));
+
+            CreateMap<ComposeMailViewModel, Mail>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore());
+
             // Voor VoegToe(): Product → WinkelmandjeItem
             CreateMap<Product, WinkelmandjeItem>()
-                .ForMember(dest => dest.ProductId, opt => opt.MapFrom(src => src.Id))
-                .ForMember(dest => dest.ProductNaam, opt => opt.MapFrom(src => src.Naam))
-                .ForMember(dest => dest.Aantal, opt => opt.Ignore()) // Wordt later ingevuld
-                .ForMember(dest => dest.Prijs, opt => opt.Ignore()) // Wordt manueel berekend
-                .ForMember(dest => dest.Opmerking, opt => opt.Ignore());
+                    .ForMember(dest => dest.ProductId, opt => opt.MapFrom(src => src.Id))
+                    .ForMember(dest => dest.ProductNaam, opt => opt.MapFrom(src => src.Naam))
+                    .ForMember(dest => dest.Aantal, opt => opt.Ignore()) // Wordt later ingevuld
+                    .ForMember(dest => dest.Prijs, opt => opt.Ignore()) // Wordt manueel berekend
+                    .ForMember(dest => dest.Opmerking, opt => opt.Ignore());
 
             // Voor GetWinkelmandje(): WinkelmandjeItem → WinkelmandjeItemViewModel
             CreateMap<WinkelmandjeItem, WinkelmandjeItemViewModel>()
