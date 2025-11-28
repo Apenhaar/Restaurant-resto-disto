@@ -642,6 +642,103 @@ namespace Restaurant.Controllers
                 return Json(new { success = false, message = ex.Message });
             }
         }
+
+        //KOK CRUD SCHERM
+        [Authorize(Roles = "Kok")]
+        public async Task<IActionResult> KokBestellingen()
+        {
+            try
+            {
+                // Haal alle bestellingen op
+                var alleBestellingen = await _unitOfWork.Bestellingen.GetAllAsync();
+
+                // Filter: alleen eten (TypeId = 2) + status "Besteld" (StatusId = 5)
+                var etenBestellingen = alleBestellingen
+                    .Where(b => b.Product.Categorie.TypeId == 2 && b.StatusId == 5)
+                    .OrderBy(b => b.TijdstipBestelling)
+                    .ToList();
+
+                // Map naar ViewModel
+                var viewModel = new List<KokBestellingViewModel>();
+
+                foreach (var bestelling in etenBestellingen)
+                {
+                    viewModel.Add(new KokBestellingViewModel
+                    {
+                        Id = bestelling.Id,
+                        ProductNaam = bestelling.Product.Naam ?? "Onbekend",
+                        Aantal = bestelling.Aantal,
+                        Opmerking = bestelling.Opmerking,
+                        TijdstipBestelling = bestelling.TijdstipBestelling ?? DateTime.Now,
+                        ReservatieId = bestelling.ReservatieId,
+                        TafelNummer = "TBD" // Later uit te breiden met Tafel logica
+                    });
+                }
+
+                return View("~/Views/Bestelling/KokBestellingen.cshtml", viewModel);
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = $"Fout bij laden bestellingen: {ex.Message}";
+                return View("~/Views/Bestelling/KokBestellingen.cshtml", new List<KokBestellingViewModel>());
+            }
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Kok")]
+        public async Task<IActionResult> UpdateKokStatus(int bestellingId, int nieuweStatusId)
+        {
+            try
+            {
+                // Valideer statusId (1 = In Behandeling, 2 = Klaar)
+                if (nieuweStatusId != 1 && nieuweStatusId != 2)
+                {
+                    return Json(new { success = false, message = "Ongeldige status" });
+                }
+
+                var bestelling = await _unitOfWork.Bestellingen.GetByIdAsync(bestellingId);
+                if (bestelling == null)
+                {
+                    return Json(new { success = false, message = "Bestelling niet gevonden" });
+                }
+
+                // Update status
+                bestelling.StatusId = nieuweStatusId;
+                _unitOfWork.Bestellingen.Update(bestelling);
+                await _unitOfWork.SaveChangesAsync();
+
+                var statusNaam = nieuweStatusId == 1 ? "In Behandeling" : "Klaar";
+                return Json(new { success = true, message = $"Status bijgewerkt naar: {statusNaam}" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Fout: {ex.Message}" });
+            }
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Kok")]
+        public async Task<IActionResult> MarkeerOnbeschikbaar(int bestellingId)
+        {
+            try
+            {
+                var bestelling = await _unitOfWork.Bestellingen.GetByIdAsync(bestellingId);
+                if (bestelling == null)
+                {
+                    return Json(new { success = false, message = "Bestelling niet gevonden" });
+                }
+
+                // Verwijder bestelling uit database
+                _unitOfWork.Bestellingen.Delete(bestelling);
+                await _unitOfWork.SaveChangesAsync();
+
+                return Json(new { success = true, message = "Bestelling verwijderd (ingredient onbeschikbaar)" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Fout: {ex.Message}" });
+            }
+        }
     }
 
     // ❌ VERWIJDERD: WinkelmandjeItem class (staat nu in Models/WinkelmandjeItem.cs)
