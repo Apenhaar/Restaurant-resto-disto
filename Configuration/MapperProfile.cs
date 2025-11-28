@@ -69,6 +69,14 @@ namespace Restaurant.Configuration
                 .ForMember(dest => dest.StatusNaam, opt => opt.MapFrom(src => src.Status.Naam))
                 .ForMember(dest => dest.TijdstipBestelling, opt => opt.MapFrom(src => src.TijdstipBestelling ?? DateTime.Now))
                 .ForMember(dest => dest.Prijs, opt => opt.Ignore()); // Wordt manueel berekend
+
+            // Voor KokBestellingen: Bestelling → KokBestellingViewModel
+            CreateMap<Bestelling, KokBestellingViewModel>()
+                .ForMember(dest => dest.ProductNaam, opt => opt.MapFrom(src => src.Product.Naam ?? "Onbekend"))
+                .ForMember(dest => dest.TijdstipBestelling, opt => opt.MapFrom(src => src.TijdstipBestelling ?? DateTime.Now))
+                .ForMember(dest => dest.TafelNummer, opt => opt.MapFrom(src => "TBD"))
+                .ForMember(dest => dest.StatusNaam, opt => opt.MapFrom(src => src.Status.Naam))
+                .ForMember(dest => dest.StatusId, opt => opt.MapFrom(src => src.StatusId));
         }
     }
 }

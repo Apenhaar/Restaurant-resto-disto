@@ -9,5 +9,7 @@
         public DateTime TijdstipBestelling { get; set; }
         public int ReservatieId { get; set; }
         public string TafelNummer { get; set; } = "TBD";
+        public int StatusId { get; set; }
+        public string StatusNaam { get; set; } = string.Empty;
     }
 }

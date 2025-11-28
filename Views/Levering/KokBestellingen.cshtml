@@ -2,83 +2,148 @@
 
 @{
     ViewData["Title"] = "Gerechtenbestellingen - Kok";
+    
+    // Groepeer in de View zelf (LINQ to Objects)
+    var gegroepeerdeBestellingen = Model
+        .GroupBy(b => new { b.TijdstipBestelling, b.ReservatieId })
+        .OrderBy(g => g.Key.TijdstipBestelling)
+        .ToList();
 }
 
 <div class="container my-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1> Gerechtenbestellingen</h1>
+        <h1>Gerechtenbestellingen</h1>
         <button class="btn btn-outline-secondary" onclick="location.reload()">
-             Ververs
+            Ververs
         </button>
     </div>
 
-    @if (!Model.Any())
+    @if (!gegroepeerdeBestellingen.Any())
     {
         <div class="alert alert-success text-center shadow-sm">
-            <h4 class="mb-2"> Geen openstaande bestellingen</h4>
+            <h4 class="mb-2">Geen bestellingen</h4>
             <p class="mb-0 text-muted">Alle gerechten zijn verwerkt!</p>
         </div>
     }
     else
     {
         <div class="alert alert-info mb-4">
-            <strong> Actieve bestellingen:</strong> @Model.Count
+            <strong>Actieve bestellingsgroepen:</strong> @gegroepeerdeBestellingen.Count
         </div>
 
-        <div class="row">
-            @foreach (var bestelling in Model)
-            {
-                <div class="col-md-4 col-lg-3 mb-4">
-                    <div class="card shadow-sm bestelling-card h-100" data-bestelling-id="@bestelling.Id">
-                        <div class="card-header bg-warning text-dark">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <h6 class="mb-0">
-                                     @bestelling.TijdstipBestelling.ToString("HH:mm")
-                                </h6>
-                                <span class="badge bg-dark">@bestelling.Aantal x</span>
-                            </div>
-                            <small class="text-muted">
-                                Res. #@bestelling.ReservatieId | Tafel @bestelling.TafelNummer
+        @foreach (var groep in gegroepeerdeBestellingen)
+        {
+            var items = groep.ToList();
+            
+            // Bepaal de hoofdstatus van de groep
+            var alleKlaar = items.All(i => i.StatusId == 2);
+            var alleInBehandeling = items.All(i => i.StatusId == 1);
+            var alleBesteld = items.All(i => i.StatusId == 5);
+
+            var groepStatusClass = alleKlaar ? "border-success" : 
+                                   alleInBehandeling ? "border-info" : 
+                                   alleBesteld ? "border-warning" : "border-secondary";
+
+            var groepStatusBadge = alleKlaar ? "bg-success" : 
+                                   alleInBehandeling ? "bg-info" : 
+                                   alleBesteld ? "bg-warning text-dark" : "bg-secondary";
+
+            var groepStatusTekst = alleKlaar ? "KLAAR" : 
+                                   alleInBehandeling ? "IN BEHANDELING" : 
+                                   alleBesteld ? "BESTELD" : "GEMENGD";
+
+            <div class="card mb-4 shadow-sm @groepStatusClass" style="border-width: 3px;">
+                <div class="card-header @groepStatusBadge text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-0">
+                                @groep.Key.TijdstipBestelling.ToString("HH:mm") - @groep.Key.TijdstipBestelling.ToString("dd/MM/yyyy")
+                            </h5>
+                            <small>
+                                Reservatie #@groep.Key.ReservatieId | Tafel @items.First().TafelNummer
                             </small>
                         </div>
-
-                        <div class="card-body">
-                            <h5 class="card-title text-center mb-3">
-                                @bestelling.ProductNaam
-                            </h5>
-
-                            @if (!string.IsNullOrWhiteSpace(bestelling.Opmerking))
-                            {
-                                <div class="alert alert-warning py-2 px-3 mb-0">
-                                    <strong> Opmerking:</strong><br />
-                                    <em class="small">@bestelling.Opmerking</em>
-                                </div>
-                            }
-                        </div>
-
-                        <div class="card-footer bg-light">
-                            <div class="d-grid gap-2">
-                                <button class="btn btn-info btn-sm btn-status" data-status="1">
-                                    IN BEHANDELING
-                                </button>
-                                <button class="btn btn-success btn-sm btn-status" data-status="2">
-                                     KLAAR
-                                </button>
-                            </div>
-                        </div>
+                        <span class="badge bg-dark fs-6">@items.Count item(s)</span>
+                    </div>
+                    <div class="mt-2">
+                        <span class="badge bg-light text-dark">Status: @groepStatusTekst</span>
                     </div>
                 </div>
-            }
-        </div>
+
+                <div class="card-body">
+                    <!-- Groepsstatus buttons -->
+                    <div class="mb-3 p-3 bg-light rounded">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong>Groepsstatus wijzigen:</strong>
+                        </div>
+                        <div class="d-grid gap-2 d-md-flex">
+                            @if (!alleInBehandeling)
+                            {
+                                <button class="btn btn-info btn-groep-status flex-fill" 
+                                        data-tijdstip="@groep.Key.TijdstipBestelling.ToString("o")" 
+                                        data-reservatie-id="@groep.Key.ReservatieId"
+                                        data-status="1">
+                                    IN BEHANDELING
+                                </button>
+                            }
+                            @if (!alleKlaar)
+                            {
+                                <button class="btn btn-success btn-groep-status flex-fill" 
+                                        data-tijdstip="@groep.Key.TijdstipBestelling.ToString("o")" 
+                                        data-reservatie-id="@groep.Key.ReservatieId"
+                                        data-status="2">
+                                    KLAAR
+                                </button>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Individuele items weergave -->
+                    <div class="row">
+                        @foreach (var item in items)
+                        {
+                            var statusBadgeClass = item.StatusId == 5 ? "bg-warning text-dark" :
+                                                   item.StatusId == 1 ? "bg-info" :
+                                                   item.StatusId == 2 ? "bg-success" : "bg-secondary";
+
+                            <div class="col-md-6 col-lg-4 mb-3">
+                                <div class="card h-100 shadow-sm">
+                                    <div class="card-header @statusBadgeClass">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <strong>@item.ProductNaam</strong>
+                                            <span class="badge bg-dark">@item.Aantal x</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="card-body">
+                                        @if (!string.IsNullOrWhiteSpace(item.Opmerking))
+                                        {
+                                            <div class="alert alert-warning py-2 px-3 mb-3">
+                                                <strong>Opmerking:</strong><br />
+                                                <em class="small">@item.Opmerking</em>
+                                            </div>
+                                        }
+
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="badge @statusBadgeClass">@item.StatusNaam</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
     }
 </div>
 
 <!-- Toast voor notificaties -->
-<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
-    <div id="successToast" class="toast" role="alert">
-        <div class="toast-header bg-success text-white">
-            <strong class="me-auto"> Succes</strong>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="statusToast" class="toast" role="alert">
+        <div class="toast-header">
+            <strong class="me-auto">Status Update</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
         </div>
         <div class="toast-body" id="toastMessage"></div>
     </div>
@@ -87,44 +152,40 @@
 @section Scripts {
     <script>
         $(document).ready(function () {
-            // Event handler voor status buttons
-            $('.btn-status').click(function () {
-                const card = $(this).closest('.bestelling-card');
-                const bestellingId = card.data('bestelling-id');
-                const nieuweStatus = $(this).data('status');
+            // Event handler voor groepsstatus update knoppen
+            $(document).on('click', '.btn-groep-status', function () {
+                const tijdstip = $(this).data('tijdstip');
+                const reservatieId = $(this).data('reservatie-id');
+                const nieuweStatusId = $(this).data('status');
 
-                updateKokStatus(bestellingId, nieuweStatus, card);
-            });
-
-            function updateKokStatus(bestellingId, nieuweStatus, card) {
                 $.ajax({
-                    url: '/Levering/UpdateKokStatus',
+                    url: '/Levering/UpdateGroepStatus',
                     type: 'POST',
-                    data: { bestellingId: bestellingId, nieuweStatusId: nieuweStatus },
+                    data: {
+                        tijdstip: tijdstip,
+                        reservatieId: reservatieId,
+                        nieuweStatusId: nieuweStatusId
+                    },
                     success: function (response) {
                         if (response.success) {
+                            // Toon toast
                             $('#toastMessage').text(response.message);
-                            const toast = new bootstrap.Toast($('#successToast')[0]);
+                            const toast = new bootstrap.Toast($('#statusToast')[0]);
                             toast.show();
 
-                            // Verwijder kaart met animatie
-                            card.fadeOut(300, function () {
-                                $(this).remove();
-
-                                // Check of er nog kaarten zijn
-                                if ($('.bestelling-card').length === 0) {
-                                    location.reload();
-                                }
-                            });
+                            // Herlaad pagina na 1 seconde
+                            setTimeout(function () {
+                                location.reload();
+                            }, 1000);
                         } else {
                             alert('Error: ' + response.message);
                         }
                     },
                     error: function () {
-                        alert('Er ging iets mis. Probeer opnieuw.');
+                        alert('Er ging iets mis bij het updaten van de groepsstatus.');
                     }
                 });
-            }
+            });
         });
     </script>
 }
