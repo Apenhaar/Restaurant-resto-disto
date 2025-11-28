@@ -1,4 +1,13 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using AutoMapper;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Restaurant.Data;
+using Restaurant.Models;
+using Restaurant.ViewModels;
 
 namespace Restaurant.Controllers
 {
@@ -8,12 +17,14 @@ namespace Restaurant.Controllers
         private readonly IUnitOfWork _unitOfWork;
         private readonly IEmailService _emailService;
         private readonly RestaurantContext _context;
+        private readonly IMapper _mapper;
 
-        public MailController(IUnitOfWork unitOfWork, IEmailService emailService, RestaurantContext context)
+        public MailController(IUnitOfWork unitOfWork, IEmailService emailService, RestaurantContext context, IMapper mapper)
         {
             _unitOfWork = unitOfWork;
             _emailService = emailService;
             _context = context;
+            _mapper = mapper;
         }
 
         public async Task<IActionResult> Index()
@@ -25,13 +36,7 @@ namespace Restaurant.Controllers
                 return View(new List<EmailViewModel>());
             }
 
-            var emailViewModels = emails.Select(email => new EmailViewModel
-            {
-                Id = email.Id,
-                Naam = email.Naam,
-                Onderwerp = email.Onderwerp,
-                body = email.Body
-            }).ToList();
+            var emailViewModels = _mapper.Map<List<EmailViewModel>>(emails);
 
             return View(emailViewModels);
         }
@@ -47,13 +52,7 @@ namespace Restaurant.Controllers
                 return NotFound();
             }
 
-            var emailViewModel = new EmailViewModel
-            {
-                Id = emailToEdit.Id,
-                Naam = emailToEdit.Naam,
-                Onderwerp = emailToEdit.Onderwerp,
-                body = emailToEdit.Body
-            };
+            var emailViewModel = _mapper.Map<EmailViewModel>(emailToEdit);
 
             return View(emailViewModel);
         }
@@ -73,9 +72,7 @@ namespace Restaurant.Controllers
                     return NotFound();
                 }
 
-                emailToUpdate.Naam = emailViewModel.Naam;
-                emailToUpdate.Onderwerp = emailViewModel.Onderwerp;
-                emailToUpdate.Body = emailViewModel.body;
+                _mapper.Map(emailViewModel, emailToUpdate);
 
                 await _unitOfWork.SaveChangesAsync();
 
@@ -155,14 +152,10 @@ namespace Restaurant.Controllers
             if (template == null)
                 return NotFound();
 
-            var vm = new ComposeMailViewModel
-            {
-                Id = template.Id,
-                Naam = template.Naam,
-                Onderwerp = template.Onderwerp ?? string.Empty,
-                Body = template.Body ?? string.Empty,
-                Ontvanger = ontvanger ?? string.Empty
-            };
+            var vm = _mapper.Map<ComposeMailViewModel>(template);
+            vm.Ontvanger = ontvanger ?? string.Empty;
+            vm.Onderwerp = vm.Onderwerp ?? string.Empty;
+            vm.Body = vm.Body ?? string.Empty;
 
             return View(vm);
         }

@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authorization;
 using Restaurant.Data.UnitOfWork;
 using Restaurant.Models;
 using Restaurant.ViewModels;
@@ -25,6 +26,14 @@ namespace Restaurant.Controllers
             _userManager = userManager;
             _emailService = emailService;
             _mapper = mapper; // ✅ TOEGEVOEGD
+        }
+
+        // ✅ DASHBOARD VOOR KOK
+        [Authorize(Roles = "Kok")]
+        public IActionResult Dashboard()
+        {
+            // Zoekt automatisch de view: Views/Bestelling/Dashboard.cshtml
+            return View();
         }
 
         // Helper: Haal actieve reservatie ID op (alleen niet-betaalde reservaties)

@@ -62,16 +62,16 @@ main {
 
 }
 
-    body::before {
-        content: '';
-        position: fixed;
-        inset: 0;
-        background: url('/images/FoodAndDrinkDesign.png') repeat;
-        background-size: 600px 600px;
-        opacity: 0.12;
-        pointer-events: none;
-        z-index: 0;
-    }
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: url('/images/FoodAndDrinkDesign.png') repeat;
+    background-size: 600px 600px;
+    opacity: 0.12;
+    pointer-events: none;
+    z-index: 0;
+}
 
 main, nav, header {
     position: relative;
@@ -284,4 +284,3 @@ footer {
     background: url('/images/FoodAndDrinkDesign.svg');
     background-size: auto
 }
-
