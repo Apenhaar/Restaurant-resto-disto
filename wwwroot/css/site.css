@@ -59,6 +59,7 @@ body {
 
 main {
     margin-bottom: 50px;
+
 }
 
     body::before {
@@ -74,7 +75,6 @@ main {
 
 main, nav, header {
     position: relative;
-    z-index: 1;
 }
 
 * {
