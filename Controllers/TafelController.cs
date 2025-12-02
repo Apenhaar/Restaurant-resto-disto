@@ -32,7 +32,7 @@ namespace Restaurant.Controllers
                 reservaties = await _unitOfWork.Reservaties
                     .GetReservatieByTimeslotAndDate(tijdslotId.Value, geselecteerdeDatum);
 
-                // Eager load navigatie properties
+                // Eager load navigatie properties inclusief Tafellijsten
                 foreach (var reservatie in reservaties)
                 {
                     var res = await _unitOfWork.Reservaties.GetReservatieMetDetailsAsync(reservatie.Id);
@@ -41,6 +41,10 @@ namespace Restaurant.Controllers
                         reservatie.CustomUser = res.CustomUser;
                         reservatie.Tijdslot = res.Tijdslot;
                     }
+            
+                    // Laad ook de tafellijsten voor de mapping
+                    var tafelIds = await _unitOfWork.Tafels.GetToegewezenTafelIdsAsync(reservatie.Id);
+                    reservatie.Tafellijsten = tafelIds.Select(id => new TafelLijst { TafelId = id }).ToList();
                 }
             }
 
@@ -55,5 +59,60 @@ namespace Restaurant.Controllers
             return View(vm);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> GetTafels(int reservatieId)
+        {
+            var reservatie = await _unitOfWork.Reservaties.GetReservatieMetDetailsAsync(reservatieId);
+
+            if (reservatie == null)
+                return NotFound();
+
+            // Haal alle actieve tafels op
+            var alleTafels = await _unitOfWork.Tafels.GetActiveTafels();
+
+            // Haal beschikbare tafels op voor deze datum en tijdslot
+            var beschikbareTafels = await _unitOfWork.Tafels
+                .GetAvailableTablesAsync(reservatie.Datum, reservatie.TijdSlotId, reservatie.AantalPersonen);
+
+            // Haal toegewezen tafels op via repository
+            var toegewezenTafels = await _unitOfWork.Tafels.GetToegewezenTafelIdsAsync(reservatieId);
+
+            var tafelViewModels = _mapper.Map<List<TafelItemViewModel>>(alleTafels);
+
+            foreach (var tafel in tafelViewModels)
+            {
+                tafel.IsGeselecteerd = toegewezenTafels.Contains(tafel.Id);
+                tafel.IsBeschikbaar = beschikbareTafels.Any(t => t.Id == tafel.Id) || tafel.IsGeselecteerd;
+            }
+
+            var vm = new TafelSelectieViewModel
+            {
+                ReservatieId = reservatieId,
+                KlantNaam = reservatie.CustomUser?.UserName ?? "Onbekend",
+                AantalPersonen = reservatie.AantalPersonen,
+                Tafels = tafelViewModels.OrderBy(t => t.TafelNummer).ToList()
+            };
+
+            return PartialView("_TafelSelectieModal", vm);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> WijsTafelsToe(int reservatieId, List<int> tafelIds)
+        {
+            var success = await _unitOfWork.Tafels.WijsTafelsAanReservatieToeAsync(reservatieId, tafelIds ?? new List<int>());
+
+            if (!success)
+            {
+                TempData["Error"] = "Er is een fout opgetreden bij het toewijzen van tafels.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            var reservatie = await _unitOfWork.Reservaties.GetReservatieMetDetailsAsync(reservatieId);
+
+            TempData["Success"] = "Tafels succesvol toegewezen!";
+            return RedirectToAction(nameof(Index), new { datum = reservatie?.Datum, tijdslotId = reservatie?.TijdSlotId });
+        }
+
+        
     }
 }

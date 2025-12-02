@@ -5,6 +5,10 @@ public interface ITafelRepository : IGenericRepository<Tafel>
 {
     Task<List<Tafel>> GetAvailableTablesAsync(DateTime datum, int tijdslotId, int aantalPersonen);
     Task<List<Tafel>> GetActiveTafels();
+    Task<bool> WijsTafelsAanReservatieToeAsync(int reservatieId, List<int> tafelIds);
+    Task<List<int>> GetToegewezenTafelIdsAsync(int reservatieId);
+    
 }
+
 
 

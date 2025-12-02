@@ -31,5 +31,48 @@
                 .OrderBy(t => t.AantalPersonen)
                 .ToListAsync();
         }
+        public async Task<bool> WijsTafelsAanReservatieToeAsync(int reservatieId, List<int> tafelIds)
+        {
+            try
+            {
+                // Verwijder bestaande toewijzingen
+                var bestaandeToewijzingen = await _context.TafelLijsten
+                    .Where(tl => tl.ReservatieId == reservatieId)
+                    .ToListAsync();
+        
+                _context.TafelLijsten.RemoveRange(bestaandeToewijzingen);
+        
+                // Voeg nieuwe toewijzingen toe
+                if (tafelIds.Any())
+                {
+                    foreach (var tafelId in tafelIds)
+                    {
+                        var tafelLijst = new TafelLijst
+                        {
+                            ReservatieId = reservatieId,
+                            TafelId = tafelId
+                        };
+                        await _context.TafelLijsten.AddAsync(tafelLijst);
+                    }
+                }
+        
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+        public async Task<List<int>> GetToegewezenTafelIdsAsync(int reservatieId)
+        {
+            return await _context.TafelLijsten
+                .Where(tl => tl.ReservatieId == reservatieId)
+                .Select(tl => tl.TafelId)
+                .ToListAsync();
+        }
+        
+        
     }
+    
 }
