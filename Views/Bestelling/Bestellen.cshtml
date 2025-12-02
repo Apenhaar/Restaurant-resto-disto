@@ -64,7 +64,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h2>🍽️ Bestellen</h2>
-            <p class="text-muted">Kies je gerechten en dranken</p>
+            <p class="text-black">Kies je gerechten en dranken</p>
         </div>
     </div>
 
@@ -103,7 +103,7 @@
             @foreach (var categorie in Model.EtenProducten.GroupBy(p => p.CategorieNaam))
             {
                 <div class="mb-4">
-                    <h4 class="border-bottom pb-2 text-primary">@categorie.Key</h4>
+                    <h4 class="border-bottom pb-2">@categorie.Key</h4>
 
                     <div class="row g-3">
                         @foreach (var product in categorie)
@@ -166,7 +166,7 @@
             @foreach (var categorie in Model.DrinkenProducten.GroupBy(p => p.CategorieNaam))
             {
                 <div class="mb-4">
-                    <h4 class="border-bottom pb-2 text-info">@categorie.Key</h4>
+                    <h4 class="border-bottom pb-2">@categorie.Key</h4>
 
                     <div class="row g-3">
                         @foreach (var product in categorie)
