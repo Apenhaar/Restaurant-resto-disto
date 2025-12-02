@@ -4,17 +4,36 @@ using Restaurant.ViewModels;
 
 namespace Restaurant.Configuration
 {
-    public class MappingProfile : Profile
+    public class MapperProfile : Profile
     {
-        public MappingProfile()
+        public MapperProfile()
         {
-            // Product -> ProductViewModel
+            // ================================
+            // PRODUCT MAPPINGS
+            // ================================
+
+            // Product -> ProductViewModel (klantmenu / overzichten)
             CreateMap<Product, ProductViewModel>()
                 .ForMember(dest => dest.CategorieNaam, opt => opt.MapFrom(src => src.Categorie.Naam))
                 .ForMember(dest => dest.TypeNaam, opt => opt.MapFrom(src => src.Categorie.Type.Naam))
                 .ForMember(dest => dest.HuidigePrijs, opt => opt.Ignore()); // Wordt manueel ingevuld
 
-            // Registratie
+            // Product <-> ProductFormViewModel (gerechten toevoegen / wijzigen)
+            CreateMap<Product, ProductFormViewModel>()
+                .ForMember(dest => dest.HuidigePrijs, opt => opt.Ignore())   // vullen we in controller via BerekenHuidigePrijs
+                .ForMember(dest => dest.DatumVanaf, opt => opt.Ignore())     // indien nodig in controller
+                .ForMember(dest => dest.CategorieId, opt => opt.MapFrom(src => src.CategorieId))
+                .ForMember(dest => dest.Categorieen, opt => opt.Ignore());   // dropdown in controller
+
+            CreateMap<ProductFormViewModel, Product>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())             // Id komt uit route/DB
+                .ForMember(dest => dest.Categorie, opt => opt.Ignore())      // nav prop
+                .ForMember(dest => dest.PrijsProducten, opt => opt.Ignore()); // prijzen afzonderlijk beheren
+
+            // ================================
+            // REGISTRATIE / GEBRUIKERS
+            // ================================
+
             CreateMap<RegisterViewModel, CustomUser>()
                 .ForMember(dest => dest.UserName,
                            opt => opt.MapFrom(src => src.Email));
@@ -29,16 +48,22 @@ namespace Restaurant.Configuration
             // Medewerker form: CustomUser -> VM
             CreateMap<CustomUser, MedewerkerFormViewModel>();
 
-            // ✅ Medewerker lijst: CustomUser -> MedewerkerListViewModel
+            // Medewerker lijst: CustomUser -> MedewerkerListViewModel
             CreateMap<CustomUser, MedewerkerListViewModel>()
                 .ForMember(dest => dest.Naam,
                            opt => opt.MapFrom(src => (src.Voornaam ?? "") + " " + (src.Achternaam ?? "")))
                 .ForMember(dest => dest.Rol, opt => opt.Ignore()); // rol vullen we in controller in
 
-            // Tijdslot
+            // ================================
+            // TIJDSLOT
+            // ================================
+
             CreateMap<Tijdslot, TijdslotViewModel>().ReverseMap();
 
-            // Reservatie mapping
+            // ================================
+            // RESERVATIES
+            // ================================
+
             CreateMap<Reservatie, ReservatieViewModel>()
                 .ForMember(dest => dest.Tijdsloten, opt => opt.Ignore()) // wordt niet gemapped
                 .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
@@ -47,7 +72,6 @@ namespace Restaurant.Configuration
                 .ForMember(dest => dest.AantalPersonen, opt => opt.MapFrom(src => src.AantalPersonen))
                 .ForMember(dest => dest.Opmerking, opt => opt.MapFrom(src => src.Opmerking));
 
-            // Reservatie: VM -> entity
             CreateMap<ReservatieViewModel, Reservatie>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore()) // Id wordt niet overschreven
                 .ForMember(dest => dest.TijdSlotId, opt => opt.MapFrom(src => src.TijdslotId))
@@ -55,7 +79,10 @@ namespace Restaurant.Configuration
                 .ForMember(dest => dest.AantalPersonen, opt => opt.MapFrom(src => src.AantalPersonen))
                 .ForMember(dest => dest.Opmerking, opt => opt.MapFrom(src => src.Opmerking));
 
-            // Mail mappings
+            // ================================
+            // MAILS
+            // ================================
+
             CreateMap<Mail, EmailViewModel>()
                 .ForMember(dest => dest.body, opt => opt.MapFrom(src => src.Body ?? string.Empty));
 
@@ -70,22 +97,30 @@ namespace Restaurant.Configuration
             CreateMap<ComposeMailViewModel, Mail>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore());
 
+            // ================================
+            // WINKELMANDJE
+            // ================================
+
             // Voor VoegToe(): Product → WinkelmandjeItem
             CreateMap<Product, WinkelmandjeItem>()
                     .ForMember(dest => dest.ProductId, opt => opt.MapFrom(src => src.Id))
                     .ForMember(dest => dest.ProductNaam, opt => opt.MapFrom(src => src.Naam))
                     .ForMember(dest => dest.Aantal, opt => opt.Ignore()) // Wordt later ingevuld
-                    .ForMember(dest => dest.Prijs, opt => opt.Ignore()) // Wordt manueel berekend
+                    .ForMember(dest => dest.Prijs, opt => opt.Ignore())  // Wordt manueel berekend
                     .ForMember(dest => dest.Opmerking, opt => opt.Ignore());
 
             // Voor GetWinkelmandje(): WinkelmandjeItem → WinkelmandjeItemViewModel
             CreateMap<WinkelmandjeItem, WinkelmandjeItemViewModel>()
                 .ForMember(dest => dest.Totaal, opt => opt.MapFrom(src => src.Aantal * src.Prijs));
 
+            // ================================
+            // BESTELLINGEN
+            // ================================
+
             // Voor GetAlleBestellingen(): Bestelling → BestellingItemViewModel
             CreateMap<Bestelling, BestellingItemViewModel>()
                 .ForMember(dest => dest.ProductNaam, opt => opt.MapFrom(src => src.Product.Naam))
-                .ForMember(dest => dest.Prijs, opt => opt.Ignore()) // Wordt manueel berekend
+                .ForMember(dest => dest.Prijs, opt => opt.Ignore())  // Wordt manueel berekend
                 .ForMember(dest => dest.Totaal, opt => opt.Ignore()); // Wordt manueel berekend
 
             // Voor MijnBestellingen(): Bestelling → BestellingOverzichtViewModel
@@ -104,10 +139,13 @@ namespace Restaurant.Configuration
                 .ForMember(dest => dest.TafelNummer, opt => opt.MapFrom(src => "TBD"))
                 .ForMember(dest => dest.StatusNaam, opt => opt.MapFrom(src => src.Status.Naam))
                 .ForMember(dest => dest.StatusId, opt => opt.MapFrom(src => src.StatusId));
-            // Categorie -> CategorieFormViewModel
+
+            // ================================
+            // CATEGORIEËN
+            // ================================
+
             CreateMap<Categorie, CategorieFormViewModel>();
 
-            // CategorieFormViewModel -> Categorie
             CreateMap<CategorieFormViewModel, Categorie>()
                 .ForMember(d => d.Id, opt => opt.Ignore())      // id komt uit DB / route
                 .ForMember(d => d.Type, opt => opt.Ignore());

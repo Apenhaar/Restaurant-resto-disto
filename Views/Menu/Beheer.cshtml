@@ -1,0 +1,77 @@
+﻿@model IEnumerable<Restaurant.ViewModels.ProductViewModel>
+
+@{
+    ViewData["Title"] = "Gerechten beheren";
+}
+
+<h2 class="mb-4">Gerechten beheren</h2>
+
+@if (TempData["Fout"] != null)
+{
+    <div class="alert alert-danger">@TempData["Fout"]</div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <a asp-controller="Menu"
+       asp-action="Create"
+       class="btn btn-primary">
+        + Gerecht toevoegen
+    </a>
+</div>
+
+<div class="table-container"
+     style="max-height:60vh; overflow-y:auto; border-radius:12px; background-color:rgba(255,255,255,0.2);">
+
+    <table class="table table-striped mb-0">
+        <thead class="table-dark">
+            <tr>
+                <th>Naam</th>
+                <th>Categorie</th>
+                <th>Type</th>
+                <th>Prijs</th>
+                <th>Suggestie</th>
+                <th class="text-end">Acties</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td>@p.Naam</td>
+                    <td>@p.CategorieNaam</td>
+                    <td>@p.TypeNaam</td>
+                    <td>€ @p.HuidigePrijs.ToString("0.00")</td>
+                    <td>
+                        @if (p.IsSuggestie)
+                        {
+                            <span class="badge bg-warning text-dark">Suggestie</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        <a asp-controller="Menu"
+                           asp-action="Edit"
+                           asp-route-id="@p.Id"
+                           class="btn btn-sm btn-warning me-2"
+                           title="Wijzigen">
+                            <i class="fa-solid fa-pen" aria-hidden="true"></i>
+                        </a>
+
+                        <form asp-controller="Menu"
+                              asp-action="Delete"
+                              asp-route-id="@p.Id"
+                              method="post"
+                              class="d-inline">
+                            @Html.AntiForgeryToken()
+                            <button type="submit"
+                                    class="btn btn-sm btn-danger"
+                                    title="Verwijderen"
+                                    onclick="return confirm('Gerecht verwijderen?');">
+                                <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
