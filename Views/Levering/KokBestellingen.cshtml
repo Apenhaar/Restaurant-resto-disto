@@ -1,141 +1,204 @@
-@model List<Restaurant.ViewModels.KokBestellingViewModel>
+@model Restaurant.ViewModels.KokBestellingenOverzichtViewModel
 
 @{
     ViewData["Title"] = "Gerechtenbestellingen - Kok";
-    
-    // Groepeer in de View zelf (LINQ to Objects)
-    var gegroepeerdeBestellingen = Model
-        .GroupBy(b => new { b.TijdstipBestelling, b.ReservatieId })
-        .OrderBy(g => g.Key.TijdstipBestelling)
-        .ToList();
 }
 
 <div class="container my-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1>Gerechtenbestellingen</h1>
-        <button class="btn btn-outline-secondary" onclick="location.reload()">
-            Ververs
-        </button>
+        <div class="d-flex gap-2 align-items-center">
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="autoRefreshToggle" checked>
+                <label class="form-check-label" for="autoRefreshToggle">
+                    <small>Auto-verversen</small>
+                </label>
+            </div>
+            <button class="btn btn-primary" onclick="location.reload()">
+                <i class="bi bi-arrow-clockwise"></i> Ververs
+            </button>
+        </div>
     </div>
 
-    @if (!gegroepeerdeBestellingen.Any())
-    {
-        <div class="alert alert-success text-center shadow-sm">
-            <h4 class="mb-2">Geen bestellingen</h4>
-            <p class="mb-0 text-muted">Alle gerechten zijn verwerkt!</p>
-        </div>
-    }
-    else
-    {
-        <div class="alert alert-info mb-4">
-            <strong>Actieve bestellingsgroepen:</strong> @gegroepeerdeBestellingen.Count
-        </div>
+    <!--  TABS -->
+    <ul class="nav nav-tabs mb-4" id="bestellingTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="actief-tab" data-bs-toggle="tab" data-bs-target="#actief" type="button" role="tab">
+                <i class="bi bi-hourglass-split"></i> Actieve Bestellingen 
+                <span class="badge bg-warning text-dark">@Model.ActieveGroepen.Count</span>
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="klaar-tab" data-bs-toggle="tab" data-bs-target="#klaar" type="button" role="tab">
+                <i class="bi bi-check-circle"></i> Klaar 
+                <span class="badge bg-success">@Model.KlareGroepen.Count</span>
+            </button>
+        </li>
+    </ul>
 
-        @foreach (var groep in gegroepeerdeBestellingen)
-        {
-            var items = groep.ToList();
-            
-            // Bepaal de hoofdstatus van de groep
-            var alleKlaar = items.All(i => i.StatusId == 2);
-            var alleInBehandeling = items.All(i => i.StatusId == 1);
-            var alleBesteld = items.All(i => i.StatusId == 5);
-
-            var groepStatusClass = alleKlaar ? "border-success" : 
-                                   alleInBehandeling ? "border-info" : 
-                                   alleBesteld ? "border-warning" : "border-secondary";
-
-            var groepStatusBadge = alleKlaar ? "bg-success" : 
-                                   alleInBehandeling ? "bg-info" : 
-                                   alleBesteld ? "bg-warning text-dark" : "bg-secondary";
-
-            var groepStatusTekst = alleKlaar ? "KLAAR" : 
-                                   alleInBehandeling ? "IN BEHANDELING" : 
-                                   alleBesteld ? "BESTELD" : "GEMENGD";
-
-            <div class="card mb-4 shadow-sm @groepStatusClass" style="border-width: 3px;">
-                <div class="card-header @groepStatusBadge text-white">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h5 class="mb-0">
-                                @groep.Key.TijdstipBestelling.ToString("HH:mm") - @groep.Key.TijdstipBestelling.ToString("dd/MM/yyyy")
-                            </h5>
-                            <small>
-                                Reservatie #@groep.Key.ReservatieId | Tafel @items.First().TafelNummer
-                            </small>
-                        </div>
-                        <span class="badge bg-dark fs-6">@items.Count item(s)</span>
-                    </div>
-                    <div class="mt-2">
-                        <span class="badge bg-light text-dark">Status: @groepStatusTekst</span>
-                    </div>
+    <!--  TAB CONTENT -->
+    <div class="tab-content" id="bestellingTabContent">
+        
+        <!-- TAB 1: ACTIEVE BESTELLINGEN -->
+        <div class="tab-pane fade show active" id="actief" role="tabpanel">
+            @if (!Model.ActieveGroepen.Any())
+            {
+                <div class="alert alert-info text-center shadow-sm">
+                    <h4 class="mb-2">Geen actieve bestellingen</h4>
+                    <p class="mb-0 text-muted">Alle gerechten zijn klaar!</p>
                 </div>
-
-                <div class="card-body">
-                    <!-- Groepsstatus buttons -->
-                    <div class="mb-3 p-3 bg-light rounded">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <strong>Groepsstatus wijzigen:</strong>
+            }
+            else
+            {
+                @foreach (var groep in Model.ActieveGroepen)
+                {
+                    <div class="card mb-4 shadow-sm @groep.GroepStatusClass" style="border-width: 3px;">
+                        <div class="card-header @groep.GroepStatusBadge text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 class="mb-0">
+                                        @groep.TijdstipBestelling.ToString("HH:mm") - @groep.TijdstipBestelling.ToString("dd/MM/yyyy")
+                                    </h5>
+                                    <small>
+                                        Reservatie #@groep.ReservatieId | Tafel @groep.TafelNummer
+                                    </small>
+                                </div>
+                                <span class="badge bg-dark fs-6">@groep.Items.Count item(s)</span>
+                            </div>
+                            <div class="mt-2">
+                                <span class="badge bg-light text-dark">Status: @groep.GroepStatusTekst</span>
+                            </div>
                         </div>
-                        <div class="d-grid gap-2 d-md-flex">
-                            @if (!alleInBehandeling)
-                            {
-                                <button class="btn btn-info btn-groep-status flex-fill" 
-                                        data-tijdstip="@groep.Key.TijdstipBestelling.ToString("o")" 
-                                        data-reservatie-id="@groep.Key.ReservatieId"
-                                        data-status="1">
-                                    IN BEHANDELING
-                                </button>
+
+                        <div class="card-body">
+                            @* Opmerking bovenaan (1x voor hele groep) *@
+                            @{
+                                var eersteOpmerking = groep.Items.FirstOrDefault(i => !string.IsNullOrWhiteSpace(i.Opmerking))?.Opmerking;
                             }
-                            @if (!alleKlaar)
+                            @if (!string.IsNullOrWhiteSpace(eersteOpmerking))
                             {
-                                <button class="btn btn-success btn-groep-status flex-fill" 
-                                        data-tijdstip="@groep.Key.TijdstipBestelling.ToString("o")" 
-                                        data-reservatie-id="@groep.Key.ReservatieId"
-                                        data-status="2">
-                                    KLAAR
-                                </button>
+                                <div class="alert alert-warning mb-3">
+                                    <strong><i class="bi bi-chat-left-text"></i> Opmerking:</strong><br />
+                                    <em>@eersteOpmerking</em>
+                                </div>
                             }
-                        </div>
-                    </div>
 
-                    <!-- Individuele items weergave -->
-                    <div class="row">
-                        @foreach (var item in items)
-                        {
-                            var statusBadgeClass = item.StatusId == 5 ? "bg-warning text-dark" :
-                                                   item.StatusId == 1 ? "bg-info" :
-                                                   item.StatusId == 2 ? "bg-success" : "bg-secondary";
-
-                            <div class="col-md-6 col-lg-4 mb-3">
-                                <div class="card h-100 shadow-sm">
-                                    <div class="card-header @statusBadgeClass">
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <strong>@item.ProductNaam</strong>
-                                            <span class="badge bg-dark">@item.Aantal x</span>
-                                        </div>
-                                    </div>
-
-                                    <div class="card-body">
-                                        @if (!string.IsNullOrWhiteSpace(item.Opmerking))
-                                        {
-                                            <div class="alert alert-warning py-2 px-3 mb-3">
-                                                <strong>Opmerking:</strong><br />
-                                                <em class="small">@item.Opmerking</em>
-                                            </div>
-                                        }
-
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <span class="badge @statusBadgeClass">@item.StatusNaam</span>
-                                        </div>
-                                    </div>
+                            <!-- Groepsstatus buttons -->
+                            <div class="mb-3 p-3 bg-light rounded">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <strong>Groepsstatus wijzigen:</strong>
+                                </div>
+                                <div class="d-grid gap-2 d-md-flex">
+                                    @if (groep.AlleBesteld)
+                                    {
+                                        <button class="btn btn-info btn-groep-status flex-fill" 
+                                                data-tijdstip="@groep.TijdstipBestelling.ToString("o")" 
+                                                data-reservatie-id="@groep.ReservatieId"
+                                                data-status="1">
+                                            <i class="bi bi-arrow-right-circle"></i> IN BEHANDELING
+                                        </button>
+                                    }
+                                    @if (groep.AlleInBehandeling)
+                                    {
+                                        <button class="btn btn-success btn-groep-status flex-fill" 
+                                                data-tijdstip="@groep.TijdstipBestelling.ToString("o")" 
+                                                data-reservatie-id="@groep.ReservatieId"
+                                                data-status="2">
+                                            <i class="bi bi-check-circle"></i> KLAAR
+                                        </button>
+                                    }
                                 </div>
                             </div>
-                        }
+
+                            <!-- lijst items -->
+                            <div class="list-group">
+                                @foreach (var item in groep.Items)
+                                {
+                                    var statusBadgeClass = item.StatusId == 5 ? "bg-warning text-dark" :
+                                                           item.StatusId == 1 ? "bg-info" : "bg-secondary";
+
+                                    <div class="list-group-item d-flex justify-content-between align-items-start">
+                                        <div class="ms-2 me-auto">
+                                            <div class="fw-bold">
+                                                <span class="badge @statusBadgeClass me-2">@item.Aantal x</span>
+                                                @item.ProductNaam
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
                     </div>
+                }
+            }
+        </div>
+
+        <!-- TAB 2: KLARE BESTELLINGEN -->
+        <div class="tab-pane fade" id="klaar" role="tabpanel">
+            @if (!Model.KlareGroepen.Any())
+            {
+                <div class="alert alert-secondary text-center shadow-sm">
+                    <h4 class="mb-2">Geen klare bestellingen</h4>
+                    <p class="mb-0 text-muted">Er zijn nog geen afgewerkte gerechten.</p>
                 </div>
-            </div>
-        }
-    }
+            }
+            else
+            {
+                @foreach (var groep in Model.KlareGroepen)
+                {
+                    <div class="card mb-4 shadow-sm border-success" style="border-width: 3px;">
+                        <div class="card-header bg-success text-white">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h5 class="mb-0">
+                                        <i class="bi bi-check-circle-fill"></i> 
+                                        @groep.TijdstipBestelling.ToString("HH:mm") - @groep.TijdstipBestelling.ToString("dd/MM/yyyy")
+                                    </h5>
+                                    <small>
+                                        Reservatie #@groep.ReservatieId | Tafel @groep.TafelNummer
+                                    </small>
+                                </div>
+                                <span class="badge bg-dark fs-6">@groep.Items.Count item(s)</span>
+                            </div>
+                            <div class="mt-2">
+                                <span class="badge bg-light text-dark">Status: Klaar</span>
+                            </div>
+                        </div>
+
+                        <div class="card-body">
+                            @* Opmerking bovenaan (1x voor hele groep) *@
+                            @{
+                                var eersteOpmerking = groep.Items.FirstOrDefault(i => !string.IsNullOrWhiteSpace(i.Opmerking))?.Opmerking;
+                            }
+                            @if (!string.IsNullOrWhiteSpace(eersteOpmerking))
+                            {
+                                <div class="alert alert-warning mb-3">
+                                    <strong><i class="bi bi-chat-left-text"></i> Opmerking:</strong><br />
+                                    <em>@eersteOpmerking</em>
+                                </div>
+                            }
+
+                            <!-- lijst items -->
+                            <div class="list-group">
+                                @foreach (var item in groep.Items)
+                                {
+                                    <div class="list-group-item d-flex justify-content-between align-items-start">
+                                        <div class="ms-2 me-auto">
+                                            <div class="fw-bold">
+                                                <span class="badge bg-success text-white me-2">@item.Aantal x</span>
+                                                @item.ProductNaam
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+
+    </div>
 </div>
 
 <!-- Toast voor notificaties -->
@@ -151,7 +214,49 @@
 
 @section Scripts {
     <script>
+        // AUTO-REFRESH FUNCTIONALITEIT
+        let autoRefreshTimer;
+        const REFRESH_INTERVAL = 60000; 
+
+        function startAutoRefresh() {
+            stopAutoRefresh(); // Stop eventuele bestaande timer
+            autoRefreshTimer = setTimeout(function() {
+                if ($('#autoRefreshToggle').is(':checked')) {
+                    console.log('Auto-refresh: pagina wordt ververst...');
+                    location.reload();
+                }
+            }, REFRESH_INTERVAL);
+            console.log('Auto-refresh timer gestart (1 minuut)');
+        }
+
+        function stopAutoRefresh() {
+            if (autoRefreshTimer) {
+                clearTimeout(autoRefreshTimer);
+                console.log('Auto-refresh timer gestopt');
+            }
+        }
+
         $(document).ready(function () {
+            // Start auto-refresh als toggle aan staat
+            if ($('#autoRefreshToggle').is(':checked')) {
+                startAutoRefresh();
+            }
+            
+            //  Toggle handler
+            $('#autoRefreshToggle').change(function() {
+                if ($(this).is(':checked')) {
+                    startAutoRefresh();
+                    $('#toastMessage').text('Auto-verversen geactiveerd (elke minuut)');
+                    const toast = new bootstrap.Toast($('#statusToast')[0]);
+                    toast.show();
+                } else {
+                    stopAutoRefresh();
+                    $('#toastMessage').text('Auto-verversen gedeactiveerd');
+                    const toast = new bootstrap.Toast($('#statusToast')[0]);
+                    toast.show();
+                }
+            });
+
             // Event handler voor groepsstatus update knoppen
             $(document).on('click', '.btn-groep-status', function () {
                 const tijdstip = $(this).data('tijdstip');
@@ -168,23 +273,30 @@
                     },
                     success: function (response) {
                         if (response.success) {
-                            // Toon toast
                             $('#toastMessage').text(response.message);
                             const toast = new bootstrap.Toast($('#statusToast')[0]);
                             toast.show();
 
-                            // Herlaad pagina na 1 seconde
                             setTimeout(function () {
                                 location.reload();
                             }, 1000);
                         } else {
-                            alert('Error: ' + response.message);
+                            $('#toastMessage').text('Error: ' + response.message);
+                            const toast = new bootstrap.Toast($('#statusToast')[0]);
+                            toast.show();
                         }
                     },
                     error: function () {
-                        alert('Er ging iets mis bij het updaten van de groepsstatus.');
+                        $('#toastMessage').text('Er ging iets mis bij het updaten van de groepsstatus.');
+                        const toast = new bootstrap.Toast($('#statusToast')[0]);
+                        toast.show();
                     }
                 });
+                
+                //  Reset timer na handmatige actie (voorkomt dubbele refresh)
+                if ($('#autoRefreshToggle').is(':checked')) {
+                    startAutoRefresh();
+                }
             });
         });
     </script>
