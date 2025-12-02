@@ -7,8 +7,7 @@ namespace Restaurant.Controllers
         private readonly IUnitOfWork _unitOfWork;
         private readonly IMapper _mapper;
         private readonly IEmailService _mailService;
-        UserManager<CustomUser> _userManager;
-        public List<TijdslotViewModel>? Test_Tijdsloten { get; set; }
+        private UserManager<CustomUser> _userManager;
 
         public TafelController(IUnitOfWork unitOfWork,
             IMapper mapper,
@@ -21,16 +20,40 @@ namespace Restaurant.Controllers
             _mailService = mailService;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(DateTime? datum, int? tijdslotId)
         {
+            var geselecteerdeDatum = datum ?? DateTime.Today;
             var tijdsloten = await _unitOfWork.Tijdsloten.GetAllAsync();
+
+            List<Reservatie> reservaties = new();
+
+            if (tijdslotId.HasValue)
+            {
+                reservaties = await _unitOfWork.Reservaties
+                    .GetReservatieByTimeslotAndDate(tijdslotId.Value, geselecteerdeDatum);
+
+                // Eager load navigatie properties
+                foreach (var reservatie in reservaties)
+                {
+                    var res = await _unitOfWork.Reservaties.GetReservatieMetDetailsAsync(reservatie.Id);
+                    if (res != null)
+                    {
+                        reservatie.CustomUser = res.CustomUser;
+                        reservatie.Tijdslot = res.Tijdslot;
+                    }
+                }
+            }
 
             var vm = new TafelViewModel
             {
-                Datum = DateTime.Today,
-                Tijdsloten = _mapper.Map<List<TijdslotViewModel>>(tijdsloten)
+                Datum = geselecteerdeDatum,
+                TijdslotId = tijdslotId,
+                Tijdsloten = _mapper.Map<List<TijdslotViewModel>>(tijdsloten),
+                Reservaties = _mapper.Map<List<ReservatieCardViewModel>>(reservaties)
             };
+
             return View(vm);
         }
+
     }
 }

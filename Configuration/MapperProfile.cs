@@ -39,6 +39,15 @@
                 .ForMember(dest => dest.AantalPersonen, opt => opt.MapFrom(src => src.AantalPersonen))
                 .ForMember(dest => dest.Opmerking, opt => opt.MapFrom(src => src.Opmerking));
 
+            // Voeg toe aan Configuration/MapperProfile.cs
+            CreateMap<Reservatie, ReservatieCardViewModel>()
+                .ForMember(dest => dest.KlantNaam,
+                    opt => opt.MapFrom(src => src.CustomUser.UserName ))
+                .ForMember(dest => dest.TijdslotNaam,
+                    opt => opt.MapFrom(src => src.Tijdslot.Naam ))
+                .ForMember(dest => dest.ToegewezenTafelIds,
+                    opt => opt.MapFrom(src => src.Tafellijsten.Select(tl => tl.TafelId).ToList()));
+            
         }
     }
 }
