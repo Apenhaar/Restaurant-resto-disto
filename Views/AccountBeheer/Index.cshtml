@@ -33,7 +33,6 @@
                 Beheer medewerkers, rollen en accounts.
             </p>
 
-            @* 🔁 HIER WAS VROEGER asp-action="Accounts" *@
             <a asp-controller="AccountBeheer"
                asp-action="GebruikersOverzicht"
                class="btn btn-primary">
@@ -47,13 +46,29 @@
         <div class="card-body text-center">
             <h4 class="card-title mb-3">Categorieën beheren</h4>
             <p class="card-text">
-                Beheer alle gerechten-categorieën van Resto Disto.
+                Beheer alle gerechten-categorieën van RestoDisto.
             </p>
 
             <a asp-controller="Categorie"
                asp-action="Index"
                class="btn btn-primary">
                 Naar categorieën
+            </a>
+        </div>
+    </div>
+
+    <!-- Gerechten beheren -->
+    <div class="card shadow-sm" style="min-width:260px;">
+        <div class="card-body text-center">
+            <h4 class="card-title mb-3">Gerechten beheren</h4>
+            <p class="card-text">
+                Voeg gerechten toe, wijzig ze of verwijder ze van het menu.
+            </p>
+
+            <a asp-controller="Menu"
+               asp-action="Beheer"
+               class="btn btn-primary">
+                Naar gerechten
             </a>
         </div>
     </div>
