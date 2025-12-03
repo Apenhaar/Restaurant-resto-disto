@@ -149,6 +149,15 @@ namespace Restaurant.Configuration
             CreateMap<CategorieFormViewModel, Categorie>()
                 .ForMember(d => d.Id, opt => opt.Ignore())      // id komt uit DB / route
                 .ForMember(d => d.Type, opt => opt.Ignore());
+
+            // Ober bestellingen mapping
+            CreateMap<Bestelling, OberBestellingViewModel>()
+                .ForMember(dest => dest.ProductNaam, opt => opt.MapFrom(src => src.Product.Naam ?? "Onbekend"))
+                .ForMember(dest => dest.StatusNaam, opt => opt.MapFrom(src => src.Status.Naam ?? "Onbekend"))
+                .ForMember(dest => dest.TypeId, opt => opt.MapFrom(src => src.Product.Categorie.TypeId))
+                .ForMember(dest => dest.TypeNaam, opt => opt.MapFrom(src => src.Product.Categorie.Type.Naam ?? "Onbekend"))
+                .ForMember(dest => dest.TijdstipBestelling, opt => opt.MapFrom(src => src.TijdstipBestelling ?? DateTime.Now))
+                .ForMember(dest => dest.ReservatieId, opt => opt.MapFrom(src => src.ReservatieId));
         }
     }
 }
