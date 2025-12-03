@@ -136,7 +136,10 @@ namespace Restaurant.Configuration
             CreateMap<Bestelling, KokBestellingViewModel>()
                 .ForMember(dest => dest.ProductNaam, opt => opt.MapFrom(src => src.Product.Naam ?? "Onbekend"))
                 .ForMember(dest => dest.TijdstipBestelling, opt => opt.MapFrom(src => src.TijdstipBestelling ?? DateTime.Now))
-                .ForMember(dest => dest.TafelNummer, opt => opt.MapFrom(src => "TBD"))
+                .ForMember(dest => dest.TafelNummer, opt => opt.MapFrom(src =>
+                    src.Reservatie.Tafellijsten.Any()
+                        ? string.Join(", ", src.Reservatie.Tafellijsten.Select(tl => tl.Tafel.TafelNummer))
+                        : "Geen tafel"))
                 .ForMember(dest => dest.StatusNaam, opt => opt.MapFrom(src => src.Status.Naam))
                 .ForMember(dest => dest.StatusId, opt => opt.MapFrom(src => src.StatusId));
 
@@ -158,7 +161,7 @@ namespace Restaurant.Configuration
                 .ForMember(dest => dest.TypeNaam, opt => opt.MapFrom(src => src.Product.Categorie.Type.Naam ?? "Onbekend"))
                 .ForMember(dest => dest.TijdstipBestelling, opt => opt.MapFrom(src => src.TijdstipBestelling ?? DateTime.Now))
                 .ForMember(dest => dest.ReservatieId, opt => opt.MapFrom(src => src.ReservatieId));
-            
+
             // ================================
             // TAFELS
             // ================================
@@ -168,15 +171,13 @@ namespace Restaurant.Configuration
                 .ForMember(dest => dest.KlantNaam,
                     opt => opt.MapFrom(src => $"{src.CustomUser.Voornaam} {src.CustomUser.Achternaam}"))
                 .ForMember(dest => dest.TijdslotNaam,
-                    opt => opt.MapFrom(src => src.Tijdslot.Naam ))
+                    opt => opt.MapFrom(src => src.Tijdslot.Naam))
                 .ForMember(dest => dest.ToegewezenTafelIds,
                     opt => opt.MapFrom(src => src.Tafellijsten.Select(tl => tl.TafelId).ToList()));
             // Voeg toe
             CreateMap<Tafel, TafelItemViewModel>()
                 .ForMember(dest => dest.IsGeselecteerd, opt => opt.Ignore())
                 .ForMember(dest => dest.IsBeschikbaar, opt => opt.Ignore());
-            
         }
-        
     }
 }

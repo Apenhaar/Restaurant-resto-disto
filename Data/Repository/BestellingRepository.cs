@@ -39,6 +39,8 @@ namespace Restaurant.Data.Repository
                         .ThenInclude(c => c.Type)
                 .Include(b => b.Status)
                 .Include(b => b.Reservatie)
+                    .ThenInclude(r => r.Tafellijsten) // ✅ NIEUW
+                        .ThenInclude(tl => tl.Tafel)  // ✅ NIEUW
                 .ToListAsync();
         }
     }
