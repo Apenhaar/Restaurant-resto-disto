@@ -24,7 +24,7 @@
                     .ThenInclude(tl => tl.Reservatie)
                 .Where(t =>
                     t.Actief &&
-                    t.AantalPersonen >= aantalPersonen &&
+                    t.MinAantalPersonen <= aantalPersonen &&
                     !t.TafelLijsten.Any(tl =>
                         tl.Reservatie.Datum == datum.Date &&
                         tl.Reservatie.TijdSlotId == tijdslotId))
@@ -71,6 +71,14 @@
                 .Select(tl => tl.TafelId)
                 .ToListAsync();
         }
+        
+        public async Task<List<Tafel>> GetByIdsAsync(List<int> tafelIds)
+        {
+            return await _context.Tafels
+                .Where(t => tafelIds.Contains(t.Id))
+                .ToListAsync();
+        }
+        
         
         
     }

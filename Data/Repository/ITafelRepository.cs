@@ -7,6 +7,8 @@ public interface ITafelRepository : IGenericRepository<Tafel>
     Task<List<Tafel>> GetActiveTafels();
     Task<bool> WijsTafelsAanReservatieToeAsync(int reservatieId, List<int> tafelIds);
     Task<List<int>> GetToegewezenTafelIdsAsync(int reservatieId);
+    Task<List<Tafel>> GetByIdsAsync(List<int> tafelIds);
+    
     
 }
 

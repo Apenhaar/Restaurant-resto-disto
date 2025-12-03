@@ -99,18 +99,50 @@ namespace Restaurant.Controllers
         [HttpPost]
         public async Task<IActionResult> WijsTafelsToe(int reservatieId, List<int> tafelIds)
         {
-            var success = await _unitOfWork.Tafels.WijsTafelsAanReservatieToeAsync(reservatieId, tafelIds ?? new List<int>());
+            // Validatie: controleer of er tafels zijn geselecteerd
+            if (tafelIds == null || !tafelIds.Any())
+            {
+                return Json(new { success = false, message = "Selecteer minimaal één tafel om toe te wijzen." });
+            }
+
+            // Haal reservatie op
+            var reservatie = await _unitOfWork.Reservaties.GetReservatieMetDetailsAsync(reservatieId);
+            if (reservatie == null)
+            {
+                return Json(new { success = false, message = "Reservatie niet gevonden." });
+            }
+
+            // Haal geselecteerde tafels op en bereken totale capaciteit
+            var geselecteerdeTafels = await _unitOfWork.Tafels.GetByIdsAsync(tafelIds);
+            var totaalCapaciteit = geselecteerdeTafels.Sum(t => t.AantalPersonen);
+
+            // Validatie: controleer of capaciteit voldoende is
+            if (totaalCapaciteit < reservatie.AantalPersonen)
+            {
+                return Json(new { 
+                    success = false, 
+                    message = $"De geselecteerde tafels hebben een totale capaciteit van {totaalCapaciteit} personen, maar er zijn {reservatie.AantalPersonen} personen gereserveerd." 
+                });
+            }
+
+            var success = await _unitOfWork.Tafels.WijsTafelsAanReservatieToeAsync(reservatieId, tafelIds);
 
             if (!success)
             {
-                TempData["Error"] = "Er is een fout opgetreden bij het toewijzen van tafels.";
-                return RedirectToAction(nameof(Index));
+                return Json(new { success = false, message = "Er is een fout opgetreden bij het toewijzen van tafels." });
             }
 
-            var reservatie = await _unitOfWork.Reservaties.GetReservatieMetDetailsAsync(reservatieId);
+            var redirectUrl = Url.Action(nameof(Index), new
+            {
+                datum = reservatie.Datum.ToString("yyyy-MM-dd"),
+                tijdslotId = reservatie.TijdSlotId
+            });
 
-            TempData["Success"] = "Tafels succesvol toegewezen!";
-            return RedirectToAction(nameof(Index), new { datum = reservatie?.Datum, tijdslotId = reservatie?.TijdSlotId });
+            return Json(new { 
+                success = true, 
+                message = "Tafels succesvol toegewezen!", 
+                redirectUrl = redirectUrl 
+            });
         }
 
         

@@ -12,7 +12,11 @@
         <div class="col-md-6">
             <div class="form-group">
                 <label>Datum</label>
-                <input asp-for="Datum" name="datum" type="date" class="form-control" />
+                <input asp-for="Datum" 
+                       name="datum" 
+                       type="date" 
+                       class="form-control"
+                       onchange="document.getElementById('filterForm').submit()"  />
             </div>
         </div>
         <div class="col-md-6">
@@ -88,7 +92,55 @@ else
             $.get('@Url.Action("GetTafels", "Tafel")?reservatieId=' + reservatieId, function(data) {
                 $('#modalContent').html(data);
                 $('#tafelModal').modal('show');
+                
+                // Bind submit handler na laden van modal content
+                bindTafelFormSubmit();
+            });
+        }
+        
+        function bindTafelFormSubmit() {
+            $('form[action*="WijsTafelsToe"]').off('submit').on('submit', function(e) {
+                e.preventDefault();
+                
+                var form = $(this);
+                var formData = form.serialize();
+                
+                $.ajax({
+                    url: form.attr('action'),
+                    type: 'POST',
+                    data: formData,
+                    success: function(response) {
+                        if (response.success) {
+                            $('#tafelModal').modal('hide');
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Gelukt',
+                                text: response.message,
+                                confirmButtonColor: '#198754',
+                                timer: 2000
+                            }).then(() => {
+                                window.location.href = response.redirectUrl;
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Fout',
+                                text: response.message,
+                                confirmButtonColor: '#dc3545'
+                            });
+                        }
+                    },
+                    error: function() {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Fout',
+                            text: 'Er is een onverwachte fout opgetreden.',
+                            confirmButtonColor: '#dc3545'
+                        });
+                    }
+                });
             });
         }
     </script>
 }
+

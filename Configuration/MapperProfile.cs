@@ -42,7 +42,7 @@
             // Voeg toe aan Configuration/MapperProfile.cs
             CreateMap<Reservatie, ReservatieCardViewModel>()
                 .ForMember(dest => dest.KlantNaam,
-                    opt => opt.MapFrom(src => src.CustomUser.UserName ))
+                    opt => opt.MapFrom(src => $"{src.CustomUser.Voornaam} {src.CustomUser.Achternaam}"))
                 .ForMember(dest => dest.TijdslotNaam,
                     opt => opt.MapFrom(src => src.Tijdslot.Naam ))
                 .ForMember(dest => dest.ToegewezenTafelIds,
