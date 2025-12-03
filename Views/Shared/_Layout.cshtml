@@ -74,6 +74,7 @@
                             string? dashboardController = null;
                             string dashboardAction = "Index";
 
+                            //  Route naar juiste dashboard per rol
                             if (rollen.Contains("Eigenaar"))
                             {
                                 dashboardController = "AccountBeheer";
@@ -81,7 +82,12 @@
                             }
                             else if (rollen.Contains("Kok"))
                             {
-                                dashboardController = "Bestelling";
+                                dashboardController = "Bestelling"; 
+                                dashboardAction = "Dashboard";
+                            }
+                            else if (rollen.Contains("Ober"))
+                            {
+                                dashboardController = "Levering"; 
                                 dashboardAction = "Dashboard";
                             }
 
