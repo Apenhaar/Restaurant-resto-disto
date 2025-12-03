@@ -14,11 +14,10 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Restaurant.styles.css" asp-append-version="true" />
-    <link rel="icon" href="~/images/logoResto.svg" />
-    <link rel="shortcut icon" href="~/images/logoResto.svg" />
+    <link rel="icon" href="~/Images/logoResto.svg" />
+    <link rel="shortcut icon" href="~/Images/logoResto.svg" />
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
-
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -77,10 +76,11 @@
                             //  Route naar juiste dashboard per rol
                             if (rollen.Contains("Eigenaar"))
                             {
+                                // Eigenaar → accountbeheer dashboard
                                 dashboardController = "AccountBeheer";
                                 dashboardAction = "Index";
                             }
-                            else if (rollen.Contains("Kok"))
+                            else if (rollen.Contains("Kok") || rollen.Contains("Ober"))
                             {
                                 dashboardController = "Bestelling"; 
                                 dashboardAction = "Dashboard";
@@ -105,6 +105,10 @@
                                     </a>
                                 </li>
                             }
+
+                            @* ... rest van je dropdown / uitlog menu blijft zoals het was *@
+
+                            // ---- EINDE DASHBOARD LOGICA ----
 
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle text-dark"

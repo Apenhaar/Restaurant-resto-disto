@@ -16,6 +16,9 @@ namespace Restaurant.Controllers
         private readonly IMapper _mapper;
         private readonly RestaurantContext _context;
 
+        // 1 plek waar we de naam van het drank-type bijhouden
+        private const string DRANK_TYPE_NAME = "Dranken";
+
         public MenuController(IUnitOfWork unitOfWork, IMapper mapper, RestaurantContext context)
         {
             _unitOfWork = unitOfWork;
@@ -26,6 +29,7 @@ namespace Restaurant.Controllers
         // ✅ Publieke menupagina voor klanten
         public async Task<IActionResult> Index()
         {
+            // Let op: hier gebruik je nog steeds je eigen logica (type 1/2 of iets anders)
             var eten = await _unitOfWork.Producten.GetProductenPerTypeAsync(2);
             var drinken = await _unitOfWork.Producten.GetProductenPerTypeAsync(1);
 
@@ -38,14 +42,15 @@ namespace Restaurant.Controllers
             return View(viewModel);
         }
 
-        // ✅ Beheerpagina voor kok/eigenaar: overzicht gerechten
-        [Authorize(Roles = "Kok,Eigenaar")]
+        // ✅ Beheer GERECHTEN (Eigenaar + Kok)
+        [Authorize(Roles = "Eigenaar,Kok")]
         public async Task<IActionResult> Beheer()
         {
             var producten = await _context.Producten
                 .Include(p => p.Categorie)
                     .ThenInclude(c => c.Type)
                 .Include(p => p.PrijsProducten)
+                .Where(p => p.Categorie.Type.Naam != DRANK_TYPE_NAME) // alles behalve Dranken
                 .OrderBy(p => p.Categorie.Type.Naam)
                 .ThenBy(p => p.Categorie.Naam)
                 .ThenBy(p => p.Naam)
@@ -56,22 +61,60 @@ namespace Restaurant.Controllers
             return View(viewName: "Beheer", model: viewModels);
         }
 
-        // ✅ GET: nieuw gerecht
-        [Authorize(Roles = "Kok,Eigenaar")]
-        [HttpGet]
-        public IActionResult Create()
+        // ✅ Beheer DRANKEN (Eigenaar + Ober)
+        [Authorize(Roles = "Eigenaar,Ober")]
+        public async Task<IActionResult> BeheerDranken()
         {
+            var producten = await _context.Producten
+                .Include(p => p.Categorie)
+                    .ThenInclude(c => c.Type)
+                .Include(p => p.PrijsProducten)
+                .Where(p => p.Categorie.Type.Naam == DRANK_TYPE_NAME) // enkel Dranken
+                .OrderBy(p => p.Categorie.Type.Naam)
+                .ThenBy(p => p.Categorie.Naam)
+                .ThenBy(p => p.Naam)
+                .ToListAsync();
+
+            var viewModels = MapProductenNaarViewModel(producten);
+
+            // zelfde view als gerechtenbeheer
+            return View(viewName: "Beheer", model: viewModels);
+        }
+
+        // ✅ GET: nieuw product (gerecht of drank)
+        [Authorize(Roles = "Eigenaar,Kok,Ober")]
+        [HttpGet]
+        public IActionResult Create(string? bron)
+        {
+            bool isDrank;
+
+            if (User.IsInRole("Ober"))
+            {
+                isDrank = true;   // ober werkt altijd met dranken
+            }
+            else if (User.IsInRole("Kok"))
+            {
+                isDrank = false;  // kok werkt altijd met gerechten
+            }
+            else
+            {
+                // eigenaar: kijkt naar query-parameter bron=drank
+                isDrank = string.Equals(bron, "drank", StringComparison.OrdinalIgnoreCase);
+            }
+
+            ViewData["IsDrank"] = isDrank;
+
             var model = new ProductFormViewModel
             {
-                Categorieen = BouwCategorieSelectList(),
+                Categorieen = BouwCategorieSelectList(isDrank),
                 DatumVanaf = DateTime.Today
             };
 
             return View("Edit", model);
         }
 
-        // ✅ GET: gerecht wijzigen
-        [Authorize(Roles = "Kok,Eigenaar")]
+        // ✅ GET: product wijzigen
+        [Authorize(Roles = "Eigenaar,Kok,Ober")]
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
@@ -84,59 +127,104 @@ namespace Restaurant.Controllers
             if (product == null)
                 return NotFound();
 
+            bool isDrank = product.Categorie.Type.Naam == DRANK_TYPE_NAME;
+            ViewData["IsDrank"] = isDrank;
+
+            // Rol-checks
+            if (User.IsInRole("Kok") && isDrank)
+                return Forbid(); // kok mag geen dranken
+
+            if (User.IsInRole("Ober") && !isDrank)
+                return Forbid(); // ober mag geen gerechten
+
             var model = _mapper.Map<ProductFormViewModel>(product);
             model.HuidigePrijs = BerekenHuidigePrijs(product);
-            model.Categorieen = BouwCategorieSelectList();
+            model.Categorieen = BouwCategorieSelectList(isDrank);
 
             return View(model);
         }
 
         // ✅ POST: create + edit
-        [Authorize(Roles = "Kok,Eigenaar")]
+        [Authorize(Roles = "Eigenaar,Kok,Ober")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(ProductFormViewModel model)
         {
+            // categorie ophalen → nodig om te weten of het drank/gerecht is
+            Categorie? categorie = null;
+            if (model.CategorieId != 0)
+            {
+                categorie = await _context.Categorieen
+                    .Include(c => c.Type)
+                    .FirstOrDefaultAsync(c => c.Id == model.CategorieId);
+            }
+
+            bool isDrank = categorie?.Type.Naam == DRANK_TYPE_NAME;
+            ViewData["IsDrank"] = isDrank;
+
             if (!ModelState.IsValid)
             {
-                model.Categorieen = BouwCategorieSelectList();
+                model.Categorieen = BouwCategorieSelectList(isDrank);
                 return View(model);
             }
+
+            if (categorie == null)
+            {
+                ModelState.AddModelError("CategorieId", "Ongeldige categorie.");
+                model.Categorieen = BouwCategorieSelectList(isDrank);
+                return View(model);
+            }
+
+            // Rol-checks op basis van gekozen categorie
+            if (User.IsInRole("Kok") && isDrank)
+                return Forbid();
+
+            if (User.IsInRole("Ober") && !isDrank)
+                return Forbid();
 
             Product product;
 
             if (model.Id == null || model.Id == 0)
             {
-                // Nieuw gerecht
+                // Nieuw product
                 product = _mapper.Map<Product>(model);
                 product.CategorieId = model.CategorieId;
 
                 _context.Producten.Add(product);
-                await _context.SaveChangesAsync(); // zodat product.Id bestaat voor prijs
+                await _context.SaveChangesAsync(); // zodat product.Id bestaat
 
                 product.PrijsProducten ??= new List<PrijsProduct>();
             }
             else
             {
-                // Bestaand gerecht
+                // Bestaand product
                 product = await _context.Producten
+                    .Include(p => p.Categorie)
+                        .ThenInclude(c => c.Type)
                     .Include(p => p.PrijsProducten)
                     .FirstOrDefaultAsync(p => p.Id == model.Id.Value);
 
                 if (product == null)
                     return NotFound();
 
+                bool productIsDrank = product.Categorie.Type.Naam == DRANK_TYPE_NAME;
+
+                if (User.IsInRole("Kok") && productIsDrank)
+                    return Forbid();
+
+                if (User.IsInRole("Ober") && !productIsDrank)
+                    return Forbid();
+
                 _mapper.Map(model, product);
                 product.CategorieId = model.CategorieId;
                 _context.Producten.Update(product);
             }
 
-            // ✅ Prijsbeheer: laatste prijsregel aanpassen (of eerste aanmaken)
+            // ✅ Prijsbeheer
             product.PrijsProducten ??= new List<PrijsProduct>();
 
             var nieuwePrijs = model.HuidigePrijs ?? 0;
 
-            // nog geen prijsregels? → eerste aanmaken
             if (!product.PrijsProducten.Any())
             {
                 product.PrijsProducten.Add(new PrijsProduct
@@ -148,12 +236,10 @@ namespace Restaurant.Controllers
             }
             else
             {
-                // laatste prijsregel ophalen
                 var laatstePrijs = product.PrijsProducten
                     .OrderByDescending(pp => pp.DatumVanaf)
                     .First();
 
-                // alleen updaten als er effectief iets verandert
                 if (laatstePrijs.Prijs != nieuwePrijs)
                 {
                     laatstePrijs.Prijs = nieuwePrijs;
@@ -163,46 +249,65 @@ namespace Restaurant.Controllers
 
             await _context.SaveChangesAsync();
 
-            // Definition of Done: menu direct bijgewerkt → klanten zien nieuwe prijs/gegevens
-            return RedirectToAction(nameof(Beheer));
+            // Redirect op basis van type
+            if (isDrank)
+                return RedirectToAction(nameof(BeheerDranken));
+            else
+                return RedirectToAction(nameof(Beheer));
         }
 
-        // ✅ POST: gerecht verwijderen
-        [Authorize(Roles = "Kok,Eigenaar")]
+        // ✅ POST: product verwijderen
+        [Authorize(Roles = "Eigenaar,Kok,Ober")]
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
-            // Use case: controleren op lopende bestellingen
-            var heeftLopendeBestellingen = await _context.Bestellingen
-                .Include(b => b.Status)
-                .AnyAsync(b => b.ProductId == id && b.Status.Naam == "In Behandeling");
-
-            if (heeftLopendeBestellingen)
-            {
-                TempData["Fout"] = "Dit gerecht wordt gebruikt in lopende bestellingen en kan niet worden verwijderd.";
-                return RedirectToAction(nameof(Beheer));
-            }
-
-            // Haal product + prijsregels op
             var product = await _context.Producten
+                .Include(p => p.Categorie)
+                    .ThenInclude(c => c.Type)
                 .Include(p => p.PrijsProducten)
                 .FirstOrDefaultAsync(p => p.Id == id);
 
             if (product == null)
                 return NotFound();
 
-            // ✅ Eerst gekoppelde prijsregels verwijderen (anders FK-fout)
+            bool isDrank = product.Categorie.Type.Naam == DRANK_TYPE_NAME;
+
+            // rol-checks
+            if (User.IsInRole("Kok") && isDrank)
+                return Forbid();
+
+            if (User.IsInRole("Ober") && !isDrank)
+                return Forbid();
+
+            // lopende bestellingen?
+            var heeftLopendeBestellingen = await _context.Bestellingen
+                .Include(b => b.Status)
+                .AnyAsync(b => b.ProductId == id && b.Status.Naam == "In Behandeling");
+
+            if (heeftLopendeBestellingen)
+            {
+                TempData["Fout"] = "Dit product wordt gebruikt in lopende bestellingen en kan niet worden verwijderd.";
+
+                if (isDrank)
+                    return RedirectToAction(nameof(BeheerDranken));
+                else
+                    return RedirectToAction(nameof(Beheer));
+            }
+
+            // Eerst prijsregels weg
             if (product.PrijsProducten != null && product.PrijsProducten.Any())
             {
                 _context.PrijsProducten.RemoveRange(product.PrijsProducten);
             }
 
-            // Daarna het product zelf verwijderen
             _context.Producten.Remove(product);
             await _context.SaveChangesAsync();
 
-            return RedirectToAction(nameof(Beheer));
+            if (isDrank)
+                return RedirectToAction(nameof(BeheerDranken));
+            else
+                return RedirectToAction(nameof(Beheer));
         }
 
         // ====== HELPER METHODS ======
@@ -229,10 +334,37 @@ namespace Restaurant.Controllers
                 .FirstOrDefault();
         }
 
-        private IEnumerable<SelectListItem> BouwCategorieSelectList()
+        // ⬇️ Categorie-lijst: dranken vs alles-behalve-dranken
+        private IEnumerable<SelectListItem> BouwCategorieSelectList(bool? isDrankContext = null)
         {
-            return _context.Categorieen
+            var query = _context.Categorieen
                 .Include(c => c.Type)
+                .AsQueryable();
+
+            if (isDrankContext.HasValue)
+            {
+                if (isDrankContext.Value)
+                {
+                    // alleen Dranken
+                    query = query.Where(c => c.Type.Naam == DRANK_TYPE_NAME);
+                }
+                else
+                {
+                    // alles behalve Dranken → dus ook Desserts, Specials, Eten, ...
+                    query = query.Where(c => c.Type.Naam != DRANK_TYPE_NAME);
+                }
+            }
+            else if (User.IsInRole("Kok"))
+            {
+                query = query.Where(c => c.Type.Naam != DRANK_TYPE_NAME);
+            }
+            else if (User.IsInRole("Ober"))
+            {
+                query = query.Where(c => c.Type.Naam == DRANK_TYPE_NAME);
+            }
+            // Eigenaar zonder context: ziet alles (komt bijna niet voor)
+
+            return query
                 .OrderBy(c => c.Type.Naam)
                 .ThenBy(c => c.Naam)
                 .Select(c => new SelectListItem

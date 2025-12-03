@@ -1,13 +1,23 @@
 ﻿@model Restaurant.ViewModels.ProductFormViewModel
 
 @{
-    ViewData["Title"] = Model.Id == null ? "Gerecht toevoegen" : "Gerecht wijzigen";
+    // Komt uit MenuController (Edit/Create): true = drank, false = gerecht
+    bool isDrank = ViewData["IsDrank"] as bool? ?? false;
+    bool isNieuw = !Model.Id.HasValue || Model.Id == 0;
+
+    var titel = isDrank
+        ? (isNieuw ? "Drank toevoegen" : "Drank wijzigen")
+        : (isNieuw ? "Gerecht toevoegen" : "Gerecht wijzigen");
+
+    var terugActie = isDrank ? "BeheerDranken" : "Beheer";
+
+    ViewData["Title"] = titel;
 }
 
-<h2 class="mb-4">@ViewData["Title"]</h2>
+<h2 class="mb-4 text-center">@titel</h2>
 
 <div class="form-wrapper">
-    <form asp-action="Edit" method="post">
+    <form asp-action="Edit" asp-controller="Menu" method="post">
         @Html.AntiForgeryToken()
 
         @if (Model.Id != null)
@@ -22,18 +32,17 @@
         </div>
 
         <div class="mb-3">
-            <label asp-for="CategorieId" class="form-label"></label>
+            <label asp-for="CategorieId" class="form-label">Categorie</label>
             <select asp-for="CategorieId" asp-items="Model.Categorieen" class="form-select"></select>
             <span asp-validation-for="CategorieId" class="text-danger"></span>
         </div>
 
         <div class="mb-3">
-            <label asp-for="HuidigePrijs" class="form-label"></label>
+            <label asp-for="HuidigePrijs" class="form-label">Prijs (€)</label>
             <input asp-for="HuidigePrijs" class="form-control" type="text" />
-            <small class="text-muted">Voorbeeld: 9,50</small>
+            <small class="text-muted">Voorbeeld: 9,50 of 9.50</small>
             <span asp-validation-for="HuidigePrijs" class="text-danger"></span>
         </div>
-
 
         <div class="mb-3">
             <label asp-for="DatumVanaf" class="form-label"></label>
@@ -55,11 +64,16 @@
 
         <div class="form-check mb-3">
             <input asp-for="IsSuggestie" class="form-check-input" />
-            <label asp-for="IsSuggestie" class="form-check-label"></label>
+            <label asp-for="IsSuggestie" class="form-check-label">Markeer als suggestie</label>
         </div>
 
         <button type="submit" class="btn btn-primary">Opslaan</button>
-        <a asp-controller="Menu" asp-action="Beheer" class="btn btn-secondary ms-2">Annuleren</a>
+
+        <a asp-controller="Menu"
+           asp-action="@terugActie"
+           class="btn btn-secondary ms-2">
+            Annuleren
+        </a>
     </form>
 </div>
 
@@ -92,4 +106,3 @@
         };
     </script>
 }
-
