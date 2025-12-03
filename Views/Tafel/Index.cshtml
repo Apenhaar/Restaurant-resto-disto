@@ -1,0 +1,146 @@
+﻿@attribute [Authorize(Roles = "Zaalverantwoordelijke,Eigenaar")]
+@model TafelViewModel
+
+@{
+    ViewData["Title"] = "Tafel toewijzen";
+}
+
+<h2 class="mb-4">Tafel toewijzen</h2>
+
+<form method="get" id="filterForm">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="form-group">
+                <label>Datum</label>
+                <input asp-for="Datum" 
+                       name="datum" 
+                       type="date" 
+                       class="form-control"
+                       onchange="document.getElementById('filterForm').submit()"  />
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="form-group">
+                <label>Tijdslot</label>
+                <select name="tijdslotId" 
+                        asp-for="TijdslotId"
+                        class="form-control" 
+                        asp-items="@(new SelectList(Model.Tijdsloten, "Id", "Naam"))"
+                        onchange="document.getElementById('filterForm').submit()">
+                    <option value="">-- Selecteer een tijdslot --</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</form>
+
+@if (Model.TijdslotId.HasValue)
+{
+    @if (Model.Reservaties.Any())
+    {
+        <div class="row mt-4">
+            @foreach (var reservatie in Model.Reservaties)
+            {
+                <div class="col-md-4 mb-3">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">@reservatie.KlantNaam</h5>
+                            <p class="card-text">
+                                <strong>Datum:</strong> @reservatie.Datum.ToString("dd/MM/yyyy")<br/>
+                                <strong>Tijdslot:</strong> @reservatie.TijdslotNaam<br/>
+                                <strong>Personen:</strong> @reservatie.AantalPersonen<br/>
+                                @if (!string.IsNullOrEmpty(reservatie.Opmerking))
+                                {
+                                    <strong>Opmerking:</strong> @reservatie.Opmerking<br/>
+                                }
+                                <strong>Tafels:</strong> @(reservatie.ToegewezenTafelIds.Any() 
+                                    ? string.Join(", ", reservatie.ToegewezenTafelIds) 
+                                    : "Nog niet toegewezen")
+                            </p>
+                            <button class="btn btn-primary" onclick="openTafelModal(@reservatie.Id)">
+                                Tafels Toewijzen
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info mt-4">
+            Geen reservaties gevonden voor dit tijdslot op @Model.Datum.ToString("dd/MM/yyyy").
+        </div>
+    }
+}
+else
+{
+    <div class="alert alert-warning mt-4">
+        Selecteer een tijdslot om reservaties te bekijken.
+    </div>
+}
+
+<div class="modal fade" id="tafelModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content" id="modalContent"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function openTafelModal(reservatieId) {
+            $.get('@Url.Action("GetTafels", "Tafel")?reservatieId=' + reservatieId, function(data) {
+                $('#modalContent').html(data);
+                $('#tafelModal').modal('show');
+                
+                // Bind submit handler na laden van modal content
+                bindTafelFormSubmit();
+            });
+        }
+        
+        function bindTafelFormSubmit() {
+            $('form[action*="WijsTafelsToe"]').off('submit').on('submit', function(e) {
+                e.preventDefault();
+                
+                var form = $(this);
+                var formData = form.serialize();
+                
+                $.ajax({
+                    url: form.attr('action'),
+                    type: 'POST',
+                    data: formData,
+                    success: function(response) {
+                        if (response.success) {
+                            $('#tafelModal').modal('hide');
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Gelukt',
+                                text: response.message,
+                                confirmButtonColor: '#198754',
+                                timer: 2000
+                            }).then(() => {
+                                window.location.href = response.redirectUrl;
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Fout',
+                                text: response.message,
+                                confirmButtonColor: '#dc3545'
+                            });
+                        }
+                    },
+                    error: function() {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Fout',
+                            text: 'Er is een onverwachte fout opgetreden.',
+                            confirmButtonColor: '#dc3545'
+                        });
+                    }
+                });
+            });
+        }
+    </script>
+}
+
