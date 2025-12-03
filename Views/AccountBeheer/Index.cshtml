@@ -7,7 +7,7 @@
     Kies wat je wil beheren voor Resto Disto.
 </p>
 
-<div class="d-flex flex-column flex-md-row justify-content-center gap-4">
+<div class="d-flex flex-column flex-md-row justify-content-center gap-4 flex-wrap">
 
     <!-- Mails beheren -->
     <div class="card shadow-sm" style="min-width:260px;">
@@ -46,7 +46,7 @@
         <div class="card-body text-center">
             <h4 class="card-title mb-3">Categorieën beheren</h4>
             <p class="card-text">
-                Beheer alle gerechten-categorieën van RestoDisto.
+                Beheer alle gerechten-categorieën van Resto Disto.
             </p>
 
             <a asp-controller="Categorie"
@@ -57,7 +57,7 @@
         </div>
     </div>
 
-    <!-- Gerechten beheren -->
+    <!-- Gerechten beheren (eten) -->
     <div class="card shadow-sm" style="min-width:260px;">
         <div class="card-body text-center">
             <h4 class="card-title mb-3">Gerechten beheren</h4>
@@ -69,6 +69,22 @@
                asp-action="Beheer"
                class="btn btn-primary">
                 Naar gerechten
+            </a>
+        </div>
+    </div>
+
+    <!-- Dranken beheren -->
+    <div class="card shadow-sm" style="min-width:260px;">
+        <div class="card-body text-center">
+            <h4 class="card-title mb-3">Dranken beheren</h4>
+            <p class="card-text">
+                Voeg dranken toe, wijzig ze of verwijder ze van de drankenkaart.
+            </p>
+
+            <a asp-controller="Menu"
+               asp-action="BeheerDranken"
+               class="btn btn-primary">
+                Naar dranken
             </a>
         </div>
     </div>
