@@ -5,7 +5,7 @@ using Restaurant.Data.UnitOfWork;
 using Restaurant.Models;
 using Restaurant.ViewModels;
 using System.Text;
-using AutoMapper; // ✅ TOEGEVOEGD
+using AutoMapper; // ✅
 
 namespace Restaurant.Controllers
 {
@@ -14,22 +14,22 @@ namespace Restaurant.Controllers
         private readonly IUnitOfWork _unitOfWork;
         private readonly UserManager<CustomUser> _userManager;
         private readonly IEmailService _emailService;
-        private readonly IMapper _mapper; // ✅ TOEGEVOEGD
+        private readonly IMapper _mapper;
 
         public BestellingController(
             IUnitOfWork unitOfWork,
             UserManager<CustomUser> userManager,
             IEmailService emailService,
-            IMapper mapper) // ✅ TOEGEVOEGD
+            IMapper mapper)
         {
             _unitOfWork = unitOfWork;
             _userManager = userManager;
             _emailService = emailService;
-            _mapper = mapper; // ✅ TOEGEVOEGD
+            _mapper = mapper;
         }
 
-        // ✅ DASHBOARD VOOR KOK
-        [Authorize(Roles = "Kok")]
+        // ✅ DASHBOARD VOOR KOK + OBER
+        [Authorize(Roles = "Kok,Ober")]
         public IActionResult Dashboard()
         {
             // Zoekt automatisch de view: Views/Bestelling/Dashboard.cshtml
@@ -68,7 +68,7 @@ namespace Restaurant.Controllers
                     var actieveReservatie = reservaties
                         .Where(r => r.Datum >= DateTime.Today && !r.Betaald) // ✅ Filter op Betaald == false
                         .OrderBy(r => r.Datum)
-                        .ThenBy(r => r.TijdSlotId) // ✅ GEFIXED: Sorteer op TijdSlotId (int) ipv Tijdslot object
+                        .ThenBy(r => r.TijdSlotId)
                         .FirstOrDefault();
 
                     if (actieveReservatie != null)
@@ -132,7 +132,6 @@ namespace Restaurant.Controllers
                 }
                 else
                 {
-                    // ✅ GEBRUIK AUTOMAPPER
                     var nieuwItem = _mapper.Map<WinkelmandjeItem>(product);
                     nieuwItem.Aantal = aantal;
                     nieuwItem.Prijs = BerekenHuidigePrijs(product);
@@ -156,8 +155,6 @@ namespace Restaurant.Controllers
             try
             {
                 var winkelmandje = GetWinkelmandjeVanSession();
-
-                // ✅ GEBRUIK AUTOMAPPER
                 var viewModel = _mapper.Map<List<WinkelmandjeItemViewModel>>(winkelmandje);
 
                 return Json(new { success = true, winkelmandje = viewModel });
@@ -239,7 +236,6 @@ namespace Restaurant.Controllers
                     return Json(new { success = false, message = "Winkelmandje is leeg" });
                 }
 
-                // ✅ Voeg alle items toe aan database met status "Besteld" (StatusId = 5)
                 var tijdstip = DateTime.Now;
                 foreach (var item in winkelmandje)
                 {
@@ -256,8 +252,6 @@ namespace Restaurant.Controllers
                 }
 
                 await _unitOfWork.SaveChangesAsync();
-
-                // Leeg winkelmandje
                 HttpContext.Session.Remove("Winkelmandje");
 
                 return Json(new { success = true, message = "Bestelling geplaatst!" });
@@ -280,7 +274,6 @@ namespace Restaurant.Controllers
                     return Json(new { success = false, message = "Geen actieve reservatie gevonden." });
                 }
 
-                // Check of reservatie al betaald is
                 var reservatie = await _unitOfWork.Reservaties.GetByIdAsync(reservatieId.Value);
                 if (reservatie?.Betaald == true)
                 {
@@ -295,24 +288,20 @@ namespace Restaurant.Controllers
                 var bestellingen = await _unitOfWork.Bestellingen
                     .GetBestellingenVoorReservatieAsync(reservatieId.Value);
 
-                // ✅ STAP 1: Groepeer eerst IN MEMORY
                 var groepenRaw = bestellingen
                     .GroupBy(b => new
                     {
                         Tijdstip = b.TijdstipBestelling,
                         StatusNaam = b.Status.Naam
                     })
-                    .ToList(); // ✅ Materialiseer ALLE groepen naar geheugen
+                    .ToList();
 
-                // ✅ STAP 2: Bouw het resultaat MET AutoMapper
                 var gegroepeerd = new List<object>();
 
                 foreach (var groep in groepenRaw)
                 {
-                    // Map de items met AutoMapper
                     var items = _mapper.Map<List<BestellingItemViewModel>>(groep.ToList());
 
-                    // Vul prijzen in (na mapping)
                     decimal groepTotaal = 0;
                     foreach (var item in items)
                     {
@@ -327,7 +316,6 @@ namespace Restaurant.Controllers
                         }
                     }
 
-                    // Voeg groep toe aan resultaat
                     gegroepeerd.Add(new
                     {
                         tijdstip = groep.Key.Tijdstip,
@@ -338,7 +326,6 @@ namespace Restaurant.Controllers
                     });
                 }
 
-                // Sorteer op tijdstip (nieuwste eerst)
                 var gesorteerd = gegroepeerd.OrderByDescending(g =>
                 {
                     var prop = g.GetType().GetProperty("tijdstip");
@@ -349,7 +336,6 @@ namespace Restaurant.Controllers
             }
             catch (Exception ex)
             {
-                // ✅ Log de exception voor debugging
                 return Json(new { success = false, message = $"Fout: {ex.Message}" });
             }
         }
@@ -425,10 +411,8 @@ namespace Restaurant.Controllers
             var bestellingen = await _unitOfWork.Bestellingen
                 .GetBestellingenVoorReservatieAsync(reservatieId.Value);
 
-            // ✅ GEBRUIK AUTOMAPPER (basis mapping)
             var viewModel = _mapper.Map<List<BestellingOverzichtViewModel>>(bestellingen);
 
-            // ✅ Vul alleen prijzen manueel in (na mapping)
             foreach (var vm in viewModel)
             {
                 var bestelling = bestellingen.First(b => b.Id == vm.Id);
@@ -438,14 +422,12 @@ namespace Restaurant.Controllers
             return View("~/Views/Bestelling/BestellingOverzicht.cshtml", viewModel);
         }
 
-        // Helper: Round tijdstip naar nearest 5 minuten
         private DateTime RoundToNearest5Minutes(DateTime dt)
         {
             var rounded = new DateTime(dt.Year, dt.Month, dt.Day, dt.Hour, (dt.Minute / 5) * 5, 0);
             return rounded;
         }
 
-        // Helper: Haal winkelmandje uit session
         private List<WinkelmandjeItem> GetWinkelmandjeVanSession()
         {
             var json = HttpContext.Session.GetString("Winkelmandje");
@@ -456,14 +438,12 @@ namespace Restaurant.Controllers
                    ?? new List<WinkelmandjeItem>();
         }
 
-        // Helper: Sla winkelmandje op in session
         private void SlaWinkelmandjeOpInSession(List<WinkelmandjeItem> winkelmandje)
         {
             var json = System.Text.Json.JsonSerializer.Serialize(winkelmandje);
             HttpContext.Session.SetString("Winkelmandje", json);
         }
 
-        // Helper: Map producten naar viewmodel
         private List<ProductViewModel> MapProductenNaarViewModel(List<Product> producten)
         {
             var viewModels = _mapper.Map<List<ProductViewModel>>(producten);
@@ -477,7 +457,6 @@ namespace Restaurant.Controllers
             return viewModels;
         }
 
-        // Helper: Bereken huidige prijs
         private decimal BerekenHuidigePrijs(Product product)
         {
             return product.PrijsProducten
@@ -487,7 +466,6 @@ namespace Restaurant.Controllers
                 .FirstOrDefault();
         }
 
-        // POST: Verwerk betaling
         [HttpPost]
         public async Task<IActionResult> VerwerkBetaling()
         {
@@ -506,7 +484,6 @@ namespace Restaurant.Controllers
                     _unitOfWork.Reservaties.Update(reservatie);
                     await _unitOfWork.SaveChangesAsync();
 
-                    // Verstuur factuur mail
                     var (onderwerp, body) = await BouwFactuurMailAsync(reservatieId.Value);
                     if (!string.IsNullOrEmpty(onderwerp) && !string.IsNullOrEmpty(body))
                     {
@@ -528,7 +505,6 @@ namespace Restaurant.Controllers
                         }
                     }
 
-                    // Clear sessions
                     HttpContext.Session.Remove("ReservatieId");
                     HttpContext.Session.Remove("Winkelmandje");
                 }
@@ -546,7 +522,6 @@ namespace Restaurant.Controllers
             }
         }
 
-        // Helper: Bouw factuur mail
         private async Task<(string onderwerp, string body)> BouwFactuurMailAsync(int reservatieId)
         {
             try
@@ -646,7 +621,6 @@ namespace Restaurant.Controllers
             }
         }
 
-        // POST: Update opmerking in winkelmandje (AJAX)
         [HttpPost]
         public IActionResult UpdateOpmerkingWinkelmandje(int productId, string opmerking)
         {
@@ -675,16 +649,13 @@ namespace Restaurant.Controllers
         {
             try
             {
-                // Haal alle bestellingen op
                 var alleBestellingen = await _unitOfWork.Bestellingen.GetAllAsync();
 
-                // Filter: alleen eten (TypeId = 2) + status "Besteld" (StatusId = 5)
                 var etenBestellingen = alleBestellingen
                     .Where(b => b.Product.Categorie.TypeId == 2 && b.StatusId == 5)
                     .OrderBy(b => b.TijdstipBestelling)
                     .ToList();
 
-                // Map naar ViewModel
                 var viewModel = new List<KokBestellingViewModel>();
 
                 foreach (var bestelling in etenBestellingen)
@@ -697,7 +668,7 @@ namespace Restaurant.Controllers
                         Opmerking = bestelling.Opmerking,
                         TijdstipBestelling = bestelling.TijdstipBestelling ?? DateTime.Now,
                         ReservatieId = bestelling.ReservatieId,
-                        TafelNummer = "TBD" // Later uit te breiden met Tafel logica
+                        TafelNummer = "TBD"
                     });
                 }
 
@@ -716,7 +687,6 @@ namespace Restaurant.Controllers
         {
             try
             {
-                // Valideer statusId (1 = In Behandeling, 2 = Klaar)
                 if (nieuweStatusId != 1 && nieuweStatusId != 2)
                 {
                     return Json(new { success = false, message = "Ongeldige status" });
@@ -728,7 +698,6 @@ namespace Restaurant.Controllers
                     return Json(new { success = false, message = "Bestelling niet gevonden" });
                 }
 
-                // Update status
                 bestelling.StatusId = nieuweStatusId;
                 _unitOfWork.Bestellingen.Update(bestelling);
                 await _unitOfWork.SaveChangesAsync();
@@ -754,7 +723,6 @@ namespace Restaurant.Controllers
                     return Json(new { success = false, message = "Bestelling niet gevonden" });
                 }
 
-                // Verwijder bestelling uit database
                 _unitOfWork.Bestellingen.Delete(bestelling);
                 await _unitOfWork.SaveChangesAsync();
 
@@ -766,6 +734,4 @@ namespace Restaurant.Controllers
             }
         }
     }
-
-    // ❌ VERWIJDERD: WinkelmandjeItem class (staat nu in Models/WinkelmandjeItem.cs)
 }
