@@ -4,11 +4,11 @@
 
 -- AspNetRoles
 INSERT INTO AspNetRoles (Id, Name, NormalizedName, ConcurrencyStamp) VALUES
-(NEWID(), 'Eigenaar', 'EIGENAAR', NEWID()),
-(NEWID(), 'Zaalverantwoordelijke', 'ZAALVERANTWOORDELIJKE', NEWID()),
-(NEWID(), 'Ober', 'OBER', NEWID()),
-(NEWID(), 'Kok', 'KOK', NEWID()),
-(NEWID(), 'Klant', 'KLANT', NEWID());
+(1, 'Eigenaar', 'EIGENAAR', NULL),
+(2, 'Zaalverantwoordelijke', 'ZAALVERANTWOORDELIJKE', NULL),
+(3, 'Ober', 'OBER', NULL),
+(4, 'Kok', 'KOK', NULL),
+(5, 'Klant', 'KLANT', NULL);
 
 SET IDENTITY_INSERT [dbo].[Land] ON
 -- Land
@@ -181,6 +181,46 @@ INSERT INTO Mail (Id, Naam, Onderwerp, Body) VALUES
 (3, 'AnnulatieKlant', 'Annulatie reservatie', 'Beste [VOORNAAM],\n\nUw reservatie van [DATUM] om [TIJD] is geannuleerd zoals gevraagd.\n\nWe hopen u binnenkort opnieuw te mogen verwelkomen.\n\nMet vriendelijke groeten'),
 (4, 'EvaluatieMail', 'Hoe was uw bezoek?', 'Beste [VOORNAAM],\n\nWe hopen dat u heeft genoten van uw bezoek op [DATUM].\n\nUw feedback is zeer waardevol voor ons. Zou u enkele minuten kunnen nemen om uw ervaring te evalueren?\n\nHartelijk dank!'),
 (5, 'VerjaardagWens', 'Gelukkige verjaardag!', 'Beste [VOORNAAM],\n\nVan harte gefeliciteerd met uw verjaardag!\n\nWij willen u graag uitnodigen voor een speciale verjaardagsdiner. Neem contact met ons op voor een reservatie.\n\nMet feestelijke groeten');
+(6, 'FactuurBestelling', 'Bedankt voor uw bestelling - Factuur', 
+'Beste [VOORNAAM] [ACHTERNAAM],
+
+Hartelijk dank voor uw bestelling!
+
+═══════════════════════════════════════════
+FACTUUR - Bestelling [RESERVATIE_ID]
+═══════════════════════════════════════════
+
+Reservatiegegevens:
+─────────────────────────────────────────
+Datum:          [DATUM]
+Tijd:           [TIJD]
+Aantal personen: [AANTAL_PERSONEN]
+Tafel:          [TAFEL]
+
+Bestellingen:
+─────────────────────────────────────────
+[BESTELLING_ITEMS]
+
+─────────────────────────────────────────
+TOTAAL:         € [TOTAAL_BEDRAG]
+─────────────────────────────────────────
+
+Betaalstatus:   ✅ BETAALD
+
+Deze factuur is automatisch gegenereerd en dient als bewijs van uw betaling.
+
+Heeft u vragen over deze bestelling? 
+Neem gerust contact met ons op via [CONTACT_EMAIL] of [CONTACT_TELEFOON].
+
+We kijken ernaar uit u te verwelkomen!
+
+Met vriendelijke groeten,
+Het team van Restaurant [NAAM]
+
+═══════════════════════════════════════════
+[RESTAURANT_ADRES]
+[RESTAURANT_TELEFOON] | [RESTAURANT_EMAIL]
+═══════════════════════════════════════════');
 SET IDENTITY_INSERT [dbo].[Mail] OFF
 
 -- Parameter (configuratie instellingen)

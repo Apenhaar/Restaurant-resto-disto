@@ -9,6 +9,7 @@ using Restaurant.ViewModels;
 
 namespace Restaurant.Controllers
 {
+    // Alleen eigenaar mag dit zien
     [Authorize(Roles = "Eigenaar")]
     public class AccountBeheerController : Controller
     {
@@ -29,24 +30,25 @@ namespace Restaurant.Controllers
             _mapper = mapper;
         }
 
+        /// <summary>
+        /// Bouwt de lijst van medewerkers op met AutoMapper.
+        /// Mapping CustomUser -> MedewerkerListViewModel gebeurt in MapperProfile.
+        /// Rol wordt achteraf nog manueel ingevuld.
+        /// </summary>
         private async Task<List<MedewerkerListViewModel>> BouwGebruikerLijstAsync()
         {
             var users = _userManager.Users.ToList();
-            var lijst = new List<MedewerkerListViewModel>();
 
-            foreach (var user in users)
+            // ⭐ AutoMapper doet hier de basis-mapping
+            var lijst = _mapper.Map<List<MedewerkerListViewModel>>(users);
+
+            // Rol en Actief eventueel expliciet zetten / overschrijven
+            for (int i = 0; i < users.Count; i++)
             {
+                var user = users[i];
                 var rollen = await _userManager.GetRolesAsync(user);
-                var rol = rollen.FirstOrDefault() ?? "-";
-
-                lijst.Add(new MedewerkerListViewModel
-                {
-                    Id = user.Id,
-                    Naam = $"{user.Voornaam} {user.Achternaam}",
-                    Email = user.Email,
-                    Actief = user.Actief,
-                    Rol = rol
-                });
+                lijst[i].Rol = rollen.FirstOrDefault() ?? "-";
+                lijst[i].Actief = user.Actief;
             }
 
             return lijst;
@@ -131,6 +133,7 @@ namespace Restaurant.Controllers
                 return View("Edit", model);
             }
 
+            // ⭐ AutoMapper: MedewerkerFormViewModel -> CustomUser
             var user = _mapper.Map<CustomUser>(model);
 
             IdentityResult result;

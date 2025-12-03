@@ -1,0 +1,28 @@
+﻿@{
+    ViewData["Title"] = "Ober Dashboard";
+}
+
+<h2 class="mb-4 text-center">Ober Dashboard</h2>
+<p class="text-center mb-4">
+    Beheer en lever bestellingen aan de klanten.
+</p>
+
+<div class="d-flex justify-content-center">
+    <div class="card shadow-sm" style="min-width:300px; max-width:400px;">
+        <div class="card-body text-center">
+            <div class="mb-3">
+                <i class="bi bi-truck" style="font-size: 4rem; color: #0dcaf0;"></i>
+            </div>
+            <h4 class="card-title mb-3">Bestellingen leveren</h4>
+            <p class="card-text">
+                Beheer eten en drinken bestellingen: van besteld tot geleverd aan de klant.
+            </p>
+
+            <a asp-controller="Levering"
+               asp-action="OberBestellingen"
+               class="btn btn-info btn-lg w-100">
+                <i class="bi bi-arrow-right-circle"></i> Naar leveringen
+            </a>
+        </div>
+    </div>
+</div>

@@ -1,44 +1,76 @@
 ﻿@{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = "Beheer dashboard";
 }
 
-<div class="container my-5">
-    <h2 class="mb-4 text-center">Beheer dashboard</h2>
-    <p class="text-center mb-5">
-        Kies wat je wil beheren voor Resto Disto.
-    </p>
+<h2 class="mb-4 text-center">Beheer dashboard</h2>
+<p class="text-center mb-4">
+    Kies wat je wil beheren voor Resto Disto.
+</p>
 
-    <div class="row justify-content-center g-4">
+<div class="d-flex flex-column flex-md-row justify-content-center gap-4">
 
-        <!-- Mails beheren -->
-        <div class="col-md-4">
-            <div class="dashboard-card p-4 text-center">
-                <h4 class="mb-3">Mails beheren</h4>
-                <p class="mb-4">
-                    Beheer alle mailtemplates en communicatie met klanten.
-                </p>
-                <a asp-controller="Mail"
-                   asp-action="Index"
-                   class="btn btn-primary w-100">
-                    Naar mails
-                </a>
-            </div>
+    <!-- Mails beheren -->
+    <div class="card shadow-sm" style="min-width:260px;">
+        <div class="card-body text-center">
+            <h4 class="card-title mb-3">Mails beheren</h4>
+            <p class="card-text">
+                Beheer alle mailtemplates en communicatie met klanten.
+            </p>
+
+            <a asp-controller="Mail"
+               asp-action="Index"
+               class="btn btn-primary">
+                Naar mails
+            </a>
         </div>
-
-        <!-- Account beheren -->
-        <div class="col-md-4">
-            <div class="dashboard-card p-4 text-center">
-                <h4 class="mb-3">Account beheren</h4>
-                <p class="mb-4">
-                    Beheer medewerkers, rollen en accounts.
-                </p>
-                <a asp-controller="AccountBeheer"
-                   asp-action="GebruikersOverzicht"
-                   class="btn btn-primary w-100">
-                    Naar accountbeheer
-                </a>
-            </div>
-        </div>
-
     </div>
+
+    <!-- Account beheren -->
+    <div class="card shadow-sm" style="min-width:260px;">
+        <div class="card-body text-center">
+            <h4 class="card-title mb-3">Account beheren</h4>
+            <p class="card-text">
+                Beheer medewerkers, rollen en accounts.
+            </p>
+
+            <a asp-controller="AccountBeheer"
+               asp-action="GebruikersOverzicht"
+               class="btn btn-primary">
+                Naar accountbeheer
+            </a>
+        </div>
+    </div>
+
+    <!-- Categorieën beheren -->
+    <div class="card shadow-sm" style="min-width:260px;">
+        <div class="card-body text-center">
+            <h4 class="card-title mb-3">Categorieën beheren</h4>
+            <p class="card-text">
+                Beheer alle gerechten-categorieën van RestoDisto.
+            </p>
+
+            <a asp-controller="Categorie"
+               asp-action="Index"
+               class="btn btn-primary">
+                Naar categorieën
+            </a>
+        </div>
+    </div>
+
+    <!-- Gerechten beheren -->
+    <div class="card shadow-sm" style="min-width:260px;">
+        <div class="card-body text-center">
+            <h4 class="card-title mb-3">Gerechten beheren</h4>
+            <p class="card-text">
+                Voeg gerechten toe, wijzig ze of verwijder ze van het menu.
+            </p>
+
+            <a asp-controller="Menu"
+               asp-action="Beheer"
+               class="btn btn-primary">
+                Naar gerechten
+            </a>
+        </div>
+    </div>
+
 </div>

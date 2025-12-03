@@ -14,26 +14,27 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Restaurant.styles.css" asp-append-version="true" />
-   <link rel="icon" href="~/images/logoResto.svg" />
+    <link rel="icon" href="~/images/logoResto.svg" />
     <link rel="shortcut icon" href="~/images/logoResto.svg" />
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    
-
 </head>
 <body>
     <header>
         <nav class="navbar navbar-expand-sm navbar-light border-bottom box-shadow">
             <div class="container-fluid">
 
-                 @* ✅ Logo + merknaam links *@
                 <a class="navbar-brand d-flex align-items-center" asp-controller="Home" asp-action="HomePage">
                     <img src="~/images/logoResto.svg" alt="Resto Disto logo" class="logo-img me-2" />
                     <span class="fw-bold">Resto Disto</span>
                 </a>
+
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
                         aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -42,13 +43,12 @@
                 <div class="navbar-collapse collapse d-sm-inline-flex">
                     <ul class="navbar-nav ms-auto">
 
-                        <!-- Altijd zichtbare links -->
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-controller="Home" asp-action="HomePage">Home</a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Reservatie" asp-action="Create">Reserveer nu</a>
+                            <a class="nav-link text-dark" asp-controller="Reservatie" asp-action="Create">Reserveer nu</a>
                         </li>
 
                         @if (SignInManager.IsSignedIn(User))
@@ -57,36 +57,50 @@
                                 <a class="nav-link text-dark" asp-controller="Bestelling" asp-action="Bestellen">Bestellen</a>
                             </li>
                         }
-                      
+
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-controller="Menu" asp-action="Index">Menu</a>
                         </li>
-                        
 
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-controller="Home" asp-action="Contact">Contact</a>
                         </li>
-                      
-                        
 
-                        @* GEBRUIKER INGELOGD? *@
                         @if (SignInManager.IsSignedIn(User))
                         {
                             var user = await UserManager.GetUserAsync(User);
                             var rollen = await UserManager.GetRolesAsync(user);
 
-                            @* ✅ Mails beheren (alleen eigenaar) *@
-                            @if (rollen.Contains("Eigenaar"))
+                            string? dashboardController = null;
+                            string dashboardAction = "Index";
+
+                            //  Route naar juiste dashboard per rol
+                            if (rollen.Contains("Eigenaar"))
+                            {
+                                dashboardController = "AccountBeheer";
+                                dashboardAction = "Index";
+                            }
+                            else if (rollen.Contains("Kok"))
+                            {
+                                dashboardController = "Bestelling"; 
+                                dashboardAction = "Dashboard";
+                            }
+                            else if (rollen.Contains("Ober"))
+                            {
+                                dashboardController = "Levering"; 
+                                dashboardAction = "Dashboard";
+                            }
+
+                            if (dashboardController != null)
                             {
                                 <li class="nav-item">
                                     <a class="nav-link text-dark"
-                                       asp-controller="AccountBeheer"
-                                       asp-action="Index">
+                                       asp-controller="@dashboardController"
+                                       asp-action="@dashboardAction">
                                         Dashboard
                                     </a>
                                 </li>
                             }
-
 
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle text-dark"
@@ -103,6 +117,12 @@
                                         Rol: @string.Join(", ", rollen)<br />
                                         <small>@user.Email</small>
                                     </li>
+
+                                    <form asp-controller="Gebruiker" asp-action="Edit" method="get">
+                                    <li>
+                                        <button type="submit" class="dropdown-item">Profiel bewerken</button>
+                                    </li>
+                                    </form>
 
                                     <li><hr class="dropdown-divider" /></li>
 
@@ -122,8 +142,8 @@
                                     Inloggen
                                 </a>
                             </li>
-                           
                         }
+
                     </ul>
                 </div>
             </div>

@@ -1,0 +1,243 @@
+@model Restaurant.ViewModels.KokBestellingenOverzichtViewModel
+
+@{
+    ViewData["Title"] = "Gerechtenbestellingen - Kok";
+}
+
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Gerechtenbestellingen</h1>
+        <div class="d-flex gap-2 align-items-center">
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="autoRefreshToggle" checked>
+                <label class="form-check-label" for="autoRefreshToggle">
+                    <small>Auto-verversen (1min)</small>
+                </label>
+            </div>
+            <button class="btn btn-primary" onclick="location.reload()">
+                <i class="bi bi-arrow-clockwise"></i> Ververs
+            </button>
+        </div>
+    </div>
+
+    @if (!Model.Groepen.Any())
+    {
+        <div class="alert alert-success text-center shadow-sm">
+            <h4 class="mb-2">Geen bestellingen</h4>
+            <p class="mb-0 text-muted">Alle gerechten zijn verwerkt!</p>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-secondary mb-4">
+            <strong>Actieve bestellingsgroepen:</strong> @Model.Groepen.Count
+        </div>
+
+        @foreach (var groep in Model.Groepen)
+        {
+            <div class="card mb-4 shadow-sm @groep.GroepStatusClass" style="border-width: 3px;">
+                <div class="card-header @groep.GroepStatusBadge text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-0">
+                                @groep.TijdstipBestelling.ToString("HH:mm") - @groep.TijdstipBestelling.ToString("dd/MM/yyyy")
+                            </h5>
+                            <small>
+                                Reservatie #@groep.ReservatieId | Tafel @groep.TafelNummer
+                            </small>
+                        </div>
+                        <span class="badge bg-dark fs-6">@groep.Items.Count item(s)</span>
+                    </div>
+                    <div class="mt-2">
+                        <span class="badge bg-light text-dark">Status: @groep.GroepStatusTekst</span>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    @*  OPMERKING BOVENAAN (1x voor hele groep) *@
+                    @{
+                        var eersteOpmerking = groep.Items.FirstOrDefault(i => !string.IsNullOrWhiteSpace(i.Opmerking))?.Opmerking;
+                    }
+                    @if (!string.IsNullOrWhiteSpace(eersteOpmerking))
+                    {
+                        <div class="alert alert-warning mb-3">
+                            <strong><i class="bi bi-chat-left-text"></i> Opmerking:</strong><br />
+                            <em>@eersteOpmerking</em>
+                        </div>
+                    }
+
+                    <!-- Groepsstatus buttons -->
+                    <div class="mb-3 p-3 bg-light rounded">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong>Groepsstatus wijzigen:</strong>
+                        </div>
+                        <div class="d-grid gap-2 d-md-flex">
+                            @if (groep.AlleBesteld)
+                            {
+                                <button class="btn btn-info btn-groep-status flex-fill" 
+                                        data-tijdstip="@groep.TijdstipBestelling.ToString("o")" 
+                                        data-reservatie-id="@groep.ReservatieId"
+                                        data-status="1">
+                                    <i class="bi bi-arrow-right-circle"></i> IN BEHANDELING
+                                </button>
+                            }
+                            @if (groep.AlleInBehandeling)
+                            {
+                                <button class="btn btn-success btn-groep-status flex-fill" 
+                                        data-tijdstip="@groep.TijdstipBestelling.ToString("o")" 
+                                        data-reservatie-id="@groep.ReservatieId"
+                                        data-status="2">
+                                    <i class="bi bi-check-circle"></i> KLAAR
+                                </button>
+                            }
+                        </div>
+                    </div>
+
+                    <!--  LIJST ITEMS (zoals ober) -->
+                    <div class="list-group">
+                        @foreach (var item in groep.Items)
+                        {
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div class="me-auto">
+                                    <span class="badge bg-secondary me-2">@item.Aantal x</span>
+                                    <span class="fw-bold">@item.ProductNaam</span>
+                                    @*  ALLEEN TONEN ALS GEANNULEERD *@
+                                    @if (item.StatusId == 4)
+                                    {
+                                        <span class="badge bg-danger ms-2">Geannuleerd</span>
+                                    }
+                                </div>
+                                @*  KRUISJE OM TE ANNULEREN (alleen als niet geannuleerd) *@
+                                @if (item.StatusId != 4)
+                                {
+                                    <button class="btn btn-sm btn-outline-danger btn-annuleer" 
+                                            data-bestelling-id="@item.Id"
+                                            title="Annuleren">
+                                        <i class="bi bi-x-lg">X</i>
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+<!-- Toast voor notificaties -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="statusToast" class="toast" role="alert">
+        <div class="toast-header">
+            <strong class="me-auto">Status Update</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+        </div>
+        <div class="toast-body" id="toastMessage"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Auto-refresh functionaliteit
+        let autoRefreshTimer;
+        const REFRESH_INTERVAL = 60000; // 1 minuut
+
+        function startAutoRefresh() {
+            stopAutoRefresh();
+            autoRefreshTimer = setTimeout(function() {
+                if ($('#autoRefreshToggle').is(':checked')) {
+                    location.reload();
+                }
+            }, REFRESH_INTERVAL);
+        }
+
+        function stopAutoRefresh() {
+            if (autoRefreshTimer) {
+                clearTimeout(autoRefreshTimer);
+            }
+        }
+
+        $(document).ready(function () {
+            // Start auto-refresh
+            if ($('#autoRefreshToggle').is(':checked')) {
+                startAutoRefresh();
+            }
+
+            $('#autoRefreshToggle').change(function() {
+                if ($(this).is(':checked')) {
+                    startAutoRefresh();
+                } else {
+                    stopAutoRefresh();
+                }
+            });
+
+            // ANNULEREN KNOP
+            $(document).on('click', '.btn-annuleer', function () {
+                const bestellingId = $(this).data('bestelling-id');
+                
+                if (!confirm('Weet je zeker dat je dit item wilt annuleren?')) return;
+
+                $.ajax({
+                    url: '/Levering/AnnuleerItem',
+                    type: 'POST',
+                    data: { bestellingId: bestellingId },
+                    success: function (response) {
+                        if (response.success) {
+                            $('#toastMessage').text(response.message);
+                            const toast = new bootstrap.Toast($('#statusToast')[0]);
+                            toast.show();
+                            setTimeout(function () { location.reload(); }, 1000);
+                        } else {
+                            $('#toastMessage').text('Error: ' + response.message);
+                            const toast = new bootstrap.Toast($('#statusToast')[0]);
+                            toast.show();
+                        }
+                    },
+                    error: function () {
+                        alert('Er ging iets mis bij het annuleren.');
+                    }
+                });
+
+                if ($('#autoRefreshToggle').is(':checked')) {
+                    startAutoRefresh();
+                }
+            });
+
+            // GROEPSSTATUS UPDATE
+            $(document).on('click', '.btn-groep-status', function () {
+                const tijdstip = $(this).data('tijdstip');
+                const reservatieId = $(this).data('reservatie-id');
+                const nieuweStatusId = $(this).data('status');
+
+                $.ajax({
+                    url: '/Levering/UpdateGroepStatus',
+                    type: 'POST',
+                    data: {
+                        tijdstip: tijdstip,
+                        reservatieId: reservatieId,
+                        nieuweStatusId: nieuweStatusId
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            $('#toastMessage').text(response.message);
+                            const toast = new bootstrap.Toast($('#statusToast')[0]);
+                            toast.show();
+                            setTimeout(function () { location.reload(); }, 1000);
+                        } else {
+                            $('#toastMessage').text('Error: ' + response.message);
+                            const toast = new bootstrap.Toast($('#statusToast')[0]);
+                            toast.show();
+                        }
+                    },
+                    error: function () {
+                        alert('Er ging iets mis bij het updaten van de groepsstatus.');
+                    }
+                });
+
+                if ($('#autoRefreshToggle').is(':checked')) {
+                    startAutoRefresh();
+                }
+            });
+        });
+    </script>
+}

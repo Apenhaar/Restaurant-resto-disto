@@ -30,5 +30,16 @@ namespace Restaurant.Data.Repository
                     b.ReservatieId == reservatieId &&
                     b.ProductId == productId);
         }
+
+        public async Task<List<Bestelling>> GetAlleBestellingenMetDetailsAsync()
+        {
+            return await _context.Bestellingen
+                .Include(b => b.Product)
+                    .ThenInclude(p => p.Categorie)
+                        .ThenInclude(c => c.Type)
+                .Include(b => b.Status)
+                .Include(b => b.Reservatie)
+                .ToListAsync();
+        }
     }
 }
