@@ -1,6 +1,14 @@
-﻿public interface IProductRepository : IGenericRepository<Product>
+﻿namespace Restaurant.Data.Repository;
+
+using Restaurant.Models;
+
+public interface IProductRepository : IGenericRepository<Product>
 {
-    Task<List<Product>> GetProductenPerTypeAsync(int typeId); // 1=Dranken, 2=Eten
+    Task<List<Product>> GetProductenPerTypeAsync(int typeId);
+
+    Task<List<Product>> GetProductenPerTypeIdsAsync(List<int> typeIds); // ✅ NIEUW
+
     Task<List<Product>> GetActieveProductenMetPrijsAsync();
+
     Task<Product?> GetProductMetDetailsAsync(int id);
 }
