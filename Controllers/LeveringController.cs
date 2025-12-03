@@ -33,7 +33,7 @@ namespace Restaurant.Controllers
                 var bestellingViewModels = _mapper.Map<List<KokBestellingViewModel>>(etenBestellingen);
 
                 // ✅ Groepeer in controller
-                var groepen = bestellingViewModels
+                var alleGroepen = bestellingViewModels
                     .GroupBy(b => new { b.TijdstipBestelling, b.ReservatieId })
                     .Select(g => new KokBestellingGroepViewModel
                     {
@@ -45,9 +45,11 @@ namespace Restaurant.Controllers
                     .OrderBy(g => g.TijdstipBestelling)
                     .ToList();
 
+                // ✅ Split in Actieve en Klare groepen
                 var overzichtViewModel = new KokBestellingenOverzichtViewModel
                 {
-                    Groepen = groepen
+                    ActieveGroepen = alleGroepen.Where(g => !g.AlleKlaar).ToList(),
+                    KlareGroepen = alleGroepen.Where(g => g.AlleKlaar).ToList()
                 };
 
                 return View("~/Views/Levering/KokBestellingen.cshtml", overzichtViewModel);
@@ -115,12 +117,13 @@ namespace Restaurant.Controllers
                 var etenBestellingen = alleBestellingen
                     .Where(b => b.TijdstipBestelling == tijdstip
                              && b.ReservatieId == reservatieId
-                             && b.Product?.Categorie?.TypeId == 2)
+                             && b.Product?.Categorie?.TypeId == 2
+                             && b.StatusId != 4) // ✅ Negeer geannuleerde items
                     .ToList();
 
                 if (!etenBestellingen.Any())
                 {
-                    return Json(new { success = false, message = "Geen eten bestellingen gevonden" });
+                    return Json(new { success = false, message = "Geen actieve eten bestellingen gevonden" });
                 }
 
                 // Valideer: alle items moeten "Klaar" (2) zijn
@@ -168,15 +171,16 @@ namespace Restaurant.Controllers
                 var drinkenBestellingen = alleBestellingen
                     .Where(b => b.TijdstipBestelling == tijdstip
                              && b.ReservatieId == reservatieId
-                             && b.Product?.Categorie?.TypeId == 1)
+                             && b.Product?.Categorie?.TypeId == 1
+                             && b.StatusId != 4) // ✅ Negeer geannuleerde items
                     .ToList();
 
                 if (!drinkenBestellingen.Any())
                 {
-                    return Json(new { success = false, message = "Geen drinken bestellingen gevonden" });
+                    return Json(new { success = false, message = "Geen actieve drinken bestellingen gevonden" });
                 }
 
-                // Valideer status transitie
+                // Valideer status transitie (alleen voor niet-geannuleerde items)
                 var huidigeStatussen = drinkenBestellingen.Select(b => b.StatusId).Distinct().ToList();
 
                 // Van Besteld (5) → alleen naar In Behandeling (1)
@@ -197,7 +201,7 @@ namespace Restaurant.Controllers
                     return Json(new { success = false, message = "Van 'Klaar' kan alleen naar 'Geleverd'" });
                 }
 
-                // Update status
+                // Update status (alleen niet-geannuleerde items)
                 foreach (var bestelling in drinkenBestellingen)
                 {
                     bestelling.StatusId = nieuweStatusId;
@@ -252,6 +256,7 @@ namespace Restaurant.Controllers
             }
         }
 
+        // ✅ NIEUW: GROEP STATUS UPDATE (aangepast)
         [HttpPost]
         [Authorize(Roles = "Kok")]
         public async Task<IActionResult> UpdateGroepStatus(DateTime tijdstip, int reservatieId, int nieuweStatusId)
@@ -268,12 +273,13 @@ namespace Restaurant.Controllers
                 var groepBestellingen = alleBestellingen
                     .Where(b => b.TijdstipBestelling == tijdstip
                              && b.ReservatieId == reservatieId
-                             && b.Product?.Categorie?.TypeId == 2)
+                             && b.Product?.Categorie?.TypeId == 2
+                             && b.StatusId != 4) // ✅ Negeer geannuleerde items
                     .ToList();
 
                 if (!groepBestellingen.Any())
                 {
-                    return Json(new { success = false, message = "Geen bestellingen gevonden in deze groep" });
+                    return Json(new { success = false, message = "Geen actieve bestellingen gevonden in deze groep" });
                 }
 
                 if (nieuweStatusId == 1 && groepBestellingen.Any(b => b.StatusId == 2))
@@ -314,9 +320,9 @@ namespace Restaurant.Controllers
             return View("~/Views/Levering/Dashboard.cshtml");
         }
 
-        // ✅ NIEUW: ANNULEER ITEM (Kok en Ober)
+        // ✅ ANNULEER ETEN ITEM (Alleen KOK)
         [HttpPost]
-        [Authorize(Roles = "Kok,Ober")]
+        [Authorize(Roles = "Kok")]
         public async Task<IActionResult> AnnuleerItem(int bestellingId)
         {
             try
@@ -327,10 +333,19 @@ namespace Restaurant.Controllers
                     return Json(new { success = false, message = "Bestelling niet gevonden" });
                 }
 
+                // Check of het eten is (kok mag alleen eten annuleren)
+                var bestellingMetDetails = await _unitOfWork.Bestellingen.GetAlleBestellingenMetDetailsAsync();
+                var volledigeBestelling = bestellingMetDetails.FirstOrDefault(b => b.Id == bestellingId);
+
+                if (volledigeBestelling?.Product?.Categorie?.TypeId != 2)
+                {
+                    return Json(new { success = false, message = "Kok kan alleen gerechten annuleren" });
+                }
+
                 // Check of item al geannuleerd is
                 if (bestelling.StatusId == 4)
                 {
-                    return Json(new { success = false, message = "Item is al geannuleerd" });
+                    return Json(new { success = false, message = "Gerecht is al geannuleerd" });
                 }
 
                 // Update naar "Geannuleerd" (4)
@@ -338,7 +353,48 @@ namespace Restaurant.Controllers
                 _unitOfWork.Bestellingen.Update(bestelling);
                 await _unitOfWork.SaveChangesAsync();
 
-                return Json(new { success = true, message = "Item geannuleerd" });
+                return Json(new { success = true, message = "Gerecht geannuleerd" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Fout: {ex.Message}" });
+            }
+        }
+
+        // ✅ ANNULEER DRINKEN ITEM (Alleen OBER)
+        [HttpPost]
+        [Authorize(Roles = "Ober")]
+        public async Task<IActionResult> AnnuleerDrinkenItem(int bestellingId)
+        {
+            try
+            {
+                var bestelling = await _unitOfWork.Bestellingen.GetByIdAsync(bestellingId);
+                if (bestelling == null)
+                {
+                    return Json(new { success = false, message = "Bestelling niet gevonden" });
+                }
+
+                // Check of het drinken is (TypeId 1)
+                var bestellingMetDetails = await _unitOfWork.Bestellingen.GetAlleBestellingenMetDetailsAsync();
+                var volledigeBestelling = bestellingMetDetails.FirstOrDefault(b => b.Id == bestellingId);
+
+                if (volledigeBestelling?.Product?.Categorie?.TypeId != 1)
+                {
+                    return Json(new { success = false, message = "Ober kan alleen dranken annuleren" });
+                }
+
+                // Check of item al geannuleerd is
+                if (bestelling.StatusId == 4)
+                {
+                    return Json(new { success = false, message = "Drank is al geannuleerd" });
+                }
+
+                // Update naar "Geannuleerd" (4)
+                bestelling.StatusId = 4;
+                _unitOfWork.Bestellingen.Update(bestelling);
+                await _unitOfWork.SaveChangesAsync();
+
+                return Json(new { success = true, message = "Drank geannuleerd" });
             }
             catch (Exception ex)
             {
