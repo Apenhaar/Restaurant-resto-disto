@@ -89,6 +89,10 @@
                             {
                                 dashboardController = "Levering"; 
                                 dashboardAction = "Dashboard";
+                            }else if (rollen.Contains("Zaalverantwoordelijke"))
+                            {
+                                dashboardController = "Tafel"; 
+                                dashboardAction = "Dashboard";
                             }
 
                             if (dashboardController != null)

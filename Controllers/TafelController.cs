@@ -2,6 +2,7 @@
 
 namespace Restaurant.Controllers
 {
+    [Authorize(Roles = "Eigenaar, Zaalverantwoordelijke")]
     public class TafelController : Controller
     {
         private readonly IUnitOfWork _unitOfWork;
@@ -143,6 +144,10 @@ namespace Restaurant.Controllers
                 message = "Tafels succesvol toegewezen!", 
                 redirectUrl = redirectUrl 
             });
+        }
+        public IActionResult Dashboard()
+        {
+            return View("Dashboard");
         }
 
         

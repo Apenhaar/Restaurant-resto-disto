@@ -1,0 +1,29 @@
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<h2 class="mb-4 text-center">Dashboard</h2>
+<p class="text-center mb-4">
+    Kies wat je wil beheren voor Resto Disto.
+</p>
+
+<div class="d-flex flex-column flex-md-row justify-content-center gap-4">
+
+    <!-- Mails beheren -->
+    <div class="card shadow-sm" style="min-width:260px;">
+        <div class="card-body text-center">
+            <h4 class="card-title mb-3">Tafels Toewijzen</h4>
+            <p class="card-text">
+                De tafels aan de reservaties toewijzen.
+            </p>
+
+            <a asp-controller="Tafel"
+               asp-action="Index"
+               class="btn btn-primary">
+                Naar toewijzen
+            </a>
+        </div>
+    </div>
+
+
+</div>
