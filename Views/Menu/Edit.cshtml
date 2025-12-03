@@ -1,0 +1,108 @@
+﻿@model Restaurant.ViewModels.ProductFormViewModel
+
+@{
+    // Komt uit MenuController (Edit/Create): true = drank, false = gerecht
+    bool isDrank = ViewData["IsDrank"] as bool? ?? false;
+    bool isNieuw = !Model.Id.HasValue || Model.Id == 0;
+
+    var titel = isDrank
+        ? (isNieuw ? "Drank toevoegen" : "Drank wijzigen")
+        : (isNieuw ? "Gerecht toevoegen" : "Gerecht wijzigen");
+
+    var terugActie = isDrank ? "BeheerDranken" : "Beheer";
+
+    ViewData["Title"] = titel;
+}
+
+<h2 class="mb-4 text-center">@titel</h2>
+
+<div class="form-wrapper">
+    <form asp-action="Edit" asp-controller="Menu" method="post">
+        @Html.AntiForgeryToken()
+
+        @if (Model.Id != null)
+        {
+            <input type="hidden" asp-for="Id" />
+        }
+
+        <div class="mb-3">
+            <label asp-for="Naam" class="form-label"></label>
+            <input asp-for="Naam" class="form-control" />
+            <span asp-validation-for="Naam" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="CategorieId" class="form-label">Categorie</label>
+            <select asp-for="CategorieId" asp-items="Model.Categorieen" class="form-select"></select>
+            <span asp-validation-for="CategorieId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="HuidigePrijs" class="form-label">Prijs (€)</label>
+            <input asp-for="HuidigePrijs" class="form-control" type="text" />
+            <small class="text-muted">Voorbeeld: 9,50 of 9.50</small>
+            <span asp-validation-for="HuidigePrijs" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="DatumVanaf" class="form-label"></label>
+            <input asp-for="DatumVanaf" class="form-control" />
+            <span asp-validation-for="DatumVanaf" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Beschrijving" class="form-label"></label>
+            <textarea asp-for="Beschrijving" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Beschrijving" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="AllergenenInfo" class="form-label"></label>
+            <textarea asp-for="AllergenenInfo" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="AllergenenInfo" class="text-danger"></span>
+        </div>
+
+        <div class="form-check mb-3">
+            <input asp-for="IsSuggestie" class="form-check-input" />
+            <label asp-for="IsSuggestie" class="form-check-label">Markeer als suggestie</label>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Opslaan</button>
+
+        <a asp-controller="Menu"
+           asp-action="@terugActie"
+           class="btn btn-secondary ms-2">
+            Annuleren
+        </a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // Sta zowel "3,00" als "3.00" toe, maar stuur altijd een punt naar de validator
+        $.validator.methods.number = function (value, element) {
+            if (this.optional(element)) {
+                return true;
+            }
+
+            // vervang komma door punt voor de check
+            value = value.replace(',', '.');
+
+            return !isNaN(value) && /^-?\d+(\.\d+)?$/.test(value);
+        };
+
+        // range-validatie ook aanpassen
+        $.validator.methods.range = function (value, element, param) {
+            if (this.optional(element)) {
+                return true;
+            }
+
+            value = value.replace(',', '.');
+
+            var val = parseFloat(value);
+            return val >= param[0] && val <= param[1];
+        };
+    </script>
+}

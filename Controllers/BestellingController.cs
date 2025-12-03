@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authorization;
 using Restaurant.Data.UnitOfWork;
 using Restaurant.Models;
 using Restaurant.ViewModels;
 using System.Text;
+using AutoMapper; // ✅
 
 namespace Restaurant.Controllers
 {
@@ -11,16 +13,27 @@ namespace Restaurant.Controllers
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly UserManager<CustomUser> _userManager;
-        private readonly IEmailService _emailService; // 🆕
+        private readonly IEmailService _emailService;
+        private readonly IMapper _mapper;
 
         public BestellingController(
-            IUnitOfWork unitOfWork, 
+            IUnitOfWork unitOfWork,
             UserManager<CustomUser> userManager,
-            IEmailService emailService) // 🆕
+            IEmailService emailService,
+            IMapper mapper)
         {
             _unitOfWork = unitOfWork;
             _userManager = userManager;
-            _emailService = emailService; // 🆕
+            _emailService = emailService;
+            _mapper = mapper;
+        }
+
+        // ✅ DASHBOARD VOOR KOK + OBER
+        [Authorize(Roles = "Kok,Ober")]
+        public IActionResult Dashboard()
+        {
+            // Zoekt automatisch de view: Views/Bestelling/Dashboard.cshtml
+            return View();
         }
 
         // Helper: Haal actieve reservatie ID op (alleen niet-betaalde reservaties)
@@ -55,7 +68,7 @@ namespace Restaurant.Controllers
                     var actieveReservatie = reservaties
                         .Where(r => r.Datum >= DateTime.Today && !r.Betaald) // ✅ Filter op Betaald == false
                         .OrderBy(r => r.Datum)
-                        .ThenBy(r => r.Tijdslot)
+                        .ThenBy(r => r.TijdSlotId)
                         .FirstOrDefault();
 
                     if (actieveReservatie != null)
@@ -109,27 +122,21 @@ namespace Restaurant.Controllers
                     return Json(new { success = false, message = "Product niet gevonden" });
                 }
 
-                // Haal winkelmandje uit session
                 var winkelmandje = GetWinkelmandjeVanSession();
-
-                // Check of product al in winkelmandje
                 var bestaandItem = winkelmandje.FirstOrDefault(w => w.ProductId == productId);
+
                 if (bestaandItem != null)
                 {
                     bestaandItem.Aantal += aantal;
                 }
                 else
                 {
-                    winkelmandje.Add(new WinkelmandjeItem
-                    {
-                        ProductId = productId,
-                        ProductNaam = product.Naam,
-                        Aantal = aantal,
-                        Prijs = BerekenHuidigePrijs(product)
-                    });
+                    var nieuwItem = _mapper.Map<WinkelmandjeItem>(product);
+                    nieuwItem.Aantal = aantal;
+                    nieuwItem.Prijs = BerekenHuidigePrijs(product);
+                    winkelmandje.Add(nieuwItem);
                 }
 
-                // Sla op in session
                 SlaWinkelmandjeOpInSession(winkelmandje);
 
                 return Json(new { success = true, message = $"{product.Naam} toegevoegd aan winkelmandje!" });
@@ -147,15 +154,7 @@ namespace Restaurant.Controllers
             try
             {
                 var winkelmandje = GetWinkelmandjeVanSession();
-
-                var viewModel = winkelmandje.Select(w => new
-                {
-                    productId = w.ProductId,
-                    productNaam = w.ProductNaam,
-                    aantal = w.Aantal,
-                    prijs = w.Prijs,
-                    totaal = w.Aantal * w.Prijs
-                }).ToList();
+                var viewModel = _mapper.Map<List<WinkelmandjeItemViewModel>>(winkelmandje);
 
                 return Json(new { success = true, winkelmandje = viewModel });
             }
@@ -218,9 +217,9 @@ namespace Restaurant.Controllers
             }
         }
 
-        // POST: Bevestig bestelling (winkelmandje → DB met status "In Behandeling")
+        // POST: Bevestig bestelling (winkelmandje → DB met status "Besteld")
         [HttpPost]
-        public async Task<IActionResult> BevestigBestelling()
+        public async Task<IActionResult> BevestigBestelling(string? opmerking)
         {
             try
             {
@@ -236,7 +235,6 @@ namespace Restaurant.Controllers
                     return Json(new { success = false, message = "Winkelmandje is leeg" });
                 }
 
-                // ✅ Voeg alle items toe aan database met status "In Behandeling" (StatusId = 1)
                 var tijdstip = DateTime.Now;
                 foreach (var item in winkelmandje)
                 {
@@ -245,15 +243,14 @@ namespace Restaurant.Controllers
                         ReservatieId = reservatieId.Value,
                         ProductId = item.ProductId,
                         Aantal = item.Aantal,
-                        StatusId = 1, // ✅ "In Behandeling"
+                        Opmerking = opmerking,
+                        StatusId = 5,
                         TijdstipBestelling = tijdstip
                     };
                     await _unitOfWork.Bestellingen.AddAsync(bestelling);
                 }
 
                 await _unitOfWork.SaveChangesAsync();
-
-                // Leeg winkelmandje
                 HttpContext.Session.Remove("Winkelmandje");
 
                 return Json(new { success = true, message = "Bestelling geplaatst!" });
@@ -264,7 +261,7 @@ namespace Restaurant.Controllers
             }
         }
 
-        // 🆕 GET: Haal alle bestellingen op voor overzicht tab (AJAX)
+        // GET: Haal alle bestellingen op voor overzicht tab (AJAX)
         [HttpGet]
         public async Task<IActionResult> GetAlleBestellingen()
         {
@@ -276,55 +273,68 @@ namespace Restaurant.Controllers
                     return Json(new { success = false, message = "Geen actieve reservatie gevonden." });
                 }
 
-                // ✅ Check of reservatie al betaald is
                 var reservatie = await _unitOfWork.Reservaties.GetByIdAsync(reservatieId.Value);
                 if (reservatie?.Betaald == true)
                 {
-                    // Als betaald → toon lege lijst met bedankbericht
-                    return Json(new { 
-                        success = true, 
+                    return Json(new
+                    {
+                        success = true,
                         bestellingen = new List<object>(),
-                        isBetaald = true 
+                        isBetaald = true
                     });
                 }
 
                 var bestellingen = await _unitOfWork.Bestellingen
                     .GetBestellingenVoorReservatieAsync(reservatieId.Value);
 
-                // Groepeer per tijdstip (per 5 minuten)
-                var gegroepeerd = bestellingen
+                var groepenRaw = bestellingen
                     .GroupBy(b => new
                     {
-                        Tijdstip = RoundToNearest5Minutes(b.TijdstipBestelling ?? DateTime.Now),
+                        Tijdstip = b.TijdstipBestelling,
                         StatusNaam = b.Status.Naam
                     })
-                    .Select(g => new
-                    {
-                        tijdstip = g.Key.Tijdstip,
-                        statusNaam = g.Key.StatusNaam,
-                        kanAanpassen = g.Key.StatusNaam == "In Behandeling",
-                        items = g.Select(b => new
-                        {
-                            id = b.Id,
-                            productNaam = b.Product.Naam,
-                            aantal = b.Aantal,
-                            prijs = BerekenHuidigePrijs(b.Product),
-                            totaal = b.Aantal * BerekenHuidigePrijs(b.Product)
-                        }).ToList(),
-                        totaal = g.Sum(b => b.Aantal * BerekenHuidigePrijs(b.Product))
-                    })
-                    .OrderByDescending(g => g.tijdstip)
                     .ToList();
 
-                return Json(new { success = true, bestellingen = gegroepeerd, isBetaald = false });
+                var gegroepeerd = new List<object>();
+
+                foreach (var groep in groepenRaw)
+                {
+                    var items = _mapper.Map<List<BestellingItemViewModel>>(groep.ToList());
+
+                    decimal groepTotaal = 0;
+                    foreach (var item in items)
+                    {
+                        var bestelling = groep.First(b => b.Id == item.Id);
+                        item.Prijs = BerekenHuidigePrijs(bestelling.Product);
+                        item.Totaal = item.Aantal * item.Prijs;
+                        groepTotaal += item.Totaal;
+                    }
+
+                    gegroepeerd.Add(new
+                    {
+                        tijdstip = groep.Key.Tijdstip,
+                        statusNaam = groep.Key.StatusNaam,
+                        kanAanpassen = groep.Key.StatusNaam == "Besteld",
+                        items = items,
+                        totaal = groepTotaal
+                    });
+                }
+
+                var gesorteerd = gegroepeerd.OrderByDescending(g =>
+                {
+                    var prop = g.GetType().GetProperty("tijdstip");
+                    return (DateTime?)prop?.GetValue(g);
+                }).ToList();
+
+                return Json(new { success = true, bestellingen = gesorteerd, isBetaald = false });
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = ex.Message });
+                return Json(new { success = false, message = $"Fout: {ex.Message}" });
             }
         }
 
-        // 🆕 POST: Update aantal van bestaande bestelling (alleen "In Behandeling")
+        // POST: Update aantal van bestaande bestelling (alleen "Besteld")
         [HttpPost]
         public async Task<IActionResult> UpdateBestelling(int bestellingId, int aantal)
         {
@@ -334,10 +344,9 @@ namespace Restaurant.Controllers
                 if (bestelling == null)
                     return Json(new { success = false, message = "Bestelling niet gevonden" });
 
-                // Check of bestelling "In Behandeling" is
                 var status = await _unitOfWork.Statussen.GetByIdAsync(bestelling.StatusId);
-                if (status?.Naam != "In Behandeling")
-                    return Json(new { success = false, message = "Kan alleen bestellingen 'In Behandeling' aanpassen" });
+                if (status?.Naam != "Besteld")
+                    return Json(new { success = false, message = "Kan alleen bestellingen 'Besteld' aanpassen" });
 
                 if (aantal <= 0)
                 {
@@ -358,7 +367,7 @@ namespace Restaurant.Controllers
             }
         }
 
-        // 🆕 POST: Verwijder bestelling (alleen "In Behandeling")
+        // POST: Verwijder bestelling (alleen "Besteld")
         [HttpPost]
         public async Task<IActionResult> VerwijderBestelling(int bestellingId)
         {
@@ -368,10 +377,9 @@ namespace Restaurant.Controllers
                 if (bestelling == null)
                     return Json(new { success = false, message = "Bestelling niet gevonden" });
 
-                // Check of bestelling "In Behandeling" is
                 var status = await _unitOfWork.Statussen.GetByIdAsync(bestelling.StatusId);
-                if (status?.Naam != "In Behandeling")
-                    return Json(new { success = false, message = "Kan alleen bestellingen 'In Behandeling' verwijderen" });
+                if (status?.Id != 5)
+                    return Json(new { success = false, message = "Kan alleen bestellingen 'Besteld' verwijderen" });
 
                 _unitOfWork.Bestellingen.Delete(bestelling);
                 await _unitOfWork.SaveChangesAsync();
@@ -397,31 +405,23 @@ namespace Restaurant.Controllers
             var bestellingen = await _unitOfWork.Bestellingen
                 .GetBestellingenVoorReservatieAsync(reservatieId.Value);
 
-            var viewModel = bestellingen.Select(b => new BestellingOverzichtViewModel
+            var viewModel = _mapper.Map<List<BestellingOverzichtViewModel>>(bestellingen);
+
+            foreach (var vm in viewModel)
             {
-                Id = b.Id,
-                ProductId = b.ProductId,
-                ProductNaam = b.Product.Naam,
-                CategorieNaam = b.Product.Categorie.Naam,
-                TypeNaam = b.Product.Categorie.Type.Naam,
-                Aantal = b.Aantal,
-                Prijs = BerekenHuidigePrijs(b.Product),
-                Opmerking = b.Opmerking,
-                TijdstipBestelling = b.TijdstipBestelling ?? DateTime.Now,
-                StatusNaam = b.Status.Naam
-            }).ToList();
+                var bestelling = bestellingen.First(b => b.Id == vm.Id);
+                vm.Prijs = BerekenHuidigePrijs(bestelling.Product);
+            }
 
             return View("~/Views/Bestelling/BestellingOverzicht.cshtml", viewModel);
         }
 
-        // Helper: Round tijdstip naar nearest 5 minuten
         private DateTime RoundToNearest5Minutes(DateTime dt)
         {
             var rounded = new DateTime(dt.Year, dt.Month, dt.Day, dt.Hour, (dt.Minute / 5) * 5, 0);
             return rounded;
         }
 
-        // Helper: Haal winkelmandje uit session
         private List<WinkelmandjeItem> GetWinkelmandjeVanSession()
         {
             var json = HttpContext.Session.GetString("Winkelmandje");
@@ -432,37 +432,25 @@ namespace Restaurant.Controllers
                    ?? new List<WinkelmandjeItem>();
         }
 
-        // Helper: Sla winkelmandje op in session
         private void SlaWinkelmandjeOpInSession(List<WinkelmandjeItem> winkelmandje)
         {
             var json = System.Text.Json.JsonSerializer.Serialize(winkelmandje);
             HttpContext.Session.SetString("Winkelmandje", json);
         }
 
-        // Helper: Map producten naar viewmodel
         private List<ProductViewModel> MapProductenNaarViewModel(List<Product> producten)
         {
-            var viewModels = new List<ProductViewModel>();
+            var viewModels = _mapper.Map<List<ProductViewModel>>(producten);
 
-            foreach (var product in producten)
+            foreach (var vm in viewModels)
             {
-                viewModels.Add(new ProductViewModel
-                {
-                    Id = product.Id,
-                    Naam = product.Naam,
-                    Beschrijving = product.Beschrijving,
-                    AllergenenInfo = product.AllergenenInfo,
-                    CategorieNaam = product.Categorie.Naam,
-                    TypeNaam = product.Categorie.Type.Naam,
-                    HuidigePrijs = BerekenHuidigePrijs(product),
-                    IsSuggestie = product.IsSuggestie
-                });
+                var product = producten.First(p => p.Id == vm.Id);
+                vm.HuidigePrijs = BerekenHuidigePrijs(product);
             }
 
             return viewModels;
         }
 
-        // Helper: Bereken huidige prijs
         private decimal BerekenHuidigePrijs(Product product)
         {
             return product.PrijsProducten
@@ -472,7 +460,6 @@ namespace Restaurant.Controllers
                 .FirstOrDefault();
         }
 
-        // POST: Verwerk betaling
         [HttpPost]
         public async Task<IActionResult> VerwerkBetaling()
         {
@@ -490,17 +477,15 @@ namespace Restaurant.Controllers
                     reservatie.Betaald = true;
                     _unitOfWork.Reservaties.Update(reservatie);
                     await _unitOfWork.SaveChangesAsync();
-                    
-                    // 🆕 Verstuur factuur mail
+
                     var (onderwerp, body) = await BouwFactuurMailAsync(reservatieId.Value);
                     if (!string.IsNullOrEmpty(onderwerp) && !string.IsNullOrEmpty(body))
                     {
-                        // Converteer plain text naar HTML
                         var htmlBody = System.Web.HttpUtility.HtmlEncode(body).Replace("\n", "<br/>");
-                        
+
                         var mailResult = await _emailService.SendAsync(
-                            reservatie.CustomUser.Email, 
-                            onderwerp, 
+                            reservatie.CustomUser.Email,
+                            onderwerp,
                             htmlBody
                         );
 
@@ -513,16 +498,16 @@ namespace Restaurant.Controllers
                             Console.WriteLine($"⚠️ Mail versturen mislukt: {mailResult.ErrorMessage}");
                         }
                     }
-                    
-                    // Clear sessions
+
                     HttpContext.Session.Remove("ReservatieId");
                     HttpContext.Session.Remove("Winkelmandje");
                 }
 
-                return Json(new { 
-                    success = true, 
+                return Json(new
+                {
+                    success = true,
                     message = "Betaling verwerkt!",
-                    redirectUrl = Url.Action("HomePage", "Home") 
+                    redirectUrl = Url.Action("HomePage", "Home")
                 });
             }
             catch (Exception ex)
@@ -531,12 +516,10 @@ namespace Restaurant.Controllers
             }
         }
 
-        // Helper: Bouw factuur mail
         private async Task<(string onderwerp, string body)> BouwFactuurMailAsync(int reservatieId)
         {
             try
             {
-                // Haal mail template op (Id 6 = FactuurBestelling)
                 var mailTemplate = await _unitOfWork.Mails.GetByIdAsync(6);
                 if (mailTemplate == null)
                 {
@@ -544,7 +527,6 @@ namespace Restaurant.Controllers
                     return (null, null);
                 }
 
-                // ✅ Haal reservatie op MET CustomUser en Tijdslot
                 var reservatie = await _unitOfWork.Reservaties.GetReservatieMetDetailsAsync(reservatieId);
                 if (reservatie == null)
                 {
@@ -552,14 +534,12 @@ namespace Restaurant.Controllers
                     return (null, null);
                 }
 
-                // ✅ Extra null check voor CustomUser
                 if (reservatie.CustomUser == null)
                 {
                     Console.WriteLine("⚠️ CustomUser niet geladen!");
                     return (null, null);
                 }
 
-                // Haal bestellingen op
                 var bestellingen = await _unitOfWork.Bestellingen.GetBestellingenVoorReservatieAsync(reservatieId);
                 if (!bestellingen.Any())
                 {
@@ -567,7 +547,6 @@ namespace Restaurant.Controllers
                     return (null, null);
                 }
 
-                // Bouw bestelling items - VERTICALE LAYOUT
                 var bestellingItems = new StringBuilder();
                 decimal totaalBedrag = 0;
 
@@ -581,16 +560,14 @@ namespace Restaurant.Controllers
                     bestellingItems.AppendLine($"  Aantal: {bestelling.Aantal}x");
                     bestellingItems.AppendLine($"  Prijs per stuk: € {prijs:F2}");
                     bestellingItems.AppendLine($"  Subtotaal: € {subtotaal:F2}");
-                    bestellingItems.AppendLine(); // Lege regel tussen items
+                    bestellingItems.AppendLine();
                 }
 
-                // Vervang placeholders in onderwerp
                 var onderwerp = mailTemplate.Onderwerp
                     .Replace("[VOORNAAM]", reservatie.CustomUser.Voornaam ?? "")
                     .Replace("[ACHTERNAAM]", reservatie.CustomUser.Achternaam ?? "")
                     .Replace("[RESERVATIE_ID]", $"#{reservatie.Id}");
 
-                // Vervang placeholders in body
                 var body = mailTemplate.Body
                     .Replace("[VOORNAAM]", reservatie.CustomUser.Voornaam ?? "")
                     .Replace("[ACHTERNAAM]", reservatie.CustomUser.Achternaam ?? "")
@@ -617,14 +594,118 @@ namespace Restaurant.Controllers
                 return (null, null);
             }
         }
-    }
 
-    // Helper class voor winkelmandje in session
-    public class WinkelmandjeItem
-    {
-        public int ProductId { get; set; }
-        public string ProductNaam { get; set; }
-        public int Aantal { get; set; }
-        public decimal Prijs { get; set; }
+        [HttpPost]
+        public IActionResult UpdateOpmerkingWinkelmandje(int productId, string opmerking)
+        {
+            try
+            {
+                var winkelmandje = GetWinkelmandjeVanSession();
+                var item = winkelmandje.FirstOrDefault(w => w.ProductId == productId);
+
+                if (item == null)
+                    return Json(new { success = false, message = "Item niet gevonden" });
+
+                item.Opmerking = opmerking;
+                SlaWinkelmandjeOpInSession(winkelmandje);
+
+                return Json(new { success = true, message = "Opmerking bijgewerkt" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        //KOK CRUD SCHERM
+        [Authorize(Roles = "Kok")]
+        public async Task<IActionResult> KokBestellingen()
+        {
+            try
+            {
+                var alleBestellingen = await _unitOfWork.Bestellingen.GetAllAsync();
+
+                var etenBestellingen = alleBestellingen
+                    .Where(b => b.Product.Categorie.TypeId == 2 && b.StatusId == 5)
+                    .OrderBy(b => b.TijdstipBestelling)
+                    .ToList();
+
+                var viewModel = new List<KokBestellingViewModel>();
+
+                foreach (var bestelling in etenBestellingen)
+                {
+                    viewModel.Add(new KokBestellingViewModel
+                    {
+                        Id = bestelling.Id,
+                        ProductNaam = bestelling.Product.Naam ?? "Onbekend",
+                        Aantal = bestelling.Aantal,
+                        Opmerking = bestelling.Opmerking,
+                        TijdstipBestelling = bestelling.TijdstipBestelling ?? DateTime.Now,
+                        ReservatieId = bestelling.ReservatieId,
+                        TafelNummer = "TBD"
+                    });
+                }
+
+                return View("~/Views/Bestelling/KokBestellingen.cshtml", viewModel);
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = $"Fout bij laden bestellingen: {ex.Message}";
+                return View("~/Views/Bestelling/KokBestellingen.cshtml", new List<KokBestellingViewModel>());
+            }
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Kok")]
+        public async Task<IActionResult> UpdateKokStatus(int bestellingId, int nieuweStatusId)
+        {
+            try
+            {
+                if (nieuweStatusId != 1 && nieuweStatusId != 2)
+                {
+                    return Json(new { success = false, message = "Ongeldige status" });
+                }
+
+                var bestelling = await _unitOfWork.Bestellingen.GetByIdAsync(bestellingId);
+                if (bestelling == null)
+                {
+                    return Json(new { success = false, message = "Bestelling niet gevonden" });
+                }
+
+                bestelling.StatusId = nieuweStatusId;
+                _unitOfWork.Bestellingen.Update(bestelling);
+                await _unitOfWork.SaveChangesAsync();
+
+                var statusNaam = nieuweStatusId == 1 ? "In Behandeling" : "Klaar";
+                return Json(new { success = true, message = $"Status bijgewerkt naar: {statusNaam}" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Fout: {ex.Message}" });
+            }
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Kok")]
+        public async Task<IActionResult> MarkeerOnbeschikbaar(int bestellingId)
+        {
+            try
+            {
+                var bestelling = await _unitOfWork.Bestellingen.GetByIdAsync(bestellingId);
+                if (bestelling == null)
+                {
+                    return Json(new { success = false, message = "Bestelling niet gevonden" });
+                }
+
+                _unitOfWork.Bestellingen.Delete(bestelling);
+                await _unitOfWork.SaveChangesAsync();
+
+                return Json(new { success = true, message = "Bestelling verwijderd (ingredient onbeschikbaar)" });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = $"Fout: {ex.Message}" });
+            }
+        }
     }
 }

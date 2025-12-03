@@ -1,0 +1,97 @@
+﻿@using System.Globalization
+@model IEnumerable<Restaurant.ViewModels.ProductViewModel>
+
+@{
+    var actionName = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    bool isDranken = string.Equals(actionName, "BeheerDranken", StringComparison.OrdinalIgnoreCase);
+
+    var titel = isDranken ? "Dranken beheren" : "Gerechten beheren";
+    var knopTekst = isDranken ? "Nieuwe drank toevoegen" : "Nieuw gerecht toevoegen";
+}
+
+<h2 class="mb-4 text-center">@titel</h2>
+
+@if (TempData["Fout"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Fout"]
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <a asp-controller="Menu"
+       asp-action="Create"
+       asp-route-bron="@(isDranken ? "drank" : "gerecht")"
+       class="btn btn-primary">
+        @knopTekst
+    </a>
+
+</div>
+
+<div class="table-container"
+     style="max-height:60vh; overflow-y:auto; border-radius:12px; background-color:rgba(255,255,255,0.2);">
+
+    <table class="table table-striped mb-0">
+        <thead class="table-dark">
+            <tr>
+                <th style="width:30%">Naam</th>
+                <th style="width:25%">Categorie</th>
+                <th style="width:15%">Type</th>
+                <th style="width:15%">Prijs</th>
+                <th style="width:15%" class="text-end">Acties</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="5" class="text-center text-muted">
+                        Er zijn nog geen @((isDranken ? "dranken" : "gerechten")) aangemaakt.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                var cultuur = new CultureInfo("nl-BE");
+
+                foreach (var p in Model)
+                {
+                    <tr>
+                        <td>@p.Naam</td>
+                        <td>@p.CategorieNaam</td>
+                        <td>@p.TypeNaam</td>
+                        <td>
+                            @p.HuidigePrijs.ToString("C", cultuur)
+                        </td>
+                        <td class="text-end">
+                            <!-- ✏️ WIJZIGEN -->
+                            <a asp-controller="Menu"
+                               asp-action="Edit"
+                               asp-route-id="@p.Id"
+                               class="btn btn-sm btn-warning me-2"
+                               title="Wijzigen">
+                                <i class="fa-solid fa-pen"></i>
+                            </a>
+
+                            <!-- 🗑️ VERWIJDEREN -->
+                            <form asp-controller="Menu"
+                                  asp-action="Delete"
+                                  asp-route-id="@p.Id"
+                                  method="post"
+                                  class="d-inline">
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-danger"
+                                        title="Verwijderen"
+                                        onclick="return confirm('Weet je zeker dat je dit item wilt verwijderen?');">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

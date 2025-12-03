@@ -4,11 +4,11 @@
 
 -- AspNetRoles
 INSERT INTO AspNetRoles (Id, Name, NormalizedName, ConcurrencyStamp) VALUES
-(NEWID(), 'Eigenaar', 'EIGENAAR', NEWID()),
-(NEWID(), 'Zaalverantwoordelijke', 'ZAALVERANTWOORDELIJKE', NEWID()),
-(NEWID(), 'Ober', 'OBER', NEWID()),
-(NEWID(), 'Kok', 'KOK', NEWID()),
-(NEWID(), 'Klant', 'KLANT', NEWID());
+(1, 'Eigenaar', 'EIGENAAR', NULL),
+(2, 'Zaalverantwoordelijke', 'ZAALVERANTWOORDELIJKE', NULL),
+(3, 'Ober', 'OBER', NULL),
+(4, 'Kok', 'KOK', NULL),
+(5, 'Klant', 'KLANT', NULL);
 
 SET IDENTITY_INSERT [dbo].[Land] ON
 -- Land
@@ -26,7 +26,8 @@ INSERT INTO Status (Id, Naam, Actief) VALUES
 (1, 'In Behandeling', 1),
 (2, 'Klaar', 1),
 (3, 'Geserveerd', 1),
-(4, 'Geannuleerd', 1);
+(4, 'Geannuleerd', 1),
+(5, 'Besteld', 1);
 SET IDENTITY_INSERT [dbo].[Status] OFF
 
 -- TijdSlot

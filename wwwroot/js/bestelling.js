@@ -3,7 +3,6 @@
 // ========================================
 
 $(document).ready(function () {
-
     // +/- Buttons voor aantal selecteren
     $('.btn-plus').click(function () {
         const productId = $(this).data('product-id');
@@ -111,6 +110,13 @@ $(document).ready(function () {
         html += '</tr></tfoot>';
         html += '</table></div>';
 
+        // ✅ OPMERKING VELD ONDER DE TABEL
+        html += '<div class="mt-3">';
+        html += '<label for="bestelling-opmerking" class="form-label fw-bold">💬 Opmerking voor je bestelling:</label>';
+        html += '<textarea class="form-control" id="bestelling-opmerking" rows="3" placeholder="Bijv. geen ui, extra saus, allergieën, etc."></textarea>';
+        html += '<small class="text-muted">Deze opmerking geldt voor alle items in je winkelmandje.</small>';
+        html += '</div>';
+
         html += '<div class="text-center mt-4">';
         html += '<button class="btn btn-success btn-lg px-5" id="bevestig-bestelling-btn">✓ BEVESTIG BESTELLING</button>';
         html += '</div>';
@@ -136,6 +142,29 @@ $(document).ready(function () {
         $('#bevestig-bestelling-btn').click(function () {
             bevestigBestelling();
         });
+    }
+
+    // ✅ Functie om opmerking dialog te tonen
+    function toonOpmerkingDialog(productId, productNaam) {
+        const opmerking = prompt(`Voeg een opmerking toe voor "${productNaam}":\n\n(Bijv. geen ui, extra saus, etc.)`);
+
+        if (opmerking !== null) { // Gebruiker heeft niet op annuleren geklikt
+            $.ajax({
+                url: '/Bestelling/UpdateOpmerkingWinkelmandje',
+                type: 'POST',
+                data: { productId: productId, opmerking: opmerking },
+                success: function (response) {
+                    if (response.success) {
+                        laadWinkelmandje();
+                        if (opmerking.trim()) {
+                            $('#toastMessage').text('Opmerking toegevoegd!');
+                            const toast = new bootstrap.Toast($('#successToast')[0]);
+                            toast.show();
+                        }
+                    }
+                }
+            });
+        }
     }
 
     function updateWinkelmandje(productId, verandering) {
@@ -182,11 +211,14 @@ $(document).ready(function () {
     }
 
     function bevestigBestelling() {
+        const opmerking = $('#bestelling-opmerking').val().trim();
+
         if (!confirm('Weet je zeker dat je deze bestelling wilt plaatsen?')) return;
 
         $.ajax({
             url: '/Bestelling/BevestigBestelling',
             type: 'POST',
+            data: { opmerking: opmerking }, // ✅ Stuur opmerking mee
             success: function (response) {
                 if (response.success) {
                     $('#toastMessage').text('Bestelling geplaatst! 🎉');
@@ -261,9 +293,15 @@ $(document).ready(function () {
             });
 
             let statusBadgeClass = 'bg-secondary';
-            if (groep.statusNaam === 'In Behandeling') statusBadgeClass = 'bg-warning text-dark';
+            if (groep.statusNaam === 'Besteld') statusBadgeClass = 'bg-warning text-dark';
             else if (groep.statusNaam === 'Bevestigd') statusBadgeClass = 'bg-info';
             else if (groep.statusNaam === 'Klaar') statusBadgeClass = 'bg-success';
+
+            // ✅ Haal opmerking uit eerste item (alle items van dezelfde bestelling hebben dezelfde opmerking)
+            let bestellingOpmerking = null;
+            if (groep.items && groep.items.length > 0 && groep.items[0].opmerking) {
+                bestellingOpmerking = groep.items[0].opmerking;
+            }
 
             html += '<div class="card mb-3 shadow-sm">';
             html += '<div class="card-header d-flex justify-content-between align-items-center">';
@@ -271,6 +309,8 @@ $(document).ready(function () {
             html += `<span class="badge ${statusBadgeClass}">${groep.statusNaam}</span>`;
             html += '</div>';
             html += '<div class="card-body p-0">';
+            // ✅ TOEGEVOEGD: table-responsive wrapper voor scrollbare tabel op mobiel
+            html += '<div class="table-responsive">';
             html += '<table class="table table-sm mb-0">';
             html += '<thead class="table-light">';
             html += '<tr><th>Product</th><th class="text-center">Aantal</th><th class="text-end">Prijs</th><th class="text-end">Totaal</th>';
@@ -307,12 +347,28 @@ $(document).ready(function () {
             });
 
             html += '</tbody>';
-            html += '<tfoot class="table-light"><tr>';
+            html += '<tfoot class="table-light">';
+
+            // ✅ Subtotaal rij
+            html += '<tr>';
             html += `<td colspan="3" class="text-end"><strong>Subtotaal:</strong></td>`;
             html += `<td class="text-end"><strong class="text-primary">€${groep.totaal.toFixed(2)}</strong></td>`;
             if (groep.kanAanpassen) html += '<td></td>';
-            html += '</tr></tfoot>';
+            html += '</tr>';
+
+            // ✅ Opmerking rij (alleen tonen als er een opmerking is)
+            if (bestellingOpmerking && bestellingOpmerking.trim()) {
+                html += '<tr>';
+                html += `<td colspan="${groep.kanAanpassen ? 5 : 4}" class="fst-italic text-muted">`;
+                html += `<strong>💬 Opmerking:</strong> ${bestellingOpmerking}`;
+                html += '</td>';
+                html += '</tr>';
+            }
+
+            html += '</tfoot>';
             html += '</table>';
+            // ✅ TOEGEVOEGD: sluit table-responsive wrapper
+            html += '</div>';
             html += '</div></div>';
 
             totaalAlleBestellingen += groep.totaal;
@@ -363,8 +419,8 @@ $(document).ready(function () {
     }
 
     function updateBestaandeBestelling(bestellingId, verandering) {
-        const badge = $(`.overzicht-plus[data-bestelling-id="${bestellingId}"]`)
-            .closest('.d-flex')
+        const badge = $(`.overzicht-plus[data-bestelling-id="${bestellingId}"]`
+        ).closest('.d-flex')
             .find('.badge');
 
         const huidigAantal = parseInt(badge.text().replace('x', ''));
@@ -435,7 +491,7 @@ function betalingVerwerken(totaalBedrag) {
                 toast.show();
 
                 // ✅ Redirect naar home na 2 seconden
-                setTimeout(function() {
+                setTimeout(function () {
                     window.location.href = '/Home/HomePage';
                 }, 2000);
             } else {
