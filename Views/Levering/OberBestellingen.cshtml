@@ -90,45 +90,53 @@
                                     <div class="col-md-6 mb-3">
                                         <div class="card h-100 border-secondary">
                                             <div class="card-header bg-light">
-                                                <h6 class="mb-0 text-dark">
-                                                    <i class="bi bi-egg-fried"></i> Eten
-                                                    <span class="badge bg-secondary">@groep.EtenItems.Count item(s)</span>
-                                                </h6>
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <h6 class="mb-0 text-dark">
+                                                        <i class="bi bi-egg-fried"></i> Eten
+                                                    </h6>
+                                                    @* ✅ UITGEBREIDE GROEP STATUS BADGE *@
+                                                    @if (groep.EtenAlleGeleverd)
+                                                    {
+                                                        <span class="badge bg-success">GELEVERD</span>
+                                                    }
+                                                    else if (groep.EtenAlleKlaar)
+                                                    {
+                                                        <span class="badge bg-success">KLAAR</span>
+                                                    }
+                                                    else if (groep.EtenAlleInBehandeling)
+                                                    {
+                                                        <span class="badge bg-info">IN BEHANDELING</span>
+                                                    }
+                                                    else if (groep.EtenAlleBesteld)
+                                                    {
+                                                        <span class="badge bg-warning text-dark">BESTELD</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-secondary">GEMENGD</span>
+                                                    }
+                                                </div>
                                             </div>
                                             <div class="card-body">
-                                                <!-- Items lijst -->
+                                                <!-- Items lijst (ALLEEN geannuleerd badge) -->
                                                 <div class="list-group mb-3">
                                                     @foreach (var item in groep.EtenItems)
                                                     {
-                                                        var statusBadge = item.StatusId == 4 ? "bg-danger" :
-                                                                         item.StatusId == 2 ? "bg-success" :
-                                                                         item.StatusId == 1 ? "bg-info" :
-                                                                         item.StatusId == 5 ? "bg-warning text-dark" : "bg-secondary";
-
                                                         <div class="list-group-item d-flex justify-content-between align-items-center">
                                                             <div class="me-auto">
                                                                 <span class="badge bg-secondary me-2">@item.Aantal x</span>
                                                                 <span class="fw-bold">@item.ProductNaam</span>
-                                                                @*  ALLEEN TONEN ALS GEANNULEERD *@
+                                                                @*  ✅ ALLEEN GEANNULEERD BADGE *@
                                                                 @if (item.StatusId == 4)
                                                                 {
                                                                     <span class="badge bg-danger ms-2">Geannuleerd</span>
                                                                 }
                                                             </div>
-                                                            @*  KRUISJE OM TE ANNULEREN (alleen als niet geannuleerd) *@
-                                                            @if (item.StatusId != 4)
-                                                            {
-                                                                <button class="btn btn-sm btn-outline-danger btn-annuleer" 
-                                                                        data-bestelling-id="@item.Id"
-                                                                        title="Annuleren">
-                                                                    <i class="bi bi-x-lg">x</i>
-                                                                </button>
-                                                            }
                                                         </div>
                                                     }
                                                 </div>
 
-                                                <!-- Status knoppen (alleen als niet alle items geannuleerd zijn) -->
+                                                <!-- Status knoppen -->
                                                 @if (groep.EtenItems.Any(i => i.StatusId != 4))
                                                 {
                                                     @if (groep.EtenAlleKlaar && !groep.EtenAlleGeleverd)
@@ -163,36 +171,52 @@
                                     <div class="col-md-6 mb-3">
                                         <div class="card h-100 border-secondary">
                                             <div class="card-header bg-light">
-                                                <h6 class="mb-0 text-dark">
-                                                    <i class="bi bi-cup-straw"></i> Drinken
-                                                    <span class="badge bg-secondary">@groep.DrinkenItems.Count item(s)</span>
-                                                </h6>
+                                                <div class="d-flex justify-content-between align-items-center">
+                                                    <h6 class="mb-0 text-dark">
+                                                        <i class="bi bi-cup-straw"></i> Drinken
+                                                    </h6>
+                                                    @* ✅ GROEP STATUS BADGE *@
+                                                    @if (groep.DrinkenAlleGeleverd)
+                                                    {
+                                                        <span class="badge bg-success">GELEVERD</span>
+                                                    }
+                                                    else if (groep.DrinkenAlleKlaar)
+                                                    {
+                                                        <span class="badge bg-success">KLAAR</span>
+                                                    }
+                                                    else if (groep.DrinkenAlleInBehandeling)
+                                                    {
+                                                        <span class="badge bg-info">IN BEHANDELING</span>
+                                                    }
+                                                    else if (groep.DrinkenAlleBesteld)
+                                                    {
+                                                        <span class="badge bg-warning text-dark">BESTELD</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-secondary">GEMENGD</span>
+                                                    }
+                                                </div>
                                             </div>
                                             <div class="card-body">
-                                                <!-- Items lijst -->
+                                                <!-- Items lijst (ALLEEN geannuleerd badge + annuleer knop) -->
                                                 <div class="list-group mb-3">
                                                     @foreach (var item in groep.DrinkenItems)
                                                     {
-                                                        var statusBadge = item.StatusId == 4 ? "bg-danger" :
-                                                                         item.StatusId == 3 ? "bg-success" :
-                                                                         item.StatusId == 2 ? "bg-info" :
-                                                                         item.StatusId == 1 ? "bg-info" :
-                                                                         item.StatusId == 5 ? "bg-warning text-dark" : "bg-secondary";
-
                                                         <div class="list-group-item d-flex justify-content-between align-items-center">
                                                             <div class="me-auto">
                                                                 <span class="badge bg-secondary me-2">@item.Aantal x</span>
                                                                 <span class="fw-bold">@item.ProductNaam</span>
-                                                                @*  ALLEEN TONEN ALS GEANNULEERD *@
+                                                                @*  ✅ ALLEEN GEANNULEERD BADGE *@
                                                                 @if (item.StatusId == 4)
                                                                 {
                                                                     <span class="badge bg-danger ms-2">Geannuleerd</span>
                                                                 }
                                                             </div>
-                                                            @*  KRUISJE OM TE ANNULEREN (alleen als niet geannuleerd) *@
+                                                            @*  KRUISJE OM TE ANNULEREN *@
                                                             @if (item.StatusId != 4)
                                                             {
-                                                                <button class="btn btn-sm btn-outline-danger btn-annuleer" 
+                                                                <button class="btn btn-sm btn-outline-danger btn-annuleer-drinken" 
                                                                         data-bestelling-id="@item.Id"
                                                                         title="Annuleren">
                                                                     <i class="bi bi-x-lg">X</i>
@@ -202,7 +226,7 @@
                                                     }
                                                 </div>
 
-                                                <!-- Status knoppen (alleen als niet alle items geannuleerd zijn) -->
+                                                <!-- Status knoppen -->
                                                 @if (groep.DrinkenItems.Any(i => i.StatusId != 4))
                                                 {
                                                     <div class="d-grid gap-2">
@@ -293,7 +317,7 @@
                                             <div class="card-header bg-light">
                                                 <h6 class="mb-0 text-dark">
                                                     <i class="bi bi-egg-fried"></i> Eten
-                                                    <span class="badge bg-secondary">@groep.EtenItems.Count item(s)</span>
+                                                    <span class="badge bg-success ms-2">GELEVERD</span>
                                                 </h6>
                                             </div>
                                             <div class="card-body">
@@ -304,13 +328,12 @@
                                                             <div class="me-auto">
                                                                 <span class="badge bg-secondary me-2">@item.Aantal x</span>
                                                                 <span class="fw-bold">@item.ProductNaam</span>
-                                                                @*  TOON GEANNULEERD BADGE *@
+                                                                @*  ALLEEN GEANNULEERD BADGE *@
                                                                 @if (item.StatusId == 4)
                                                                 {
                                                                     <span class="badge bg-danger ms-2">Geannuleerd</span>
                                                                 }
                                                             </div>
-                                                            <span class="badge bg-success">Geleverd</span>
                                                         </div>
                                                     }
                                                 </div>
@@ -327,7 +350,7 @@
                                             <div class="card-header bg-light">
                                                 <h6 class="mb-0 text-dark">
                                                     <i class="bi bi-cup-straw"></i> Drinken
-                                                    <span class="badge bg-secondary">@groep.DrinkenItems.Count item(s)</span>
+                                                    <span class="badge bg-success ms-2">GELEVERD</span>
                                                 </h6>
                                             </div>
                                             <div class="card-body">
@@ -338,13 +361,12 @@
                                                             <div class="me-auto">
                                                                 <span class="badge bg-secondary me-2">@item.Aantal x</span>
                                                                 <span class="fw-bold">@item.ProductNaam</span>
-                                                                @* TOON GEANNULEERD BADGE *@
+                                                                @* ALLEEN GEANNULEERD BADGE *@
                                                                 @if (item.StatusId == 4)
                                                                 {
                                                                     <span class="badge bg-danger ms-2">Geannuleerd</span>
                                                                 }
                                                             </div>
-                                                            <span class="badge bg-success">Geleverd</span>
                                                         </div>
                                                     }
                                                 </div>
@@ -407,14 +429,14 @@
                 }
             });
 
-            //  ANNULEREN KNOP
-            $(document).on('click', '.btn-annuleer', function () {
+            // ✅ ANNULEREN DRINKEN (Alleen Ober)
+            $(document).on('click', '.btn-annuleer-drinken', function () {
                 const bestellingId = $(this).data('bestelling-id');
                 
-                if (!confirm('Weet je zeker dat je dit item wilt annuleren?')) return;
+                if (!confirm('Weet je zeker dat je deze drank wilt annuleren?')) return;
 
                 $.ajax({
-                    url: '/Levering/AnnuleerItem',
+                    url: '/Levering/AnnuleerDrinkenItem',
                     type: 'POST',
                     data: { bestellingId: bestellingId },
                     success: function (response) {
@@ -430,9 +452,13 @@
                         }
                     },
                     error: function () {
-                        alert('Er ging iets mis bij het annuleren.');
+                        alert('Er ging iets mis bij het annuleren van de drank.');
                     }
                 });
+
+                if ($('#autoRefreshToggle').is(':checked')) {
+                    startAutoRefresh();
+                }
             });
 
             // ETEN LEVEREN
