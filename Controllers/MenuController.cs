@@ -29,8 +29,8 @@ namespace Restaurant.Controllers
         // ✅ Publieke menupagina voor klanten
         public async Task<IActionResult> Index()
         {
-            // Let op: hier gebruik je nog steeds je eigen logica (type 1/2 of iets anders)
-            var eten = await _unitOfWork.Producten.GetProductenPerTypeAsync(2);
+            // ✅ Haal alle eetbare items op (TypeId 2, 3, 4)
+            var eten = await _unitOfWork.Producten.GetProductenPerTypeIdsAsync(new List<int> { 2, 3, 4 });
             var drinken = await _unitOfWork.Producten.GetProductenPerTypeAsync(1);
 
             var viewModel = new MenuViewModel

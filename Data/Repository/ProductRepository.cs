@@ -21,6 +21,20 @@ namespace Restaurant.Data.Repository
                 .ToListAsync();
         }
 
+        // ✅ NIEUWE METHODE: Haal producten op voor meerdere TypeIds
+        public async Task<List<Product>> GetProductenPerTypeIdsAsync(List<int> typeIds)
+        {
+            return await _context.Producten
+                .Include(p => p.Categorie)
+                .ThenInclude(c => c.Type)
+                .Include(p => p.PrijsProducten)
+                .Where(p => p.Actief && typeIds.Contains(p.Categorie.TypeId))
+                .OrderBy(p => p.Categorie.TypeId) // Sorteer eerst op Type
+                .ThenBy(p => p.Categorie.Naam)    // Daarna op Categorie
+                .ThenBy(p => p.Naam)              // En dan op productnaam
+                .ToListAsync();
+        }
+
         public async Task<List<Product>> GetActieveProductenMetPrijsAsync()
         {
             return await _context.Producten
