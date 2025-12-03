@@ -307,7 +307,12 @@ namespace Restaurant.Controllers
                         var bestelling = groep.First(b => b.Id == item.Id);
                         item.Prijs = BerekenHuidigePrijs(bestelling.Product);
                         item.Totaal = item.Aantal * item.Prijs;
-                        groepTotaal += item.Totaal;
+
+                        // ✅ Tel alleen niet-geannuleerde items mee in het totaal
+                        if (bestelling.StatusId != 4) // 4 = Geannuleerd
+                        {
+                            groepTotaal += item.Totaal;
+                        }
                     }
 
                     gegroepeerd.Add(new
@@ -541,16 +546,20 @@ namespace Restaurant.Controllers
                 }
 
                 var bestellingen = await _unitOfWork.Bestellingen.GetBestellingenVoorReservatieAsync(reservatieId);
-                if (!bestellingen.Any())
+
+                // ✅ Filter geannuleerde items uit
+                var actieveBestellingen = bestellingen.Where(b => b.StatusId != 4).ToList();
+
+                if (!actieveBestellingen.Any())
                 {
-                    Console.WriteLine("⚠️ Geen bestellingen gevonden!");
+                    Console.WriteLine("⚠️ Geen actieve bestellingen gevonden!");
                     return (null, null);
                 }
 
                 var bestellingItems = new StringBuilder();
                 decimal totaalBedrag = 0;
 
-                foreach (var bestelling in bestellingen)
+                foreach (var bestelling in actieveBestellingen)
                 {
                     var prijs = BerekenHuidigePrijs(bestelling.Product);
                     var subtotaal = bestelling.Aantal * prijs;
@@ -560,6 +569,13 @@ namespace Restaurant.Controllers
                     bestellingItems.AppendLine($"  Aantal: {bestelling.Aantal}x");
                     bestellingItems.AppendLine($"  Prijs per stuk: € {prijs:F2}");
                     bestellingItems.AppendLine($"  Subtotaal: € {subtotaal:F2}");
+
+                    // ✅ Optioneel: toon opmerking indien aanwezig
+                    if (!string.IsNullOrWhiteSpace(bestelling.Opmerking))
+                    {
+                        bestellingItems.AppendLine($"  Opmerking: {bestelling.Opmerking}");
+                    }
+
                     bestellingItems.AppendLine();
                 }
 
