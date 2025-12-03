@@ -28,19 +28,11 @@ namespace Restaurant.Controllers
             _mapper = mapper;
         }
 
-        // ✅ DASHBOARD VOOR KOK
-        [Authorize(Roles = "Kok")]
+        // ✅ DASHBOARD VOOR KOK + OBER
+        [Authorize(Roles = "Kok,Ober")]
         public IActionResult Dashboard()
         {
             // Zoekt automatisch de view: Views/Bestelling/Dashboard.cshtml
-            return View();
-        }
-
-        // 🆕 DASHBOARD VOOR OBER
-        [Authorize(Roles = "Ober")]
-        public IActionResult OberDashboard()
-        {
-            // Zoekt: Views/Bestelling/OberDashboard.cshtml
             return View();
         }
 

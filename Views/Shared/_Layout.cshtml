@@ -70,27 +70,20 @@
                             var user = await UserManager.GetUserAsync(User);
                             var rollen = await UserManager.GetRolesAsync(user);
 
-                            // ---- DASHBOARD LOGICA PER ROL ----
                             string? dashboardController = null;
                             string dashboardAction = "Index";
 
                             if (rollen.Contains("Eigenaar"))
                             {
-                                // Eigenaar -> Accountbeheer dashboard
+                                // Eigenaar → accountbeheer dashboard
                                 dashboardController = "AccountBeheer";
                                 dashboardAction = "Index";
                             }
-                            else if (rollen.Contains("Kok"))
+                            else if (rollen.Contains("Kok") || rollen.Contains("Ober"))
                             {
-                                // Kok -> Kok-dashboard (bestellingen / gerechten)
+                                // Kok & Ober → hetzelfde Dashboard in BestellingController
                                 dashboardController = "Bestelling";
                                 dashboardAction = "Dashboard";
-                            }
-                            else if (rollen.Contains("Ober"))
-                            {
-                                // Ober -> Ober-dashboard (drankenbeheer)
-                                dashboardController = "Bestelling";
-                                dashboardAction = "OberDashboard";
                             }
 
                             if (dashboardController != null)
@@ -103,6 +96,9 @@
                                     </a>
                                 </li>
                             }
+
+                            @* ... rest van je dropdown / uitlog menu blijft zoals het was *@
+
                             // ---- EINDE DASHBOARD LOGICA ----
 
                             <li class="nav-item dropdown">
