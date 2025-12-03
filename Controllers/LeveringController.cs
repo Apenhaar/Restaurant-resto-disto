@@ -39,7 +39,7 @@ namespace Restaurant.Controllers
                     {
                         TijdstipBestelling = g.Key.TijdstipBestelling,
                         ReservatieId = g.Key.ReservatieId,
-                        TafelNummer = g.First().TafelNummer,
+                        TafelNummer = g.First().TafelNummer, // ✅ Nu dynamisch uit mapping
                         Items = g.ToList()
                     })
                     .OrderBy(g => g.TijdstipBestelling)
@@ -80,7 +80,15 @@ namespace Restaurant.Controllers
                     {
                         TijdstipBestelling = g.Key.TijdstipBestelling,
                         ReservatieId = g.Key.ReservatieId,
-                        TafelNummer = "TBD",
+                        // ✅ Haal tafelnummer uit de eerste bestelling (ze hebben allemaal dezelfde reservatie)
+                        TafelNummer = alleBestellingen
+                            .FirstOrDefault(b => b.ReservatieId == g.Key.ReservatieId)?
+                            .Reservatie?.Tafellijsten?.Any() == true
+                                ? string.Join(", ", alleBestellingen
+                                    .First(b => b.ReservatieId == g.Key.ReservatieId)
+                                    .Reservatie.Tafellijsten
+                                    .Select(tl => tl.Tafel.TafelNummer))
+                                : "Geen tafel",
 
                         // Split eten en drinken
                         EtenItems = g.Where(x => x.TypeId == 2).ToList(),

@@ -581,6 +581,15 @@ namespace Restaurant.Controllers
                     return (null, null);
                 }
 
+                // ✅ Haal tafelnummers op
+                var tafelIds = await _unitOfWork.Tafels.GetToegewezenTafelIdsAsync(reservatieId);
+                string tafelNummers = "Geen tafel";
+                if (tafelIds.Any())
+                {
+                    var tafels = await _unitOfWork.Tafels.GetByIdsAsync(tafelIds);
+                    tafelNummers = string.Join(", ", tafels.Select(t => t.TafelNummer));
+                }
+
                 var bestellingItems = new StringBuilder();
                 decimal totaalBedrag = 0;
 
@@ -616,7 +625,7 @@ namespace Restaurant.Controllers
                     .Replace("[DATUM]", reservatie.Datum.ToString("dd-MM-yyyy"))
                     .Replace("[TIJD]", reservatie.Tijdslot?.Naam ?? "TBD")
                     .Replace("[AANTAL_PERSONEN]", reservatie.AantalPersonen.ToString())
-                    .Replace("[TAFEL]", "TBD")
+                    .Replace("[TAFEL]", tafelNummers)
                     .Replace("[BESTELLING_ITEMS]", bestellingItems.ToString().TrimEnd())
                     .Replace("[TOTAAL_BEDRAG]", totaalBedrag.ToString("F2"))
                     .Replace("[CONTACT_EMAIL]", "info@restodisto.be")
