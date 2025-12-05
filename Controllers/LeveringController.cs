@@ -25,8 +25,13 @@ namespace Restaurant.Controllers
             {
                 var alleBestellingen = await _unitOfWork.Bestellingen.GetAlleBestellingenMetDetailsAsync();
 
+                // ✅ AANGEPAST: Filter op TypeId 2, 3, 4 (alle eetbare items)
                 var etenBestellingen = alleBestellingen
-                    .Where(b => b.Product?.Categorie?.TypeId == 2 && b.StatusId != 3) // Niet geleverd
+                    .Where(b => b.Product?.Categorie?.TypeId != null
+                             && (b.Product.Categorie.TypeId == 2
+                                 || b.Product.Categorie.TypeId == 3
+                                 || b.Product.Categorie.TypeId == 4)
+                             && b.StatusId != 3) // Niet geleverd
                     .OrderBy(b => b.TijdstipBestelling)
                     .ToList();
 
@@ -80,7 +85,6 @@ namespace Restaurant.Controllers
                     {
                         TijdstipBestelling = g.Key.TijdstipBestelling,
                         ReservatieId = g.Key.ReservatieId,
-                        // ✅ Haal tafelnummer uit de eerste bestelling (ze hebben allemaal dezelfde reservatie)
                         TafelNummer = alleBestellingen
                             .FirstOrDefault(b => b.ReservatieId == g.Key.ReservatieId)?
                             .Reservatie?.Tafellijsten?.Any() == true
@@ -90,8 +94,8 @@ namespace Restaurant.Controllers
                                     .Select(tl => tl.Tafel.TafelNummer))
                                 : "Geen tafel",
 
-                        // Split eten en drinken
-                        EtenItems = g.Where(x => x.TypeId == 2).ToList(),
+                        // ✅ AANGEPAST: Split eten (TypeId 2, 3, 4) en drinken (TypeId 1)
+                        EtenItems = g.Where(x => x.TypeId == 2 || x.TypeId == 3 || x.TypeId == 4).ToList(),
                         DrinkenItems = g.Where(x => x.TypeId == 1).ToList()
                     })
                     .OrderBy(g => g.TijdstipBestelling)
@@ -122,10 +126,14 @@ namespace Restaurant.Controllers
             {
                 var alleBestellingen = await _unitOfWork.Bestellingen.GetAlleBestellingenMetDetailsAsync();
 
+                // ✅ AANGEPAST: Filter op TypeId 2, 3, 4
                 var etenBestellingen = alleBestellingen
                     .Where(b => b.TijdstipBestelling == tijdstip
                              && b.ReservatieId == reservatieId
-                             && b.Product?.Categorie?.TypeId == 2
+                             && b.Product?.Categorie?.TypeId != null
+                             && (b.Product.Categorie.TypeId == 2
+                                 || b.Product.Categorie.TypeId == 3
+                                 || b.Product.Categorie.TypeId == 4)
                              && b.StatusId != 4) // ✅ Negeer geannuleerde items
                     .ToList();
 
@@ -278,10 +286,14 @@ namespace Restaurant.Controllers
 
                 var alleBestellingen = await _unitOfWork.Bestellingen.GetAlleBestellingenMetDetailsAsync();
 
+                // ✅ AANGEPAST: Filter op TypeId 2, 3, 4
                 var groepBestellingen = alleBestellingen
                     .Where(b => b.TijdstipBestelling == tijdstip
                              && b.ReservatieId == reservatieId
-                             && b.Product?.Categorie?.TypeId == 2
+                             && b.Product?.Categorie?.TypeId != null
+                             && (b.Product.Categorie.TypeId == 2
+                                 || b.Product.Categorie.TypeId == 3
+                                 || b.Product.Categorie.TypeId == 4)
                              && b.StatusId != 4) // ✅ Negeer geannuleerde items
                     .ToList();
 
@@ -341,11 +353,12 @@ namespace Restaurant.Controllers
                     return Json(new { success = false, message = "Bestelling niet gevonden" });
                 }
 
-                // Check of het eten is (kok mag alleen eten annuleren)
+                // ✅ AANGEPAST: Check of het eten is (TypeId 2, 3, 4)
                 var bestellingMetDetails = await _unitOfWork.Bestellingen.GetAlleBestellingenMetDetailsAsync();
                 var volledigeBestelling = bestellingMetDetails.FirstOrDefault(b => b.Id == bestellingId);
 
-                if (volledigeBestelling?.Product?.Categorie?.TypeId != 2)
+                var typeId = volledigeBestelling?.Product?.Categorie?.TypeId;
+                if (typeId == null || (typeId != 2 && typeId != 3 && typeId != 4))
                 {
                     return Json(new { success = false, message = "Kok kan alleen gerechten annuleren" });
                 }
