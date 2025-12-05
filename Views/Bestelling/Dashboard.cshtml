@@ -47,44 +47,13 @@
                 </a>
             </div>
         </div>
-    </div>
 
-    <!-- Alleen voor kok: Bestellingen afwerken -->
-    <div class="card shadow-sm" style="min-width:260px;">
-        <div class="card-body text-center">
-            <h4 class="card-title mb-3">Gerechten beheren</h4>
-            <p class="card-text">
-                Voeg gerechten toe, wijzig ze of verwijder ze van het menu.
-            </p>
-
-            <a asp-controller="Menu"
-               asp-action="Beheer"
-               class="btn btn-primary">
-                Naar gerechten
-            </a>
-        </div>
-    </div>
-
-    <!-- Bestellingen -->
-    <div class="card shadow-sm" style="min-width:260px;">
-        <div class="card-body text-center">
-            <h4 class="card-title mb-3">Bestellingen beheren</h4>
-            <p class="card-text">
-                Beheer alle bestellingen van gerechten van de klant.
-            </p>
-
-            <a asp-controller="Levering"
-               asp-action="KokBestellingen"
-               class="btn btn-primary">
-                Naar bestellingen
-            </a>
-
-        <!-- Bestellingen -->
+        <!-- Bestellingen beheren (KOK) -->
         <div class="card shadow-sm" style="min-width:260px;">
             <div class="card-body text-center">
-                <h4 class="card-title mb-3">Bestellingen</h4>
+                <h4 class="card-title mb-3">Bestellingen beheren</h4>
                 <p class="card-text">
-                    Beheer alle bestellingen van het eten van de klant.
+                    Beheer alle bestellingen van gerechten van de klant.
                 </p>
 
                 <a asp-controller="Levering"
@@ -99,24 +68,21 @@
     @* ================== OBER ================== *@
     @if (User.IsInRole("Ober"))
     {
-        <!-- Dranken beheren -->
+        <!-- Bestellingen beheren (OBER) -->
         <div class="card shadow-sm" style="min-width:260px;">
             <div class="card-body text-center">
-                <h4 class="card-title mb-3">Dranken beheren</h4>
+                <h4 class="card-title mb-3">Bestellingen beheren</h4>
                 <p class="card-text">
-                    Voeg dranken toe, wijzig ze of verwijder ze van de drankenkaart.
+                    Beheer alle bestellingen (eten + drinken) van de klant.
                 </p>
 
-                <a asp-controller="Menu"
-                   asp-action="BeheerDranken"
+                <a asp-controller="Levering"
+                   asp-action="OberBestellingen"
                    class="btn btn-primary">
-                    Naar dranken
+                    Naar bestellingen
                 </a>
             </div>
         </div>
-
-        @* Als je later een aparte pagina maakt voor ober-bestellingen,
-           kan je hier een extra tegel bijzetten. *@
     }
 
 </div>
