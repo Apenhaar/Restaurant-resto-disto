@@ -1,27 +1,51 @@
 ﻿@{
-    ViewData["Title"] = "Beheer dashboard";
+    var titel = User.IsInRole("Kok") ? "Kok dashboard"
+              : User.IsInRole("Ober") ? "Ober dashboard"
+              : "Beheer dashboard";
+
+    ViewData["Title"] = titel;
 }
 
-<h2 class="mb-4 text-center">Beheer dashboard</h2>
+<h2 class="mb-4 text-center">@titel</h2>
 <p class="text-center mb-4">
     Kies wat je wil beheren voor Resto Disto.
 </p>
 
 <div class="d-flex flex-column flex-md-row justify-content-center gap-4">
 
-    <!-- Categorieën beheren -->
-    <div class="card shadow-sm" style="min-width:260px;">
-        <div class="card-body text-center">
-            <h4 class="card-title mb-3">Categorieën beheren</h4>
-            <p class="card-text">
-                Beheer alle gerechten-categorieën van Resto Disto.
-            </p>
+    @* ================== KOK ================== *@
+    @if (User.IsInRole("Kok"))
+    {
+        <!-- Categorieën beheren -->
+        <div class="card shadow-sm" style="min-width:260px;">
+            <div class="card-body text-center">
+                <h4 class="card-title mb-3">Categorieën beheren</h4>
+                <p class="card-text">
+                    Beheer alle gerechten-categorieën van Resto Disto.
+                </p>
 
-            <a asp-controller="Categorie"
-               asp-action="Index"
-               class="btn btn-primary">
-                Naar categorieën
-            </a>
+                <a asp-controller="Categorie"
+                   asp-action="Index"
+                   class="btn btn-primary">
+                    Naar categorieën
+                </a>
+            </div>
+        </div>
+
+        <!-- Gerechten beheren -->
+        <div class="card shadow-sm" style="min-width:260px;">
+            <div class="card-body text-center">
+                <h4 class="card-title mb-3">Gerechten beheren</h4>
+                <p class="card-text">
+                    Voeg gerechten toe, wijzig ze of verwijder ze van het menu.
+                </p>
+
+                <a asp-controller="Menu"
+                   asp-action="Beheer"
+                   class="btn btn-primary">
+                    Naar gerechten
+                </a>
+            </div>
         </div>
     </div>
 
@@ -54,7 +78,45 @@
                class="btn btn-primary">
                 Naar bestellingen
             </a>
+
+        <!-- Bestellingen -->
+        <div class="card shadow-sm" style="min-width:260px;">
+            <div class="card-body text-center">
+                <h4 class="card-title mb-3">Bestellingen</h4>
+                <p class="card-text">
+                    Beheer alle bestellingen van het eten van de klant.
+                </p>
+
+                <a asp-controller="Levering"
+                   asp-action="KokBestellingen"
+                   class="btn btn-primary">
+                    Naar bestellingen
+                </a>
+            </div>
         </div>
-    </div>
+    }
+
+    @* ================== OBER ================== *@
+    @if (User.IsInRole("Ober"))
+    {
+        <!-- Dranken beheren -->
+        <div class="card shadow-sm" style="min-width:260px;">
+            <div class="card-body text-center">
+                <h4 class="card-title mb-3">Dranken beheren</h4>
+                <p class="card-text">
+                    Voeg dranken toe, wijzig ze of verwijder ze van de drankenkaart.
+                </p>
+
+                <a asp-controller="Menu"
+                   asp-action="BeheerDranken"
+                   class="btn btn-primary">
+                    Naar dranken
+                </a>
+            </div>
+        </div>
+
+        @* Als je later een aparte pagina maakt voor ober-bestellingen,
+           kan je hier een extra tegel bijzetten. *@
+    }
 
 </div>
