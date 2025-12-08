@@ -16,6 +16,8 @@
     <link rel="stylesheet" href="~/Restaurant.styles.css" asp-append-version="true" />
     <link rel="icon" href="~/images/logoResto.svg" />
     <link rel="shortcut icon" href="~/images/logoResto.svg" />
+
+    <!-- FontAwesome voor icons -->
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 
@@ -23,7 +25,16 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        .nav-item i {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
 </head>
+
 <body>
     <header>
         <nav class="navbar navbar-expand-sm navbar-light border-bottom box-shadow">
@@ -35,7 +46,7 @@
                 </a>
 
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
-                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                        aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
@@ -73,71 +84,68 @@
                             string? dashboardController = null;
                             string dashboardAction = "Index";
 
-                            //  Route naar juiste dashboard per rol
                             if (rollen.Contains("Eigenaar"))
                             {
-                                // Eigenaar → accountbeheer dashboard
                                 dashboardController = "AccountBeheer";
-                                dashboardAction = "Index";
                             }
                             else if (rollen.Contains("Kok") || rollen.Contains("Ober"))
                             {
-                                dashboardController = "Bestelling"; 
+                                dashboardController = "Bestelling";
                                 dashboardAction = "Dashboard";
                             }
-                            else if (rollen.Contains("Ober"))
+                            else if (rollen.Contains("Zaalverantwoordelijke"))
                             {
-                                dashboardController = "Levering"; 
-                                dashboardAction = "Dashboard";
-                            }else if (rollen.Contains("Zaalverantwoordelijke"))
-                            {
-                                dashboardController = "Tafel"; 
+                                dashboardController = "Tafel";
                                 dashboardAction = "Dashboard";
                             }
 
                             if (dashboardController != null)
                             {
-                                <li class="nav-item">
-                                    <a class="nav-link text-dark"
+                                <li class="nav-item d-flex align-items-center">
+                                    <a class="nav-link text-dark d-flex align-items-center gap-1"
                                        asp-controller="@dashboardController"
                                        asp-action="@dashboardAction">
                                         Dashboard
+                                        <i class="fa-solid fa-gauge-high"></i>
                                     </a>
                                 </li>
                             }
 
-                            @* ... rest van je dropdown / uitlog menu blijft zoals het was *@
-
-                            // ---- EINDE DASHBOARD LOGICA ----
-
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle text-dark"
+                            <li class="nav-item dropdown d-flex align-items-center">
+                                <a class="nav-link text-dark d-flex align-items-center"
                                    href="#"
                                    role="button"
                                    data-bs-toggle="dropdown"
                                    aria-expanded="false">
-                                    Uitloggen
+                                    <i class="fa-solid fa-user fa-lg"></i>
                                 </a>
 
                                 <ul class="dropdown-menu dropdown-menu-end">
-                                    <li class="dropdown-header">
+                                    <li class="dropdown-header small">
                                         <strong>@user.Voornaam @user.Achternaam</strong><br />
                                         Rol: @string.Join(", ", rollen)<br />
-                                        <small>@user.Email</small>
+                                        <small class="text-muted">@user.Email</small>
                                     </li>
-
-                                    <form asp-controller="Gebruiker" asp-action="Edit" method="get">
-                                    <li>
-                                        <button type="submit" class="dropdown-item">Profiel bewerken</button>
-                                    </li>
-                                    </form>
 
                                     <li><hr class="dropdown-divider" /></li>
 
                                     <li>
+                                        <a class="dropdown-item" asp-controller="Gebruiker" asp-action="Edit">
+                                            <i class="fa-regular fa-id-badge me-2"></i>
+                                            Profiel bewerken
+                                        </a>
+                                    </li>
+
+                                    <li><hr class="dropdown-divider" /></li>
+
+                                    <li class="px-3 pb-2">
                                         <form asp-controller="Gebruiker" asp-action="Logout" method="post">
                                             @Html.AntiForgeryToken()
-                                            <button type="submit" class="dropdown-item">Uitloggen</button>
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger w-100 d-flex align-items-center justify-content-center gap-2">
+                                                <i class="fa-solid fa-right-from-bracket"></i>
+                                                Uitloggen
+                                            </button>
                                         </form>
                                     </li>
                                 </ul>
@@ -146,9 +154,7 @@
                         else
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Gebruiker" asp-action="Login">
-                                    Inloggen
-                                </a>
+                                <a class="nav-link text-dark" asp-controller="Gebruiker" asp-action="Login">Inloggen</a>
                             </li>
                         }
 
@@ -157,6 +163,7 @@
             </div>
         </nav>
     </header>
+
 
     <div class="container">
         <main role="main" class="pb-3">
