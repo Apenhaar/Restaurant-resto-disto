@@ -149,6 +149,20 @@ namespace Restaurant.Controllers
         {
             return View("Dashboard");
         }
+        
+        [HttpPost]
+        public async Task<IActionResult> ZetAanwezig(int reservatieId)
+        {
+            var success = await _unitOfWork.Reservaties.ZetReservatieAanwezigAsync(reservatieId);
+    
+            if (success)
+            {
+                return Json(new { success = true, message = "Klant is aanwezig gemarkeerd." });
+            }
+    
+            return Json(new { success = false, message = "Er is een fout opgetreden." });
+        }
+        
 
         
     }

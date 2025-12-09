@@ -44,7 +44,11 @@
                 <div class="col-md-4 mb-3">
                     <div class="card">
                         <div class="card-body">
-                            <h5 class="card-title">@reservatie.KlantNaam</h5>
+                            <h5 class="card-title">@reservatie.KlantNaam 
+                                @if (reservatie.IsAanwezig)
+                                {
+                                <span class="badge bg-success ms-2">Aanwezig</span>
+                                }</h5>
                             <p class="card-text">
                                 <strong>Datum:</strong> @reservatie.Datum.ToString("dd/MM/yyyy")<br/>
                                 <strong>Tijdslot:</strong> @reservatie.TijdslotNaam<br/>
@@ -58,8 +62,19 @@
                                     : "Nog niet toegewezen")
                             </p>
                             <button class="btn btn-primary" onclick="openTafelModal(@reservatie.Id)">
-                                Tafels Toewijzen
+                                <i class="fa-solid fa-chair"></i>
                             </button>
+                            @if(reservatie.IsAanwezig)
+                            {
+                                <button class="btn btn-secondary disabled ms-2" onclick="markeerAanwezig(@reservatie.Id)">
+                                    <i class="fa-solid fa-user-check"></i>
+                                </button>
+                            }
+                            else{
+                                <button class="btn btn-success ms-2" onclick="markeerAanwezig(@reservatie.Id)">
+                                    <i class="fa-solid fa-user-check"></i>
+                                </button>
+                            }
                         </div>
                     </div>
                 </div>
@@ -139,6 +154,41 @@ else
                         });
                     }
                 });
+            });
+        }
+        function markeerAanwezig(reservatieId) {
+            Swal.fire({
+                title: 'Klant aanwezig?',
+                text: "Markeer deze reservatie als aanwezig",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#198754',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Ja, aanwezig',
+                cancelButtonText: 'Annuleren'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.post('@Url.Action("ZetAanwezig", "Tafel")', { reservatieId: reservatieId }, function(response) {
+                        if (response.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Gelukt!',
+                                text: response.message,
+                                confirmButtonColor: '#198754',
+                                timer: 2000
+                            }).then(() => {
+                                location.reload();
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Fout',
+                                text: response.message,
+                                confirmButtonColor: '#dc3545'
+                            });
+                        }
+                    });
+                }
             });
         }
     </script>

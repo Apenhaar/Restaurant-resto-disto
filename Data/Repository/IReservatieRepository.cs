@@ -9,4 +9,7 @@ public interface IReservatieRepository : IGenericRepository<Reservatie>
     Task<List<Reservatie>> GetReservatiesVoorKlantAsync(string klantId);
 
     Task<Reservatie?> GetReservatieMetDetailsAsync(int reservatieId);
+
+    Task<bool> ZetReservatieAanwezigAsync(int reservatieId);
+    
 }
