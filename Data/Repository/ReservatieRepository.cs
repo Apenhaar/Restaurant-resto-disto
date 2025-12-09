@@ -64,6 +64,24 @@
                 .Include(r => r.Tijdslot)
                 .FirstOrDefaultAsync(r => r.Id == reservatieId);
         }
+        
+        public async Task<bool> ZetReservatieAanwezigAsync(int reservatieId)
+        {
+            try
+            {
+                var reservatie = await _context.Reservaties.FindAsync(reservatieId);
+                if (reservatie == null) return false;
+                
+                reservatie.IsAanwezig = true;
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+        
     }
 
 }

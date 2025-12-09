@@ -2,106 +2,145 @@
     ViewData["Title"] = "Beheer dashboard";
 }
 
-<h2 class="mb-4 text-center">Beheer dashboard</h2>
-<p class="text-center mb-4">
-    Kies wat je wil beheren voor Resto Disto.
-</p>
+<div class="container py-4">
+    <h2 class="mb-2 text-center">Beheer dashboard</h2>
+    <p class="text-center mb-4 text-muted">
+        Kies wat je wil beheren voor Resto Disto.
+    </p>
 
-<div class="d-flex flex-column flex-md-row justify-content-center gap-4 flex-wrap">
+    <div class="row g-4 justify-content-center">
 
-    <!-- Mails beheren -->
-    <div class="card shadow-sm" style="min-width:260px;">
-        <div class="card-body text-center">
-            <h4 class="card-title mb-3">Mails beheren</h4>
-            <p class="card-text">
-                Beheer alle mailtemplates en communicatie met klanten.
-            </p>
+        <!-- Mails beheren -->
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="card shadow-sm h-100 border-0 text-center">
+                <div class="card-body d-flex flex-column align-items-center">
+                    <div class="rounded-circle bg-light mb-3 d-flex align-items-center justify-content-center"
+                         style="width:3rem;height:3rem;">
+                        <i class="fa-solid fa-envelope-open-text"></i>
+                    </div>
+                    <h5 class="card-title mb-1">Mails</h5>
+                    <p class="card-text text-muted small mb-3">
+                        Templates & communicatie.
+                    </p>
 
-            <a asp-controller="Mail"
-               asp-action="Index"
-               class="btn btn-primary">
-                Naar mails
-            </a>
+                    <a asp-controller="Mail"
+                       asp-action="Index"
+                       class="btn btn-primary btn-sm mt-auto px-3">
+                        Beheer mails
+                    </a>
+                </div>
+            </div>
         </div>
-    </div>
 
-    <!-- Account beheren -->
-    <div class="card shadow-sm" style="min-width:260px;">
-        <div class="card-body text-center">
-            <h4 class="card-title mb-3">Account beheren</h4>
-            <p class="card-text">
-                Beheer medewerkers, rollen en accounts.
-            </p>
+        <!-- Account beheren -->
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="card shadow-sm h-100 border-0 text-center">
+                <div class="card-body d-flex flex-column align-items-center">
+                    <div class="rounded-circle bg-light mb-3 d-flex align-items-center justify-content-center"
+                         style="width:3rem;height:3rem;">
+                        <i class="fa-solid fa-users-gear"></i>
+                    </div>
+                    <h5 class="card-title mb-1">Accounts</h5>
+                    <p class="card-text text-muted small mb-3">
+                        Medewerkers & rollen.
+                    </p>
 
-            <a asp-controller="AccountBeheer"
-               asp-action="GebruikersOverzicht"
-               class="btn btn-primary">
-                Naar accountbeheer
-            </a>
+                    <a asp-controller="AccountBeheer"
+                       asp-action="GebruikersOverzicht"
+                       class="btn btn-primary btn-sm mt-auto px-3">
+                        Beheer accounts
+                    </a>
+                </div>
+            </div>
         </div>
-    </div>
 
-    <!-- Categorieën beheren -->
-    <div class="card shadow-sm" style="min-width:260px;">
-        <div class="card-body text-center">
-            <h4 class="card-title mb-3">Categorieën beheren</h4>
-            <p class="card-text">
-                Beheer alle gerechten-categorieën van Resto Disto.
-            </p>
+        <!-- Categorieën beheren -->
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="card shadow-sm h-100 border-0 text-center">
+                <div class="card-body d-flex flex-column align-items-center">
+                    <div class="rounded-circle bg-light mb-3 d-flex align-items-center justify-content-center"
+                         style="width:3rem;height:3rem;">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <h5 class="card-title mb-1">Categorieën</h5>
+                    <p class="card-text text-muted small mb-3">
+                        Indeling van gerechten.
+                    </p>
 
-            <a asp-controller="Categorie"
-               asp-action="Index"
-               class="btn btn-primary">
-                Naar categorieën
-            </a>
+                    <a asp-controller="Categorie"
+                       asp-action="Index"
+                       class="btn btn-primary btn-sm mt-auto px-3">
+                        Beheer categorieën
+                    </a>
+                </div>
+            </div>
         </div>
-    </div>
 
-    <!-- Gerechten beheren (eten) -->
-    <div class="card shadow-sm" style="min-width:260px;">
-        <div class="card-body text-center">
-            <h4 class="card-title mb-3">Gerechten beheren</h4>
-            <p class="card-text">
-                Voeg gerechten toe, wijzig ze of verwijder ze van het menu.
-            </p>
+        <!-- Gerechten beheren -->
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="card shadow-sm h-100 border-0 text-center">
+                <div class="card-body d-flex flex-column align-items-center">
+                    <div class="rounded-circle bg-light mb-3 d-flex align-items-center justify-content-center"
+                         style="width:3rem;height:3rem;">
+                        <i class="fa-solid fa-utensils"></i>
+                    </div>
+                    <h5 class="card-title mb-1">Gerechten</h5>
+                    <p class="card-text text-muted small mb-3">
+                        Gerechten op het menu.
+                    </p>
 
-            <a asp-controller="Menu"
-               asp-action="Beheer"
-               class="btn btn-primary">
-                Naar gerechten
-            </a>
+                    <a asp-controller="Menu"
+                       asp-action="Beheer"
+                       class="btn btn-primary btn-sm mt-auto px-3">
+                        Beheer gerechten
+                    </a>
+                </div>
+            </div>
         </div>
-    </div>
-    
-    <div class="card shadow-sm" style="min-width:260px;">
-        <div class="card-body text-center">
-            <h4 class="card-title mb-3">Tafels Toewijzen</h4>
-            <p class="card-text">
-                De tafels aan de reservaties toewijzen.
-            </p>
 
-            <a asp-controller="Tafel"
-               asp-action="Index"
-               class="btn btn-primary">
-                Naar toewijzen
-            </a>
+        <!-- Tafels toewijzen -->
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="card shadow-sm h-100 border-0 text-center">
+                <div class="card-body d-flex flex-column align-items-center">
+                    <div class="rounded-circle bg-light mb-3 d-flex align-items-center justify-content-center"
+                         style="width:3rem;height:3rem;">
+                        <i class="fa-solid fa-table-cells-large"></i>
+                    </div>
+                    <h5 class="card-title mb-1">Tafels</h5>
+                    <p class="card-text text-muted small mb-3">
+                        Tafels aan reservaties.
+                    </p>
+
+                    <a asp-controller="Tafel"
+                       asp-action="Index"
+                       class="btn btn-primary btn-sm mt-auto px-3">
+                        Beheer tafels
+                    </a>
+                </div>
+            </div>
         </div>
-    </div>
 
-    <!-- Dranken beheren -->
-    <div class="card shadow-sm" style="min-width:260px;">
-        <div class="card-body text-center">
-            <h4 class="card-title mb-3">Dranken beheren</h4>
-            <p class="card-text">
-                Voeg dranken toe, wijzig ze of verwijder ze van de drankenkaart.
-            </p>
+        <!-- Dranken beheren -->
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="card shadow-sm h-100 border-0 text-center">
+                <div class="card-body d-flex flex-column align-items-center">
+                    <div class="rounded-circle bg-light mb-3 d-flex align-items-center justify-content-center"
+                         style="width:3rem;height:3rem;">
+                        <i class="fa-solid fa-wine-glass"></i>
+                    </div>
+                    <h5 class="card-title mb-1">Dranken</h5>
+                    <p class="card-text text-muted small mb-3">
+                        Dranken op de kaart.
+                    </p>
 
-            <a asp-controller="Menu"
-               asp-action="BeheerDranken"
-               class="btn btn-primary">
-                Naar dranken
-            </a>
+                    <a asp-controller="Menu"
+                       asp-action="BeheerDranken"
+                       class="btn btn-primary btn-sm mt-auto px-3">
+                        Beheer dranken
+                    </a>
+                </div>
+            </div>
         </div>
-    </div>
 
+    </div>
 </div>
