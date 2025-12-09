@@ -17,5 +17,6 @@
         public int AantalPersonen { get; set; }
         public string? Opmerking { get; set; }
         public List<int> ToegewezenTafelIds { get; set; } = new();
+        public bool IsAanwezig { get; set; }
     }
 }
