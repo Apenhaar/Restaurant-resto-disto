@@ -195,7 +195,7 @@ Reservatiegegevens:
 Datum:          [DATUM]
 Tijd:           [TIJD]
 Aantal personen: [AANTAL_PERSONEN]
-Tafel:          [TAFEL]
+
 
 Bestellingen:
 ─────────────────────────────────────────

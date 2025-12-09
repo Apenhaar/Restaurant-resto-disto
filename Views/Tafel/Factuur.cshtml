@@ -1,0 +1,113 @@
+﻿@model Restaurant.ViewModels.FactuurViewModel
+@{
+    ViewData["Title"] = "Factuur - Afrekenen";
+}
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-file-invoice me-2"></i>
+                        Factuur - Tafel @Model.TafelNummers
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Klantgegevens -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <p><strong>Klant:</strong> @Model.KlantNaam</p>
+                            <p><strong>Datum:</strong> @Model.Datum.ToString("dd-MM-yyyy")</p>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <p><strong>Tijdstip:</strong> @Model.TijdslotNaam</p>
+                            <p><strong>Reservatie #:</strong> @Model.ReservatieId</p>
+                        </div>
+                    </div>
+
+                    <!-- Bestellingen tabel -->
+                    <div class="table-responsive mb-4">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th class="text-center">Aantal</th>
+                                    <th class="text-end">Prijs</th>
+                                    <th class="text-end">Subtotaal</th>
+                                    <th class="text-center">Actie</th>
+                                </tr>
+                            </thead>
+                            <tbody id="factuur-items">
+                                @foreach (var item in Model.Items)
+                                {
+                                    <tr data-bestelling-id="@item.BestellingId">
+                                        <td>
+                                            @item.ProductNaam
+                                            @if (!string.IsNullOrEmpty(item.Opmerking))
+                                            {
+                                                <br/>
+                                                <small class="text-muted">
+                                                    <i class="fas fa-comment me-1"></i>@item.Opmerking
+                                                </small>
+                                            }
+                                        </td>
+                                        <td class="text-center">@item.Aantal</td>
+                                        <td class="text-end">€@item.PrijsPerStuk.ToString("F2")</td>
+                                        <td class="text-end item-subtotaal">€@item.Subtotaal.ToString("F2")</td>
+                                        <td class="text-center">
+                                            <button class="btn btn-sm btn-danger annuleer-btn" 
+                                                    data-bestelling-id="@item.BestellingId"
+                                                    title="Annuleer item">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr class="table-primary">
+                                    <td colspan="3" class="text-end"><strong>TOTAAL:</strong></td>
+                                    <td class="text-end" id="totaal-bedrag">
+                                        <strong>€@Model.TotaalBedrag.ToString("F2")</strong>
+                                    </td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <!-- Betaalknoppen -->
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <button class="btn btn-success btn-lg w-100 betaal-btn" 
+                                    data-methode="cash"
+                                    data-reservatie-id="@Model.ReservatieId">
+                                <i class="fas fa-money-bill-wave me-2"></i>
+                                Betalen met Cash
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button class="btn btn-primary btn-lg w-100 betaal-btn" 
+                                    data-methode="kaart"
+                                    data-reservatie-id="@Model.ReservatieId">
+                                <i class="fas fa-credit-card me-2"></i>
+                                Betalen met Kaart
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 text-center">
+                        <a asp-action="TafelOverzicht" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Terug naar overzicht
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/afrekenen.js"></script>
+}
