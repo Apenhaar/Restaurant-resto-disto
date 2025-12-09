@@ -36,16 +36,16 @@ namespace Restaurant.Controllers
             return View();
         }
 
-        // Helper: Haal actieve reservatie ID op (alleen niet-betaalde reservaties)
+        // Helper: Haal actieve reservatie ID op (alleen niet-betaalde reservaties waar klant aanwezig is)
         private async Task<int?> GetActieveReservatieIdAsync()
         {
             // Check session eerst
             var sessionReservatieId = HttpContext.Session.GetInt32("ReservatieId");
             if (sessionReservatieId.HasValue)
             {
-                // ✅ Valideer of deze reservatie nog steeds geldig is (niet betaald)
+                // ✅ Valideer of deze reservatie nog steeds geldig is (niet betaald + aanwezig)
                 var sesReservatie = await _unitOfWork.Reservaties.GetByIdAsync(sessionReservatieId.Value);
-                if (sesReservatie != null && !sesReservatie.Betaald && sesReservatie.Datum >= DateTime.Today)
+                if (sesReservatie != null && !sesReservatie.Betaald && sesReservatie.IsAanwezig && sesReservatie.Datum >= DateTime.Today)
                 {
                     return sessionReservatieId.Value;
                 }
@@ -63,10 +63,10 @@ namespace Restaurant.Controllers
                 var user = await _userManager.GetUserAsync(User);
                 if (user != null)
                 {
-                    // ✅ Haal ALLEEN niet-betaalde reservaties van vandaag of toekomst
+                    // ✅ Haal ALLEEN niet-betaalde reservaties van vandaag of toekomst waar klant aanwezig is
                     var reservaties = await _unitOfWork.Reservaties.GetReservatiesVoorKlantAsync(user.Id);
                     var actieveReservatie = reservaties
-                        .Where(r => r.Datum >= DateTime.Today && !r.Betaald) // ✅ Filter op Betaald == false
+                        .Where(r => r.Datum >= DateTime.Today && !r.Betaald && r.IsAanwezig) // ✅ Filter op Betaald == false EN IsAanwezig == true
                         .OrderBy(r => r.Datum)
                         .ThenBy(r => r.TijdSlotId)
                         .FirstOrDefault();
@@ -79,7 +79,7 @@ namespace Restaurant.Controllers
                 }
             }
 
-            return null; // Geen actieve (onbetaalde) reservatie
+            return null; // Geen actieve (onbetaalde + aanwezige) reservatie
         }
 
         // GET: Bestellen pagina (toont menu met bestelknoppen)
