@@ -4,9 +4,10 @@
     ViewData["Title"] = "Registreren";
 }
 
-<h2>Registreren</h2>
-
 <div class="form-wrapper">
+
+    <h2>Registreren</h2>
+
     <form asp-action="Register" method="post">
         @Html.AntiForgeryToken()
 
