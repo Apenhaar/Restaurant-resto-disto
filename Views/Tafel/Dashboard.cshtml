@@ -1,20 +1,20 @@
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = "Dashboard - Zaalverantwoordelijke";
 }
 
-<h2 class="mb-4 text-center">Dashboard</h2>
+<h2 class="mb-4 text-center">Dashboard - Zaalverantwoordelijke</h2>
 <p class="text-center mb-4">
     Kies wat je wil beheren voor Resto Disto.
 </p>
 
 <div class="d-flex flex-column flex-md-row justify-content-center gap-4">
 
-    <!-- Mails beheren -->
+    <!-- Tafels Toewijzen -->
     <div class="card shadow-sm" style="min-width:260px;">
         <div class="card-body text-center">
             <h4 class="card-title mb-3">Tafels Toewijzen</h4>
             <p class="card-text">
-                De tafels aan de reservaties toewijzen.
+                Wijs tafels toe aan reservaties en beheer de zaalindeling.
             </p>
 
             <a asp-controller="Tafel"
@@ -25,5 +25,20 @@
         </div>
     </div>
 
+    <!-- Afrekenen -->
+    <div class="card shadow-sm" style="min-width:260px;">
+        <div class="card-body text-center">
+            <h4 class="card-title mb-3">Afrekenen</h4>
+            <p class="card-text">
+                Bekijk openstaande rekeningen en verwerk betalingen van tafels.
+            </p>
+
+            <a asp-controller="Afreken"
+               asp-action="TafelOverzicht"
+               class="btn btn-success">
+                Naar afrekenen
+            </a>
+        </div>
+    </div>
 
 </div>

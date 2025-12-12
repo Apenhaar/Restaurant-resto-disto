@@ -1,0 +1,79 @@
+﻿@model List<Restaurant.ViewModels.TafelAfrekenViewModel>
+@{
+    ViewData["Title"] = "Tafel Overzicht - Afrekenen";
+}
+
+<!-- DEBUG INFO -->
+@if (ViewBag.DebugInfo != null)
+{
+    <div class="alert alert-info">
+        <h5>Debug Info:</h5>
+        <pre>@ViewBag.DebugInfo</pre>
+    </div>
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-cash-register me-2"></i>Tafel Overzicht</h2>
+        <a asp-controller="Bestelling" asp-action="Dashboard" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Terug naar Dashboard
+        </a>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info text-center">
+            <i class="fas fa-info-circle me-2"></i>
+            Er zijn momenteel geen tafels met openstaande rekeningen.
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var tafel in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h5 class="card-title mb-0">
+                                    <i class="fas fa-table me-2"></i>Tafel @tafel.TafelNummers
+                                </h5>
+                                <span class="badge bg-warning text-dark">
+                                    €@tafel.TotaalBedrag.ToString("F2")
+                                </span>
+                            </div>
+
+                            <div class="mb-3">
+                                <p class="mb-2">
+                                    <i class="fas fa-user me-2"></i>
+                                    <strong>@tafel.KlantNaam</strong>
+                                </p>
+                                <p class="mb-2 text-muted">
+                                    <i class="fas fa-users me-2"></i>
+                                    @tafel.AantalPersonen personen
+                                </p>
+                                <p class="mb-0 text-muted">
+                                    <i class="fas fa-shopping-cart me-2"></i>
+                                    @tafel.AantalBestellingen items
+                                </p>
+                            </div>
+
+                            <a asp-action="Factuur" 
+                               asp-route-reservatieId="@tafel.ReservatieId" 
+                               class="btn btn-primary w-100">
+                                <i class="fas fa-file-invoice-dollar me-2"></i>
+                                Afrekenen
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
