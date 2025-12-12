@@ -4,9 +4,10 @@
     ViewData["Title"] = "Inloggen";
 }
 
-<h2>Inloggen</h2>
-
 <div class="form-wrapper">
+
+    <h2>Inloggen</h2>
+
     <form asp-action="Login" method="post">
         @Html.AntiForgeryToken()
 
