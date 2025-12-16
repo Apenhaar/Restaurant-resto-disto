@@ -1,0 +1,202 @@
+@model IEnumerable<TafelBeheerViewModel>
+
+@{
+    ViewData["Title"] = "Tafelbeheer";
+}
+
+<h2 class="mb-4">Tafelbeheer</h2>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <button type="button" 
+            class="btn btn-primary" 
+            data-bs-toggle="modal" 
+            data-bs-target="#tafelModal"
+            title="Nieuwe tafel">
+        + Nieuwe Tafel
+    </button>
+</div>
+
+<div class="table-container"
+     style="max-height:60vh; overflow-y:auto; border-radius:12px; background-color:rgba(255,255,255,0.6);">
+    <table class="table table-striped mb-0">
+        <thead class="table-dark">
+            <tr>
+                <th style="width:20%">Tafelnummer</th>
+                <th style="width:20%">Min. Personen</th>
+                <th style="width:20%">Capaciteit</th>
+                <th style="width:15%">Status</th>
+                <th style="width:25%" class="text-end">Acties</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var tafel in Model)
+            {
+                <tr>
+                    <td>@tafel.TafelNummer</td>
+                    <td>@tafel.MinAantalPersonen</td>
+                    <td>@tafel.AantalPersonen</td>
+                    <td>
+                        @if (tafel.Actief)
+                        {
+                            <span class="badge bg-success">Actief</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Inactief</span>
+                        }
+                    </td>
+                    <td class="text-end">
+                        <button class="btn btn-sm btn-warning me-1 edit-tafel" 
+                                data-id="@tafel.Id"
+                                title="Bewerken">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M15.502 1.94a.5.5 0 0 1 0 .706l-1 1-2.147-2.146 1-1a.5.5 0 0 1 .707 0l1.44 1.44z" />
+                                <path d="M11.854 3.146 2 13v2h2l9.854-9.854-2-2z" />
+                            </svg>
+                        </button>
+
+                        <button class="btn btn-sm btn-danger delete-tafel" 
+                                data-id="@tafel.Id"
+                                title="Verwijderen">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                                <path d="M5.5 5.5A.5.5 0 0 1 6 6v7a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5zm2.5.5a.5.5 0 0 1 1 0v7a.5.5 0 0 1-1 0V6zm3-.5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5z" />
+                                <path d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1 0-2H5.5l1-1h3l1 1H14a1 1 0 0 1 .5 1z" />
+                            </svg>
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="tafelModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Nieuwe Tafel</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="tafelForm">
+                    <input type="hidden" id="tafelId" />
+                    <div class="mb-3">
+                        <label for="tafelnummer" class="form-label">Tafelnummer</label>
+                        <input type="text" class="form-control" id="tafelnummer" required />
+                    </div>
+                    <div class="mb-3">
+                        <label for="minimumAantalPersonen" class="form-label">Minimum Aantal Personen</label>
+                        <input type="number" class="form-control" id="minimumAantalPersonen" required min="1" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="capaciteit" class="form-label">Capaciteit</label>
+                        <input type="number" class="form-control" id="capaciteit" required min="1" />
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="actief" checked />
+                        <label class="form-check-label" for="actief">Tafel is actief</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuleren</button>
+                <button type="button" class="btn btn-primary" id="saveTafel">Opslaan</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            const modal = new bootstrap.Modal(document.getElementById('tafelModal'));
+
+            $('#saveTafel').click(function() {
+                const id = $('#tafelId').val();
+                const data = {
+                    id: id || 0,
+                    tafelNummer: $('#tafelnummer').val(),
+                    aantalPersonen: $('#capaciteit').val(),
+                    minAantalPersonen: $('#minimumAantalPersonen').val(),
+                    actief: $('#actief').is(':checked')
+                };
+
+                const url = id ? '/Tafel/Update' : '/Tafel/Create';
+
+                $.ajax({
+                    url: url,
+                    type: 'POST',
+                    data: JSON.stringify(data),
+                    contentType: 'application/json',
+                    success: function(response) {
+                        modal.hide();
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Gelukt!',
+                            text: 'Tafel succesvol opgeslagen'
+                        }).then(() => {
+                            location.reload();
+                        });
+                    },
+                    error: function(xhr) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Fout',
+                            text: xhr.responseJSON?.message || 'Er is een fout opgetreden'
+                        });
+                    }
+                });
+            });
+
+            $('.edit-tafel').click(function() {
+                const id = $(this).data('id');
+
+                $.get('/Tafel/GetById/' + id, function(data) {
+                    $('#modalTitle').text('Tafel Bewerken');
+                    $('#tafelId').val(data.id);
+                    $('#tafelnummer').val(data.tafelNummer);
+                    $('#minimumAantalPersonen').val(data.minAantalPersonen);
+                    $('#capaciteit').val(data.aantalPersonen);
+                    $('#actief').prop('checked', data.actief);
+                    modal.show();
+                });
+            });
+
+            $('.delete-tafel').click(function() {
+                const id = $(this).data('id');
+
+                Swal.fire({
+                    title: 'Ben je zeker dat je deze tafel wilt verwijderen?',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Ja, verwijder',
+                    cancelButtonText: 'Annuleren',
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#6c757d'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: '/Tafel/Delete/' + id,
+                            type: 'POST',
+                            success: function() {
+                                Swal.fire('Verwijderd!', 'Tafel is verwijderd', 'success')
+                                    .then(() => location.reload());
+                            },
+                            error: function() {
+                                Swal.fire('Fout', 'Er is een fout opgetreden', 'error');
+                            }
+                        });
+                    }
+                });
+            });
+
+            $('#tafelModal').on('hidden.bs.modal', function() {
+                $('#tafelForm')[0].reset();
+                $('#tafelId').val('');
+                $('#modalTitle').text('Nieuwe Tafel');
+                $('#actief').prop('checked', true);
+            });
+        });
+    </script>
+}

@@ -178,6 +178,8 @@ namespace Restaurant.Configuration
             CreateMap<Tafel, TafelItemViewModel>()
                 .ForMember(dest => dest.IsGeselecteerd, opt => opt.Ignore())
                 .ForMember(dest => dest.IsBeschikbaar, opt => opt.Ignore());
+            CreateMap<Tafel, TafelBeheerViewModel>().ReverseMap();
+            
         }
     }
 }
