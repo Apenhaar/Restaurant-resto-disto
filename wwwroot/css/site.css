@@ -284,3 +284,43 @@ footer {
     background: url('/images/FoodAndDrinkDesign.svg');
     background-size: auto
 }
+
+<style >
+/* Titel meer spacing naar boven en onder */
+h3 {
+    margin-top: 1.2rem !important;
+    margin-bottom: 1rem !important;
+    font-weight: 600;
+    color: #222;
+}
+
+/* Grafiek container */
+canvas {
+    background: rgba(255,255,255,0.88);
+    border-radius: 8px;
+    padding: 10px;
+}
+
+/* Tabellen helder maken en beter leesbaar */
+table.table {
+    background: rgba(255,255,255,0.92);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+    table.table thead {
+        background: #ffffff;
+        font-weight: bold;
+    }
+
+    table.table tbody tr:nth-child(even) {
+        background-color: rgba(240,240,240,0.95);
+    }
+
+table td,
+table th {
+    color: #222;
+}
+
+</style >
+
