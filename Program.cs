@@ -1,16 +1,18 @@
-using System;
+﻿using System;
 using AutoMapper;
 using Restaurant.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Restaurant.Data;
 using Restaurant.Data.Repository;
-
-using Restaurant.Models;
+using QuestPDF.Infrastructure;
 
 using Restaurant.MailServices;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// ✅ QuestPDF licentie instellen (Community = gratis voor o.a. onderwijs)
+QuestPDF.Settings.License = LicenseType.Community;
 
 builder.Services.AddControllersWithViews();
 
@@ -52,6 +54,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.Configure<ResendOptions>(builder.Configuration.GetSection("Resend"));
 builder.Services.AddHttpClient<IEmailService, ResendEmailService>()
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler());
+
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {

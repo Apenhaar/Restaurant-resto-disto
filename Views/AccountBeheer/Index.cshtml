@@ -163,5 +163,27 @@
             </div>
         </div>
 
+        <!-- 📊 Rapporten / Rapportage -->
+        <div class="col-12 col-sm-6 col-lg-4">
+            <div class="card shadow-sm h-100 border-0 text-center">
+                <div class="card-body d-flex flex-column align-items-center">
+                    <div class="rounded-circle bg-light mb-3 d-flex align-items-center justify-content-center"
+                         style="width:3rem;height:3rem;">
+                        <i class="fa-solid fa-chart-column"></i>
+                    </div>
+                    <h5 class="card-title mb-1">Rapporten</h5>
+                    <p class="card-text text-muted small mb-3">
+                        Overzichten van reservaties, omzet & feedback.
+                    </p>
+
+                    <a asp-controller="Reports"
+                       asp-action="Index"
+                       class="btn btn-primary btn-sm mt-auto px-3">
+                        Bekijk rapporten
+                    </a>
+                </div>
+            </div>
+        </div>
+
     </div>
 </div>
