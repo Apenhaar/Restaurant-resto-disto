@@ -25,13 +25,18 @@ namespace Restaurant.Models
         [Column(TypeName = "date")]
         public DateTime? WelkomstmailVerstuurdOp { get; set; }
 
+        public DateTime CreatedAt { get; set; }
+
         public int? EvaluatieAantalSterren { get; set; }
         public string? EvaluatieOpmerkingen { get; set; }
 
         // Navigation properties
         public virtual CustomUser CustomUser { get; set; }
+
         public virtual Tijdslot Tijdslot { get; set; }
         public virtual ICollection<TafelLijst> Tafellijsten { get; set; }
         public virtual ICollection<Bestelling> Bestellingen { get; set; } = new List<Bestelling>();
+
+        public bool NeedsReminder { get; set; }
     }
 }

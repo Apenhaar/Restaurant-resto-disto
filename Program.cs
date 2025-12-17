@@ -60,6 +60,8 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
+builder.Services.AddHostedService<Restaurant.Services.ReservatieReminderService>();
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
