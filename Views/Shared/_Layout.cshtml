@@ -83,77 +83,82 @@
                         @if (SignInManager.IsSignedIn(User))
                         {
                             var user = await UserManager.GetUserAsync(User);
-                            var rollen = await UserManager.GetRolesAsync(user);
-
-                            string? dashboardController = null;
-                            string dashboardAction = "Index";
-
-                            if (rollen.Contains("Eigenaar"))
+                            
+                            // ✅ Check of user niet null is
+                            if (user != null)
                             {
-                                dashboardController = "AccountBeheer";
-                            }
-                            else if (rollen.Contains("Kok") || rollen.Contains("Ober"))
-                            {
-                                dashboardController = "Bestelling";
-                                dashboardAction = "Dashboard";
-                            }
-                            else if (rollen.Contains("Zaalverantwoordelijke"))
-                            {
-                                dashboardController = "Tafel";
-                                dashboardAction = "Dashboard";
-                            }
+                                var rollen = await UserManager.GetRolesAsync(user);
 
-                            if (dashboardController != null)
-                            {
-                                <li class="nav-item d-flex align-items-center">
-                                    <a class="nav-link text-dark d-flex align-items-center gap-1"
-                                       asp-controller="@dashboardController"
-                                       asp-action="@dashboardAction">
-                                        Dashboard
-                                        <i class="fa-solid fa-gauge-high"></i>
-                                    </a>
-                                </li>
-                            }
+                                string? dashboardController = null;
+                                string dashboardAction = "Index";
 
-                            <li class="nav-item dropdown d-flex align-items-center">
-                                <a class="nav-link text-dark d-flex align-items-center"
-                                   href="#"
-                                   role="button"
-                                   data-bs-toggle="dropdown"
-                                   aria-expanded="false">
-                                    <i class="fa-solid fa-user fa-lg"></i>
-                                </a>
+                                if (rollen.Contains("Eigenaar"))
+                                {
+                                    dashboardController = "AccountBeheer";
+                                }
+                                else if (rollen.Contains("Kok") || rollen.Contains("Ober"))
+                                {
+                                    dashboardController = "Bestelling";
+                                    dashboardAction = "Dashboard";
+                                }
+                                else if (rollen.Contains("Zaalverantwoordelijke"))
+                                {
+                                    dashboardController = "Tafel";
+                                    dashboardAction = "Dashboard";
+                                }
 
-                                <ul class="dropdown-menu dropdown-menu-end">
-                                    <li class="dropdown-header small">
-                                        <strong>@user.Voornaam @user.Achternaam</strong><br />
-                                        Rol: @string.Join(", ", rollen)<br />
-                                        <small class="text-muted">@user.Email</small>
-                                    </li>
-
-                                    <li><hr class="dropdown-divider" /></li>
-
-                                    <li>
-                                        <a class="dropdown-item" asp-controller="Gebruiker" asp-action="Edit">
-                                            <i class="fa-regular fa-id-badge me-2"></i>
-                                            Profiel bewerken
+                                if (dashboardController != null)
+                                {
+                                    <li class="nav-item d-flex align-items-center">
+                                        <a class="nav-link text-dark d-flex align-items-center gap-1"
+                                           asp-controller="@dashboardController"
+                                           asp-action="@dashboardAction">
+                                            Dashboard
+                                            <i class="fa-solid fa-gauge-high"></i>
                                         </a>
                                     </li>
+                                }
 
-                                    <li><hr class="dropdown-divider" /></li>
+                                <li class="nav-item dropdown d-flex align-items-center">
+                                    <a class="nav-link text-dark d-flex align-items-center"
+                                       href="#"
+                                       role="button"
+                                       data-bs-toggle="dropdown"
+                                       aria-expanded="false">
+                                        <i class="fa-solid fa-user fa-lg"></i>
+                                    </a>
 
-                                    <li class="px-3 pb-2">
-                                        <form asp-controller="Gebruiker" asp-action="Logout" method="post">
-                                            @Html.AntiForgeryToken()
-                                            <button type="submit"
-                                                    class="btn btn-sm btn-outline-danger w-100 d-flex align-items-center justify-content-center gap-2">
-                                                <i class="fa-solid fa-right-from-bracket"></i>
-                                                Uitloggen
-                                            </button>
-                                        </form>
-                                    </li>
-                                </ul>
-                            </li>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li class="dropdown-header small">
+                                            <strong>@user.Voornaam @user.Achternaam</strong><br />
+                                            Rol: @string.Join(", ", rollen)<br />
+                                            <small class="text-muted">@user.Email</small>
+                                        </li>
+
+                                        <li><hr class="dropdown-divider" /></li>
+
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Gebruiker" asp-action="Edit">
+                                                <i class="fa-regular fa-id-badge me-2"></i>
+                                                Profiel bewerken
+                                            </a>
+                                        </li>
+
+                                        <li><hr class="dropdown-divider" /></li>
+
+                                        <li class="px-3 pb-2">
+                                            <form asp-controller="Gebruiker" asp-action="Logout" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-danger w-100 d-flex align-items-center justify-content-center gap-2">
+                                                    <i class="fa-solid fa-right-from-bracket"></i>
+                                                    Uitloggen
+                                                </button>
+                                            </form>
+                                        </li>
+                                    </ul>
+                                </li>
+                            }
                         }
                         else
                         {
