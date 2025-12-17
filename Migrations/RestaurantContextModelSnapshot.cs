@@ -576,14 +576,30 @@ namespace Restaurant.Migrations
                     b.Property<bool>("Actief")
                         .HasColumnType("bit");
 
+                    b.Property<double>("Height")
+                        .HasColumnType("float");
+
                     b.Property<int>("MinAantalPersonen")
                         .HasColumnType("int");
+
+                    b.Property<double>("PositionX")
+                        .HasColumnType("float");
+
+                    b.Property<double>("PositionY")
+                        .HasColumnType("float");
 
                     b.Property<string>("QrBarcode")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("TafelNummer")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Vorm")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("Width")
+                        .HasColumnType("float");
 
                     b.HasKey("Id");
 

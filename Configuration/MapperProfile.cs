@@ -214,6 +214,8 @@ namespace Restaurant.Configuration
                            opt => opt.MapFrom(src => src.EvaluatieAantalSterren ?? 0))
                 .ForMember(dest => dest.Opmerkingen, opt => opt.MapFrom(src => src.EvaluatieOpmerkingen))
                 .ForMember(dest => dest.ToonOpHomepage, opt => opt.MapFrom(src => src.ToonOpHomepage));
+            CreateMap<Tafel, TafelBeheerViewModel>().ReverseMap();
+            
         }
     }
 }

@@ -59,7 +59,6 @@ body {
 
 main {
     margin-bottom: 50px;
-
 }
 
 body::before {
@@ -284,3 +283,89 @@ footer {
     background: url('/images/FoodAndDrinkDesign.svg');
     background-size: auto
 }
+
+<style >
+/* Titel meer spacing naar boven en onder */
+h3 {
+    margin-top: 1.2rem !important;
+    margin-bottom: 1rem !important;
+    font-weight: 600;
+    color: #222;
+}
+
+/* Grafiek container */
+canvas {
+    background: rgba(255,255,255,0.88);
+    border-radius: 8px;
+    padding: 10px;
+}
+
+/* Tabellen helder maken en beter leesbaar */
+table.table {
+    background: rgba(255,255,255,0.92);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+    table.table thead {
+        background: #ffffff;
+        font-weight: bold;
+    }
+
+    table.table tbody tr:nth-child(even) {
+        background-color: rgba(240,240,240,0.95);
+    }
+
+table td,
+table th {
+    color: #222;
+}
+
+/* MOBILE NAV FIX */
+@media (max-width: 575.98px) {
+    /* maak de opengeklapte menu-sectie een nette "card" i.p.v. alles onder elkaar in het geel */
+    .main-navbar .navbar-collapse {
+        margin-top: 0.75rem;
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    /* links mooier en groter klikvlak */
+    .main-navbar .navbar-nav .nav-link {
+        padding: 0.75rem 0;
+        font-size: 1.1rem;
+    }
+
+    /* scheidingslijntje tussen items (behalve laatste) */
+    .main-navbar .navbar-nav .nav-item:not(:last-child) {
+        border-bottom: 1px solid rgba(0,0,0,0.08);
+    }
+
+    /* dashboard-item niet als rare flex naast elkaar op mobile */
+    .main-navbar .navbar-nav .nav-item.d-flex {
+        display: block !important;
+    }
+
+    /* dropdown menu: niet zweven/absoluut, maar gewoon mee in de flow (fix voor je screenshot) */
+    .main-navbar .dropdown-menu {
+        position: static !important;
+        float: none !important;
+        width: 100%;
+        margin-top: 0.5rem;
+        box-shadow: none;
+        border-radius: 12px;
+    }
+
+    /* user dropdown header + logout knop wat netter */
+    .main-navbar .dropdown-header {
+        white-space: normal;
+    }
+
+    .main-navbar .dropdown-menu .btn {
+        border-radius: 10px;
+    }
+}
+
+</style >

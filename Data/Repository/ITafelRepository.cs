@@ -8,6 +8,8 @@ public interface ITafelRepository : IGenericRepository<Tafel>
     Task<bool> WijsTafelsAanReservatieToeAsync(int reservatieId, List<int> tafelIds);
     Task<List<int>> GetToegewezenTafelIdsAsync(int reservatieId);
     Task<List<Tafel>> GetByIdsAsync(List<int> tafelIds);
+    Task<bool> TafelnummerExistsAsync(string tafelnummer, int? excludeId = null);
+    
     
     
 }
