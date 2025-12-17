@@ -171,97 +171,96 @@ namespace Restaurant.Controllers
                         .ToList();
                     break;
             }
+
+            // ------------------------------------------------------
+            //  🔥 DUMMY DATA (tijdelijk voor testen / demo)
+            //  Overschrijft de data uit de DB voor het gekozen type
+            // ------------------------------------------------------
+
+            // Basisdatum voor dummy
+            var baseDate = new DateTime(2025, 12, 3);
+
+            if (filter.Type == ReportType.Reservaties)
+            {
+                vm.Reservations = new List<ReservationReportRow>
+                {
+                    new ReservationReportRow { Date = baseDate.AddDays(0), Count = 4 }, // 03/12
+                    new ReservationReportRow { Date = baseDate.AddDays(1), Count = 7 }, // 04/12
+                    new ReservationReportRow { Date = baseDate.AddDays(2), Count = 3 }, // 05/12
+                    new ReservationReportRow { Date = baseDate.AddDays(3), Count = 9 }, // 06/12
+                    new ReservationReportRow { Date = baseDate.AddDays(4), Count = 5 }, // 07/12
+                };
+            }
+
+            if (filter.Type == ReportType.Omzet)
+            {
+                vm.Revenues = new List<RevenueReportRow>
+                {
+                    new RevenueReportRow { Date = baseDate.AddDays(0), TotalRevenue = 320.50m },
+                    new RevenueReportRow { Date = baseDate.AddDays(1), TotalRevenue = 540.00m },
+                    new RevenueReportRow { Date = baseDate.AddDays(2), TotalRevenue = 210.75m },
+                    new RevenueReportRow { Date = baseDate.AddDays(3), TotalRevenue = 890.20m },
+                    new RevenueReportRow { Date = baseDate.AddDays(4), TotalRevenue = 430.10m }
+                };
+            }
+
+            if (filter.Type == ReportType.Feedback)
+            {
+                var dummyFeedback = new List<FeedbackReportRow>
+                {
+                    new FeedbackReportRow
+                    {
+                        Date = baseDate.AddDays(3), // 06/12
+                        Rating = 5,
+                        Comment = "Uitstekende bediening en heerlijk eten!"
+                    },
+                    new FeedbackReportRow
+                    {
+                        Date = baseDate.AddDays(3), // 06/12 tweede review
+                        Rating = 3,
+                        Comment = "Eten was oké, maar het was vrij luidruchtig."
+                    },
+                    new FeedbackReportRow
+                    {
+                        Date = baseDate.AddDays(4), // 07/12
+                        Rating = 4,
+                        Comment = "Alles was lekker, alleen dessert duurde wat lang."
+                    },
+                    new FeedbackReportRow
+                    {
+                        Date = baseDate.AddDays(5), // 08/12
+                        Rating = 3,
+                        Comment = "Het eten was goed, maar de service kon beter."
+                    },
+                    new FeedbackReportRow
+                    {
+                        Date = baseDate.AddDays(6), // 09/12
+                        Rating = 5,
+                        Comment = "Topervaring, we komen zeker terug!"
+                    }
+                };
+
+                vm.Feedbacks = dummyFeedback;
+
+                vm.FeedbackDailyAverages = dummyFeedback
+                    .GroupBy(f => f.Date.Date)
+                    .Select(g => new FeedbackReportRow
+                    {
+                        Date = g.Key,
+                        Rating = (int)Math.Round(g.Average(x => x.Rating))
+                    })
+                    .OrderBy(f => f.Date)
+                    .ToList();
+            }
+
+            // HasData opnieuw bepalen (na dummy)
+            vm.HasData =
+                (vm.Reservations?.Any() ?? false) ||
+                (vm.Revenues?.Any() ?? false) ||
+                (vm.Feedbacks?.Any() ?? false);
+
+            return vm;
         }
-
-        //    // ------------------------------------------------------
-        //    //  🔥 DUMMY DATA (tijdelijk voor testen / demo)
-        //    //  Overschrijft de data uit de DB voor het gekozen type
-        //    // ------------------------------------------------------
-
-        //    // Basisdatum voor dummy
-        //    var baseDate = new DateTime(2025, 12, 3);
-
-        //    if (filter.Type == ReportType.Reservaties)
-        //    {
-        //        vm.Reservations = new List<ReservationReportRow>
-        //        {
-        //            new ReservationReportRow { Date = baseDate.AddDays(0), Count = 4 }, // 03/12
-        //            new ReservationReportRow { Date = baseDate.AddDays(1), Count = 7 }, // 04/12
-        //            new ReservationReportRow { Date = baseDate.AddDays(2), Count = 3 }, // 05/12
-        //            new ReservationReportRow { Date = baseDate.AddDays(3), Count = 9 }, // 06/12
-        //            new ReservationReportRow { Date = baseDate.AddDays(4), Count = 5 }, // 07/12
-        //        };
-        //    }
-
-        //    if (filter.Type == ReportType.Omzet)
-        //    {
-        //        vm.Revenues = new List<RevenueReportRow>
-        //        {
-        //            new RevenueReportRow { Date = baseDate.AddDays(0), TotalRevenue = 320.50m },
-        //            new RevenueReportRow { Date = baseDate.AddDays(1), TotalRevenue = 540.00m },
-        //            new RevenueReportRow { Date = baseDate.AddDays(2), TotalRevenue = 210.75m },
-        //            new RevenueReportRow { Date = baseDate.AddDays(3), TotalRevenue = 890.20m },
-        //            new RevenueReportRow { Date = baseDate.AddDays(4), TotalRevenue = 430.10m }
-        //        };
-        //    }
-
-        //    if (filter.Type == ReportType.Feedback)
-        //    {
-        //        var dummyFeedback = new List<FeedbackReportRow>
-        //        {
-        //            new FeedbackReportRow
-        //            {
-        //                Date = baseDate.AddDays(3), // 06/12
-        //                Rating = 5,
-        //                Comment = "Uitstekende bediening en heerlijk eten!"
-        //            },
-        //            new FeedbackReportRow
-        //            {
-        //                Date = baseDate.AddDays(3), // 06/12 tweede review
-        //                Rating = 3,
-        //                Comment = "Eten was oké, maar het was vrij luidruchtig."
-        //            },
-        //            new FeedbackReportRow
-        //            {
-        //                Date = baseDate.AddDays(4), // 07/12
-        //                Rating = 4,
-        //                Comment = "Alles was lekker, alleen dessert duurde wat lang."
-        //            },
-        //            new FeedbackReportRow
-        //            {
-        //                Date = baseDate.AddDays(5), // 08/12
-        //                Rating = 3,
-        //                Comment = "Het eten was goed, maar de service kon beter."
-        //            },
-        //            new FeedbackReportRow
-        //            {
-        //                Date = baseDate.AddDays(6), // 09/12
-        //                Rating = 5,
-        //                Comment = "Topervaring, we komen zeker terug!"
-        //            }
-        //        };
-
-        //        vm.Feedbacks = dummyFeedback;
-
-        //        vm.FeedbackDailyAverages = dummyFeedback
-        //            .GroupBy(f => f.Date.Date)
-        //            .Select(g => new FeedbackReportRow
-        //            {
-        //                Date = g.Key,
-        //                Rating = (int)Math.Round(g.Average(x => x.Rating))
-        //            })
-        //            .OrderBy(f => f.Date)
-        //            .ToList();
-        //    }
-
-        //    // HasData opnieuw bepalen (na dummy)
-        //    vm.HasData =
-        //        (vm.Reservations?.Any() ?? false) ||
-        //        (vm.Revenues?.Any() ?? false) ||
-        //        (vm.Feedbacks?.Any() ?? false);
-
-        //    return vm;
-        //}
 
         private static void RenderBar(IContainer container, decimal value, decimal max)
         {
