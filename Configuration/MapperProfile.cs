@@ -143,6 +143,22 @@ namespace Restaurant.Configuration
                 .ForMember(dest => dest.StatusNaam, opt => opt.MapFrom(src => src.Status.Naam))
                 .ForMember(dest => dest.StatusId, opt => opt.MapFrom(src => src.StatusId));
 
+            // Voeg deze mapping toe aan je bestaande MappingProfile class
+
+            CreateMap<Reservatie, EnqueteViewModel>()
+                .ForMember(dest => dest.AantalSterren,
+                    opt => opt.MapFrom(src => src.EvaluatieAantalSterren ?? 0))
+                .ForMember(dest => dest.Opmerkingen,
+                    opt => opt.MapFrom(src => src.EvaluatieOpmerkingen))
+                .ForMember(dest => dest.KlantNaam,
+                    opt => opt.MapFrom(src => $"{src.CustomUser.Voornaam} {src.CustomUser.Achternaam}"))
+                .ForMember(dest => dest.ReservatieDatum,
+                    opt => opt.MapFrom(src => src.Datum))
+                .ForMember(dest => dest.TijdslotNaam,
+                    opt => opt.MapFrom(src => src.Tijdslot.Naam ?? ""))
+                .ForMember(dest => dest.ReservatieId,
+                    opt => opt.MapFrom(src => src.Id));
+
             // ================================
             // CATEGORIEËN
             // ================================
@@ -178,6 +194,28 @@ namespace Restaurant.Configuration
             CreateMap<Tafel, TafelItemViewModel>()
                 .ForMember(dest => dest.IsGeselecteerd, opt => opt.Ignore())
                 .ForMember(dest => dest.IsBeschikbaar, opt => opt.Ignore());
+
+            // ✅ NIEUW: Reservatie -> HomepageRecensieViewModel
+            CreateMap<Reservatie, HomepageRecensieViewModel>()
+                .ForMember(dest => dest.KlantNaam,
+                           opt => opt.MapFrom(src => $"{src.CustomUser.Voornaam} {src.CustomUser.Achternaam}"))
+                .ForMember(dest => dest.AantalSterren,
+                           opt => opt.MapFrom(src => src.EvaluatieAantalSterren ?? 0))
+                .ForMember(dest => dest.Opmerkingen, opt => opt.MapFrom(src => src.EvaluatieOpmerkingen))
+                .ForMember(dest => dest.Datum, opt => opt.MapFrom(src => src.Datum));
+
+            // ✅ NIEUW: Reservatie -> RecensieBeheerViewModel
+            CreateMap<Reservatie, RecensieBeheerViewModel>()
+                .ForMember(dest => dest.ReservatieId, opt => opt.MapFrom(src => src.Id))
+                .ForMember(dest => dest.KlantNaam,
+                           opt => opt.MapFrom(src => $"{src.CustomUser.Voornaam} {src.CustomUser.Achternaam}"))
+                .ForMember(dest => dest.Datum, opt => opt.MapFrom(src => src.Datum))
+                .ForMember(dest => dest.AantalSterren,
+                           opt => opt.MapFrom(src => src.EvaluatieAantalSterren ?? 0))
+                .ForMember(dest => dest.Opmerkingen, opt => opt.MapFrom(src => src.EvaluatieOpmerkingen))
+                .ForMember(dest => dest.ToonOpHomepage, opt => opt.MapFrom(src => src.ToonOpHomepage));
+            CreateMap<Tafel, TafelBeheerViewModel>().ReverseMap();
+            
         }
     }
 }
