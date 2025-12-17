@@ -5,9 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using QuestPDF.Drawing;
 using QuestPDF.Fluent;
-using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 using Restaurant.Data;
 using Restaurant.ViewModels;
@@ -57,15 +55,11 @@ namespace Restaurant.Controllers
             {
                 var pdfBytes = GenerateReportPdf(vm);
                 var fileName = $"rapport_{vm.Filter.Type}_{DateTime.Now:yyyyMMddHHmm}.pdf";
-
                 return File(pdfBytes, "application/pdf", fileName);
             }
 
-            // Voor gewoon bekijken: melding tonen als er geen data is
             if (!vm.HasData)
-            {
                 ViewBag.Message = "Geen data beschikbaar voor de geselecteerde periode.";
-            }
 
             return View(vm);
         }
@@ -92,17 +86,11 @@ namespace Restaurant.Controllers
 
         private async Task<ReportViewModel> GenerateReportAsync(ReportFilterViewModel filter)
         {
-            var vm = new ReportViewModel
-            {
-                Filter = filter
-            };
+            var vm = new ReportViewModel { Filter = filter };
 
             var from = filter.From.Date;
             var to = filter.To.Date;
 
-            // ------------------------------
-            //   ECHTE DATABASE-QUERIES
-            // ------------------------------
             switch (filter.Type)
             {
                 // RESERVATIES – som per dag (totaal aantal personen)
@@ -130,7 +118,7 @@ namespace Restaurant.Controllers
                             p => p.ProductId,
                             (b, p) => new
                             {
-                                Date = b.TijdstipBestelling.Value.Date,
+                                Date = b.TijdstipBestelling!.Value.Date,
                                 Total = b.Aantal * p.Prijs
                             })
                         .GroupBy(x => x.Date)
@@ -172,88 +160,6 @@ namespace Restaurant.Controllers
                     break;
             }
 
-            // ------------------------------------------------------
-            //  🔥 DUMMY DATA (tijdelijk voor testen / demo)
-            //  Overschrijft de data uit de DB voor het gekozen type
-            // ------------------------------------------------------
-
-            // Basisdatum voor dummy
-            var baseDate = new DateTime(2025, 12, 3);
-
-            if (filter.Type == ReportType.Reservaties)
-            {
-                vm.Reservations = new List<ReservationReportRow>
-                {
-                    new ReservationReportRow { Date = baseDate.AddDays(0), Count = 4 }, // 03/12
-                    new ReservationReportRow { Date = baseDate.AddDays(1), Count = 7 }, // 04/12
-                    new ReservationReportRow { Date = baseDate.AddDays(2), Count = 3 }, // 05/12
-                    new ReservationReportRow { Date = baseDate.AddDays(3), Count = 9 }, // 06/12
-                    new ReservationReportRow { Date = baseDate.AddDays(4), Count = 5 }, // 07/12
-                };
-            }
-
-            if (filter.Type == ReportType.Omzet)
-            {
-                vm.Revenues = new List<RevenueReportRow>
-                {
-                    new RevenueReportRow { Date = baseDate.AddDays(0), TotalRevenue = 320.50m },
-                    new RevenueReportRow { Date = baseDate.AddDays(1), TotalRevenue = 540.00m },
-                    new RevenueReportRow { Date = baseDate.AddDays(2), TotalRevenue = 210.75m },
-                    new RevenueReportRow { Date = baseDate.AddDays(3), TotalRevenue = 890.20m },
-                    new RevenueReportRow { Date = baseDate.AddDays(4), TotalRevenue = 430.10m }
-                };
-            }
-
-            if (filter.Type == ReportType.Feedback)
-            {
-                var dummyFeedback = new List<FeedbackReportRow>
-                {
-                    new FeedbackReportRow
-                    {
-                        Date = baseDate.AddDays(3), // 06/12
-                        Rating = 5,
-                        Comment = "Uitstekende bediening en heerlijk eten!"
-                    },
-                    new FeedbackReportRow
-                    {
-                        Date = baseDate.AddDays(3), // 06/12 tweede review
-                        Rating = 3,
-                        Comment = "Eten was oké, maar het was vrij luidruchtig."
-                    },
-                    new FeedbackReportRow
-                    {
-                        Date = baseDate.AddDays(4), // 07/12
-                        Rating = 4,
-                        Comment = "Alles was lekker, alleen dessert duurde wat lang."
-                    },
-                    new FeedbackReportRow
-                    {
-                        Date = baseDate.AddDays(5), // 08/12
-                        Rating = 3,
-                        Comment = "Het eten was goed, maar de service kon beter."
-                    },
-                    new FeedbackReportRow
-                    {
-                        Date = baseDate.AddDays(6), // 09/12
-                        Rating = 5,
-                        Comment = "Topervaring, we komen zeker terug!"
-                    }
-                };
-
-                vm.Feedbacks = dummyFeedback;
-
-                vm.FeedbackDailyAverages = dummyFeedback
-                    .GroupBy(f => f.Date.Date)
-                    .Select(g => new FeedbackReportRow
-                    {
-                        Date = g.Key,
-                        Rating = (int)Math.Round(g.Average(x => x.Rating))
-                    })
-                    .OrderBy(f => f.Date)
-                    .ToList();
-            }
-
-            // HasData opnieuw bepalen (na dummy)
             vm.HasData =
                 (vm.Reservations?.Any() ?? false) ||
                 (vm.Revenues?.Any() ?? false) ||
@@ -262,46 +168,11 @@ namespace Restaurant.Controllers
             return vm;
         }
 
-        private static void RenderBar(IContainer container, decimal value, decimal max)
-        {
-            if (max <= 0m || value <= 0m)
-            {
-                container.Height(10);
-                return;
-            }
-
-            decimal ratioDec = value / max;
-
-            if (ratioDec < 0.02m) ratioDec = 0.02m;
-            if (ratioDec > 1m) ratioDec = 1m;
-
-            float ratio = (float)ratioDec; // QuestPDF wil float
-
-            container.Row(row =>
-            {
-                row.RelativeColumn(ratio)
-                    .Height(10)
-                    .Background("#3498db")
-                    .Border(0.5f)
-                    .BorderColor("#2980b9");
-
-                row.RelativeColumn(1f - ratio)
-                    .Height(10);
-            });
-        }
-
-        // kleine overload voor int (reservaties)
-        private static void RenderBar(IContainer container, int value, int max)
-        {
-            RenderBar(container, (decimal)value, (decimal)max);
-        }
-
         // ----------------------------------------------------
         //                 PDF GENERATOR
         // ----------------------------------------------------
         private byte[] GenerateReportPdf(ReportViewModel vm)
         {
-            // Titel
             var title = vm.Filter.Type switch
             {
                 ReportType.Reservaties => "Rapport - Reservaties",
@@ -310,6 +181,7 @@ namespace Restaurant.Controllers
                 _ => "Rapport"
             };
 
+            // Periode tonen op basis van data (als die bestaat), anders filter
             DateTime dataFrom = vm.Filter.From;
             DateTime dataTo = vm.Filter.To;
 
@@ -331,12 +203,11 @@ namespace Restaurant.Controllers
 
             var periodeText = $"Periode: {dataFrom:dd/MM/yyyy} - {dataTo:dd/MM/yyyy}";
 
-            const float barBoxWidth = 240f;   // breedte van de grafiekcel
-            const float barHeight = 10f;      // hoogte van de balk
-            const float barPadding = 2f;      // padding in de grijze box
+            const float barBoxWidth = 240f;
+            const float barHeight = 10f;
+            const float barPadding = 2f;
 
-            // Helper: balk + waarde (duidelijker)
-            void BarWithValue(QuestPDF.Infrastructure.IContainer container, float ratio, string valueText)
+            void BarWithValue(IContainer container, float ratio, string valueText)
             {
                 if (ratio < 0f) ratio = 0f;
                 if (ratio > 1f) ratio = 1f;
@@ -350,7 +221,6 @@ namespace Restaurant.Controllers
                        .AlignMiddle()
                        .Element(box =>
                        {
-                           // effectieve breedte binnenin (zonder padding)
                            var innerWidth = barBoxWidth - (2 * barPadding);
 
                            box.Row(r =>
@@ -383,9 +253,7 @@ namespace Restaurant.Controllers
                         column.Item().Text(periodeText).FontSize(10);
                         column.Item().LineHorizontal(0.5f);
 
-                        // --------------------------------------------
-                        // RESERVATIES
-                        // --------------------------------------------
+                        // ---------------- RESERVATIES ----------------
                         if (vm.Filter.Type == ReportType.Reservaties)
                         {
                             column.Item().Text("Overzicht reservaties").FontSize(14).Bold();
@@ -404,9 +272,9 @@ namespace Restaurant.Controllers
                             {
                                 table.ColumnsDefinition(columns =>
                                 {
-                                    columns.ConstantColumn(110);  // Datum
-                                    columns.ConstantColumn(60);   // Aantal
-                                    columns.RelativeColumn();     // Grafiek + waarde
+                                    columns.ConstantColumn(110);
+                                    columns.ConstantColumn(60);
+                                    columns.RelativeColumn();
                                 });
 
                                 table.Header(header =>
@@ -429,9 +297,7 @@ namespace Restaurant.Controllers
                                 }
                             });
                         }
-                        // --------------------------------------------
-                        // OMZET
-                        // --------------------------------------------
+                        // ---------------- OMZET ----------------
                         else if (vm.Filter.Type == ReportType.Omzet)
                         {
                             column.Item().Text("Overzicht omzet").FontSize(14).Bold();
@@ -452,9 +318,9 @@ namespace Restaurant.Controllers
                             {
                                 table.ColumnsDefinition(columns =>
                                 {
-                                    columns.ConstantColumn(110);  // Datum
-                                    columns.ConstantColumn(80);   // Omzet
-                                    columns.RelativeColumn();     // Grafiek + waarde
+                                    columns.ConstantColumn(110);
+                                    columns.ConstantColumn(80);
+                                    columns.RelativeColumn();
                                 });
 
                                 table.Header(header =>
@@ -476,15 +342,12 @@ namespace Restaurant.Controllers
                                     });
                                 }
 
-                                // totaalregel
                                 table.Cell().Text("Totaal").Bold();
                                 table.Cell().Text(totaal.ToString("0.00")).Bold();
-                                table.Cell().Text(""); // leeg
+                                table.Cell().Text("");
                             });
                         }
-                        // --------------------------------------------
-                        // FEEDBACK
-                        // --------------------------------------------
+                        // ---------------- FEEDBACK ----------------
                         else if (vm.Filter.Type == ReportType.Feedback)
                         {
                             column.Item().Text("Overzicht feedback").FontSize(14).Bold();
@@ -498,7 +361,6 @@ namespace Restaurant.Controllers
 
                             var avgs = vm.FeedbackDailyAverages ?? new List<FeedbackReportRow>();
 
-                            // 1) Gemiddelde per dag + grafiek
                             if (avgs.Any())
                             {
                                 column.Item().Text("Gemiddelde sterren per dag:").Italic();
@@ -507,9 +369,9 @@ namespace Restaurant.Controllers
                                 {
                                     table.ColumnsDefinition(columns =>
                                     {
-                                        columns.ConstantColumn(110); // Datum
-                                        columns.ConstantColumn(80);  // Gemiddelde
-                                        columns.RelativeColumn();    // Grafiek + waarde
+                                        columns.ConstantColumn(110);
+                                        columns.ConstantColumn(80);
+                                        columns.RelativeColumn();
                                     });
 
                                     table.Header(header =>
@@ -526,23 +388,22 @@ namespace Restaurant.Controllers
 
                                         table.Cell().Element(cell =>
                                         {
-                                            var ratio = (float)a.Rating / 5f; // max 5 sterren
-                                            BarWithValue(cell, ratio, a.Rating.ToString() + "/5");
+                                            var ratio = (float)a.Rating / 5f;
+                                            BarWithValue(cell, ratio, a.Rating + "/5");
                                         });
                                     }
                                 });
                             }
 
-                            // 2) Detail per review (ALLES tonen)
                             column.Item().PaddingTop(8).Text("Detail per review:").Italic();
 
                             column.Item().Table(table =>
                             {
                                 table.ColumnsDefinition(columns =>
                                 {
-                                    columns.ConstantColumn(110); // Datum
-                                    columns.ConstantColumn(60);  // Sterren
-                                    columns.RelativeColumn();    // Opmerking
+                                    columns.ConstantColumn(110);
+                                    columns.ConstantColumn(60);
+                                    columns.RelativeColumn();
                                 });
 
                                 table.Header(header =>
