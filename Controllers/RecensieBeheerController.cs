@@ -2,7 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Restaurant.Data.UnitOfWork;
 using Restaurant.ViewModels;
-using AutoMapper; // ✅ TOEGEVOEGD
+using AutoMapper;
 
 namespace Restaurant.Controllers
 {
@@ -10,12 +10,13 @@ namespace Restaurant.Controllers
     public class RecensieBeheerController : Controller
     {
         private readonly IUnitOfWork _unitOfWork;
-        private readonly IMapper _mapper; // ✅ TOEGEVOEGD
+        private readonly IMapper _mapper;
+        private const int MAX_HOMEPAGE_RECENSIES = 5; // ✅ NIEUW: Constante voor limiet
 
-        public RecensieBeheerController(IUnitOfWork unitOfWork, IMapper mapper) // ✅ AANGEPAST
+        public RecensieBeheerController(IUnitOfWork unitOfWork, IMapper mapper)
         {
             _unitOfWork = unitOfWork;
-            _mapper = mapper; // ✅ TOEGEVOEGD
+            _mapper = mapper;
         }
 
         // GET: Overzicht van alle recensies
@@ -25,7 +26,6 @@ namespace Restaurant.Controllers
             {
                 var alleRecensies = await _unitOfWork.Reservaties.GetRecensiesMetEvaluatieAsync();
 
-                // ✅ Gebruik AutoMapper voor de mapping
                 var geselecteerd = _mapper.Map<List<RecensieBeheerViewModel>>(
                     alleRecensies.Where(r => r.ToonOpHomepage).ToList()
                 );
@@ -65,6 +65,22 @@ namespace Restaurant.Controllers
                 if (!reservatie.EvaluatieAantalSterren.HasValue)
                 {
                     return Json(new { success = false, message = "Deze reservatie heeft geen evaluatie" });
+                }
+
+                // ✅ NIEUW: Check limiet bij toevoegen
+                if (toonOpHomepage)
+                {
+                    var aantalGeselecteerd = await _unitOfWork.Reservaties.GetRecensiesMetEvaluatieAsync();
+                    var huidigAantal = aantalGeselecteerd.Count(r => r.ToonOpHomepage);
+
+                    if (huidigAantal >= MAX_HOMEPAGE_RECENSIES)
+                    {
+                        return Json(new
+                        {
+                            success = false,
+                            message = $"Maximum aantal recensies ({MAX_HOMEPAGE_RECENSIES}) bereikt. Verwijder eerst een andere recensie."
+                        });
+                    }
                 }
 
                 reservatie.ToonOpHomepage = toonOpHomepage;
