@@ -3,6 +3,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Restaurant.Models;
+using Restaurant.Data.UnitOfWork;
+using Restaurant.ViewModels;
+using AutoMapper; // ✅ TOEGEVOEGD
 
 namespace Restaurant.Controllers
 {
@@ -10,17 +13,29 @@ namespace Restaurant.Controllers
     {
         private readonly ILogger<HomeController> _logger;
         private readonly UserManager<CustomUser> _userManager;
+        private readonly IUnitOfWork _unitOfWork;
+        private readonly IMapper _mapper; // ✅ TOEGEVOEGD
 
         public HomeController(
             ILogger<HomeController> logger,
-            UserManager<CustomUser> userManager)
+            UserManager<CustomUser> userManager,
+            IUnitOfWork unitOfWork,
+            IMapper mapper) // ✅ TOEGEVOEGD
         {
             _logger = logger;
             _userManager = userManager;
+            _unitOfWork = unitOfWork;
+            _mapper = mapper; // ✅ TOEGEVOEGD
         }
 
-        public IActionResult HomePage()
+        public async Task<IActionResult> HomePage()
         {
+            // ✅ Haal geselecteerde recensies op en map met AutoMapper
+            var recensies = await _unitOfWork.Reservaties.GetGeselecteerdeRecensiesAsync();
+            var recensieViewModels = _mapper.Map<List<HomepageRecensieViewModel>>(recensies);
+
+            ViewBag.Recensies = recensieViewModels;
+
             return View();
         }
 

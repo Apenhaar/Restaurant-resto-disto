@@ -1,0 +1,289 @@
+﻿@model Restaurant.ViewModels.EnqueteViewModel
+
+@{
+    ViewData["Title"] = "Enquête - Resto Disto";
+    var showNoReservation = ViewBag.ShowNoReservationAlert ?? false;
+    var showExpired = ViewBag.ShowExpiredAlert ?? false;
+    var verlooptOp = ViewBag.VerlooptOp as DateTime?;
+    var isAlIngevuld = ViewBag.IsAlIngevuld ?? false;
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            
+            @if (!showNoReservation && !showExpired && Model.ReservatieId > 0)
+            {
+                <!-- Normaal enquête formulier -->
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white">
+                        <h3 class="mb-0">
+                            <i class="fas fa-star me-2"></i>
+                            Deel je ervaring met ons
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        
+                        @if (isAlIngevuld)
+                        {
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Je hebt deze enquête al ingevuld. Je kunt je beoordeling hieronder aanpassen.
+                            </div>
+                        }
+
+                        <p class="text-muted mb-4">
+                            Beste <strong>@Model.KlantNaam</strong>,<br/>
+                            Bedankt voor je bezoek op <strong>@Model.ReservatieDatum.ToString("dd-MM-yyyy")</strong> 
+                            om <strong>@Model.TijdslotNaam</strong>. We horen graag je mening!
+                        </p>
+
+                        <form id="enqueteForm">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" id="reservatieId" value="@Model.ReservatieId" />
+
+                            <!-- Rating Sterren -->
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    Hoe tevreden ben je met je bezoek?
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <div class="rating-stars mt-2" id="ratingSterren">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        <i class="far fa-star fa-3x star-icon" 
+                                           data-value="@i" 
+                                           style="cursor: pointer; color: #ddd; margin-right: 10px;"></i>
+                                    }
+                                </div>
+                                <input type="hidden" id="aantalSterren" value="@Model.AantalSterren" required />
+                                <small class="text-danger" id="sterrenError" style="display: none;">Selecteer een score</small>
+                            </div>
+
+                            <!-- Opmerkingen -->
+                            <div class="mb-4">
+                                <label for="opmerkingen" class="form-label fw-bold">
+                                    Opmerkingen (optioneel)
+                                </label>
+                                <textarea id="opmerkingen" 
+                                          class="form-control" 
+                                          rows="5" 
+                                          maxlength="500"
+                                          placeholder="Deel je ervaring met ons. Wat vond je goed? Wat kunnen we verbeteren?">@Model.Opmerkingen</textarea>
+                                <div class="form-text">Maximaal 500 karakters</div>
+                            </div>
+
+                            <!-- Buttons -->
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-check me-2"></i>
+                                    Verstuur beoordeling
+                                </button>
+                                <a href="@Url.Action("HomePage", "Home")" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i>
+                                    Terug naar homepage
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <!--  Placeholder voor geen reservatie / verlopen -->
+                <div class="card shadow">
+                    <div class="card-body text-center p-5">
+                        <i class="fas fa-info-circle text-info" style="font-size: 80px;"></i>
+                        <h2 class="mt-4 mb-3">Enquête niet beschikbaar</h2>
+                        <a href="@Url.Action("HomePage", "Home")" class="btn btn-primary mt-3">
+                            <i class="fas fa-home me-2"></i>
+                            Terug naar homepage
+                        </a>
+                    </div>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .star-icon {
+            transition: transform 0.2s, color 0.2s;
+        }
+        
+        .star-icon:hover {
+            transform: scale(1.1);
+        }
+        
+        .star-icon.filled {
+            color: #ffc107 !important;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <script>
+        $(document).ready(function() {
+            
+            //  Check voor alerts bij page load
+            @if (showNoReservation)
+            {
+                <text>
+                Swal.fire({
+                    icon: 'info',
+                    title: 'Geen reservatie gevonden',
+                    html: 'We konden geen afgeronde reservatie vinden voor je account.<br><br>De enquête is alleen beschikbaar na een betaald bezoek aan ons restaurant.',
+                    confirmButtonText: 'Terug naar homepage',
+                    confirmButtonColor: '#0d6efd'
+                }).then(() => {
+                    window.location.href = '@Url.Action("HomePage", "Home")';
+                });
+                </text>
+            }
+            else if (showExpired)
+            {
+                var verlooptDatum = verlooptOp?.ToString("dd-MM-yyyy") ?? "";
+                <text>
+                var verlooptDatum = '@verlooptDatum';
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Enquête verlopen',
+                    html: `Helaas is de termijn om deze enquête in te vullen verlopen.<br><br>De enquête was geldig tot <strong>${verlooptDatum}</strong>.<br><br>Bij een volgend bezoek krijg je opnieuw de kans om je mening te delen!`,
+                    confirmButtonText: 'Terug naar homepage',
+                    confirmButtonColor: '#0d6efd'
+                }).then(() => {
+                    window.location.href = '@Url.Action("HomePage", "Home")';
+                });
+                </text>
+            }
+
+            // ✅ Sterren interactie
+            var huidigeScore = parseInt($('#aantalSterren').val()) || 0;
+            
+            // Initiële sterren instellen
+            if (huidigeScore > 0) {
+                $('.star-icon').each(function() {
+                    var value = parseInt($(this).data('value'));
+                    if (value <= huidigeScore) {
+                        $(this).removeClass('far').addClass('fas filled');
+                    }
+                });
+            }
+
+            // Hover effect
+            $('.star-icon').on('mouseenter', function() {
+                var value = parseInt($(this).data('value'));
+                $('.star-icon').each(function() {
+                    var starValue = parseInt($(this).data('value'));
+                    if (starValue <= value) {
+                        $(this).removeClass('far').addClass('fas filled');
+                    } else {
+                        $(this).removeClass('fas filled').addClass('far');
+                    }
+                });
+            });
+
+            // Reset on mouse leave (terug naar geselecteerde waarde)
+            $('#ratingSterren').on('mouseleave', function() {
+                var selectedValue = parseInt($('#aantalSterren').val()) || 0;
+                $('.star-icon').each(function() {
+                    var starValue = parseInt($(this).data('value'));
+                    if (starValue <= selectedValue) {
+                        $(this).removeClass('far').addClass('fas filled');
+                    } else {
+                        $(this).removeClass('fas filled').addClass('far');
+                    }
+                });
+            });
+
+            // Click event
+            $('.star-icon').on('click', function() {
+                var value = parseInt($(this).data('value'));
+                $('#aantalSterren').val(value);
+                $('#sterrenError').hide();
+                
+                $('.star-icon').each(function() {
+                    var starValue = parseInt($(this).data('value'));
+                    if (starValue <= value) {
+                        $(this).removeClass('far').addClass('fas filled');
+                    } else {
+                        $(this).removeClass('fas filled').addClass('far');
+                    }
+                });
+            });
+
+            //  Form submit via AJAX
+            $('#enqueteForm').on('submit', function(e) {
+                e.preventDefault();
+
+                var aantalSterren = parseInt($('#aantalSterren').val());
+                if (!aantalSterren || aantalSterren < 1 || aantalSterren > 5) {
+                    $('#sterrenError').show();
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oeps!',
+                        text: 'Selecteer een score tussen 1 en 5 sterren.',
+                        confirmButtonColor: '#dc3545'
+                    });
+                    return;
+                }
+
+                var formData = {
+                    ReservatieId: parseInt($('#reservatieId').val()),
+                    AantalSterren: aantalSterren,
+                    Opmerkingen: $('#opmerkingen').val().trim(),
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                };
+
+                $.ajax({
+                    url: '@Url.Action("Opslaan", "Enquete")',
+                    type: 'POST',
+                    data: formData,
+                    success: function(response) {
+                        if (response.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Bedankt!',
+                                html: '<strong>Bedankt voor je feedback!</strong><br><br>Je beoordeling helpt ons om onze service te verbeteren. We waarderen je tijd en input enorm!',
+                                confirmButtonText: 'Terug naar homepage',
+                                confirmButtonColor: '#198754'
+                            }).then(() => {
+                                window.location.href = '@Url.Action("HomePage", "Home")';
+                            });
+                        } else {
+                            if (response.expired) {
+                                Swal.fire({
+                                    icon: 'warning',
+                                    title: 'Enquête verlopen',
+                                    text: response.message,
+                                    confirmButtonColor: '#ffc107'
+                                }).then(() => {
+                                    window.location.reload();
+                                });
+                            } else {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Fout',
+                                    text: response.message || 'Er ging iets mis.',
+                                    confirmButtonColor: '#dc3545'
+                                });
+                            }
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Fout',
+                            text: 'Er ging iets mis bij het versturen. Probeer het opnieuw.',
+                            confirmButtonColor: '#dc3545'
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+}

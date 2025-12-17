@@ -9,3 +9,270 @@
         </a>
     </div>
 </div>
+
+<!-- ✅ RECENSIES CAROUSEL - Verbeterde Styling -->
+@if (ViewBag.Recensies != null && ((List<Restaurant.ViewModels.HomepageRecensieViewModel>)ViewBag.Recensies).Any())
+{
+    <section class="recensies-section py-5">
+        <div class="container">
+            <h2 class="text-center mb-2">
+                <i class="fas fa-star text-warning me-2"></i>
+                Wat onze gasten zeggen
+            </h2>
+            <p class="text-center text-muted text-color-black mb-5">Echte ervaringen van onze tevreden gasten</p>
+            
+            <div id="recensieCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5000">
+                <!-- Carousel Indicators -->
+                @{
+                    var recensies = (List<Restaurant.ViewModels.HomepageRecensieViewModel>)ViewBag.Recensies;
+                    if (recensies.Count > 1)
+                    {
+                        <div class="carousel-indicators">
+                            @for (int i = 0; i < recensies.Count; i++)
+                            {
+                                <button type="button" 
+                                        data-bs-target="#recensieCarousel" 
+                                        data-bs-slide-to="@i" 
+                                        class="@(i == 0 ? "active" : "")" 
+                                        aria-current="@(i == 0 ? "true" : "false")" 
+                                        aria-label="Slide @(i + 1)">
+                                </button>
+                            }
+                        </div>
+                    }
+                }
+                
+                <div class="carousel-inner">
+                    @{
+                        for (int i = 0; i < recensies.Count; i++)
+                        {
+                            var recensie = recensies[i];
+                            <div class="carousel-item @(i == 0 ? "active" : "")">
+                                <div class="recensie-card mx-auto">
+                                    <div class="card border-0 shadow-lg">
+                                        <div class="card-body p-5">
+                                            <!-- Sterren Rating -->
+                                            <div class="stars-container mb-4">
+                                                @for (int s = 1; s <= 5; s++)
+                                                {
+                                                    if (s <= recensie.AantalSterren)
+                                                    {
+                                                        <i class="fas fa-star star-filled"></i>
+                                                    }
+                                                    else
+                                                    {
+                                                        <i class="far fa-star star-empty"></i>
+                                                    }
+                                                }
+                                            </div>
+                                            
+                                            <!-- Recensie Tekst -->
+                                            @if (!string.IsNullOrEmpty(recensie.Opmerkingen))
+                                            {
+                                                <p class="recensie-text">
+                                                    "@recensie.Opmerkingen"
+                                                </p>
+                                            }
+                                            else
+                                            {
+                                                <p class="recensie-text fst-italic text-muted">
+                                                    "Een geweldige ervaring!"
+                                                </p>
+                                            }
+                                            
+                                            <!-- Klant Info -->
+                                            <div class="klant-info mt-4">
+                                                <div class="divider mb-3"></div>
+                                                <p class="klant-naam mb-1">@recensie.KlantNaam</p>
+                                                <p class="klant-datum mb-0">
+                                                    <i class="far fa-calendar-alt me-1"></i>
+                                                    @recensie.Datum.ToString("MMMM yyyy")
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+                
+                <!-- Carousel Controls -->
+                @if (recensies.Count > 1)
+                {
+                    <button class="carousel-control-prev" type="button" data-bs-target="#recensieCarousel" data-bs-slide="prev">
+                        <span class="carousel-control-custom">
+                            <i class="fas fa-chevron-left"></i>
+                        </span>
+                        <span class="visually-hidden">Vorige</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#recensieCarousel" data-bs-slide="next">
+                        <span class="carousel-control-custom">
+                            <i class="fas fa-chevron-right"></i>
+                        </span>
+                        <span class="visually-hidden">Volgende</span>
+                    </button>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@section Styles {
+    <style>
+        /* ========================================
+           RECENSIES CAROUSEL STYLING
+           ======================================== */
+        
+        .recensies-section {
+            background: transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .recensies-section .container {
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Carousel Fade Effect */
+        .carousel-fade .carousel-item {
+            opacity: 0;
+            transition: opacity 0.6s ease-in-out;
+        }
+        
+        .carousel-fade .carousel-item.active {
+            opacity: 1;
+        }
+        
+        /* Recensie Card */
+        .recensie-card {
+            max-width: 800px;
+            transition: transform 0.3s ease;
+        }
+        
+        .recensie-card .card {
+            border-radius: 20px;
+            background: #ffffff;
+            min-height: 350px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .recensie-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        /* Sterren Container */
+        .stars-container {
+            text-align: center;
+            font-size: 1.8rem;
+            letter-spacing: 5px;
+        }
+        
+        .star-filled {
+            color: #ffc107;
+            text-shadow: 0 2px 4px rgba(255, 193, 7, 0.3);
+        }
+        
+        .star-empty {
+            color: #dee2e6;
+        }
+        
+        /* Recensie Tekst */
+        .recensie-text {
+            font-size: 1.25rem;
+            line-height: 1.8;
+            color: #495057;
+            font-style: italic;
+            text-align: center;
+            margin: 0 auto;
+            max-width: 90%;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Klant Info */
+        .klant-info {
+            text-align: center;
+        }
+        
+        .divider {
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #ffc107, transparent);
+            margin: 0 auto;
+        }
+        
+        .klant-naam {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #212529;
+        }
+        
+        .klant-datum {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+        
+        /* Carousel Controls */
+        .carousel-control-prev,
+        .carousel-control-next {
+            width: 60px;
+            opacity: 1;
+        }
+        
+        .carousel-control-custom {
+            width: 50px;
+            height: 50px;
+            background: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .carousel-control-custom i {
+            font-size: 1.2rem;
+            color: #212529;
+        }
+        
+        .carousel-control-prev:hover .carousel-control-custom,
+        .carousel-control-next:hover .carousel-control-custom {
+            background: #ffc107;
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(255, 193, 7, 0.4);
+        }
+        
+        .carousel-control-prev:hover .carousel-control-custom i,
+        .carousel-control-next:hover .carousel-control-custom i {
+            color: #ffffff;
+        }
+        
+        /* Carousel Indicators */
+        .carousel-indicators {
+            margin-bottom: -40px;
+        }
+        
+        .carousel-indicators button {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #dee2e6;
+            border: 2px solid #ffffff;
+            opacity: 0.5;
+            transition: all 0.3s ease;
+        }
+        
+        .carousel-indicators button.active {
+            background-color: #ffc107;
+            opacity: 1;
+            transform: scale(1.2);
+        }
+    </style>
+}

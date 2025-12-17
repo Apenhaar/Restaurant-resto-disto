@@ -29,10 +29,14 @@ namespace Restaurant.Controllers
         {
             try
             {
-                var vandaag = DateTime.Today;
                 var reservaties = await _unitOfWork.Reservaties.GetAllAsync();
+
+                // ✅ AANGEPAST: Alle niet-betaalde reservaties waar klant aanwezig is
+                // (Geen datum filter - toon ALLE openstaande rekeningen)
                 var openReservaties = reservaties
-                    .Where(r => r.Datum == vandaag && !r.Betaald && r.IsAanwezig)
+                    .Where(r => !r.Betaald && r.IsAanwezig)
+                    .OrderBy(r => r.Datum) // ✅ Sorteer op datum (oudste eerst)
+                    .ThenBy(r => r.TijdSlotId)
                     .ToList();
 
                 var tafelOverzichtList = new List<TafelAfrekenViewModel>();
@@ -205,47 +209,89 @@ namespace Restaurant.Controllers
                 _unitOfWork.Reservaties.Update(reservatie);
                 await _unitOfWork.SaveChangesAsync();
 
-                // Verstuur factuurmail (niet blocking)
+                // Verstuur factuurmail
+                bool factuurMailSuccess = false;
                 try
                 {
-                    var (onderwerp, body) = await BouwFactuurMailAsync(reservatieId);
-                    if (!string.IsNullOrEmpty(onderwerp) && !string.IsNullOrEmpty(body))
+                    var (factuurOnderwerp, factuurBody) = await BouwFactuurMailAsync(reservatieId);
+                    if (!string.IsNullOrEmpty(factuurOnderwerp) && !string.IsNullOrEmpty(factuurBody))
                     {
-                        var htmlBody = System.Web.HttpUtility.HtmlEncode(body).Replace("\n", "<br/>");
+                        var htmlBody = System.Web.HttpUtility.HtmlEncode(factuurBody).Replace("\n", "<br/>");
 
                         var mailResult = await _emailService.SendAsync(
                             reservatie.CustomUser.Email,
-                            onderwerp,
+                            factuurOnderwerp,
                             htmlBody
                         );
 
+                        factuurMailSuccess = mailResult.IsSuccess;
+
                         if (!mailResult.IsSuccess)
                         {
-                            Console.WriteLine($"⚠️ Mail versturen mislukt: {mailResult.ErrorMessage}");
-                            return Json(new
-                            {
-                                success = true,
-                                warning = true,
-                                message = $"Betaling via {betaalMethode} voltooid, maar mail kon niet verzonden worden."
-                            });
+                            Console.WriteLine($"⚠️ Factuur mail mislukt: {mailResult.ErrorMessage}");
                         }
                     }
                 }
                 catch (Exception mailEx)
                 {
-                    Console.WriteLine($"⚠️ Mail exceptie: {mailEx.Message}");
-                    return Json(new
+                    Console.WriteLine($"⚠️ Factuur mail exceptie: {mailEx.Message}");
+                }
+
+                // ✅ Verstuur enquête mail
+                bool enqueteMailSuccess = false;
+                try
+                {
+                    var (enqueteOnderwerp, enqueteHtmlBody) = await BouwEnqueteMailAsync(reservatieId);
+                    if (!string.IsNullOrEmpty(enqueteOnderwerp) && !string.IsNullOrEmpty(enqueteHtmlBody))
                     {
-                        success = true,
-                        warning = true,
-                        message = $"Betaling via {betaalMethode} voltooid, maar mail kon niet verzonden worden."
-                    });
+                        // ✅ GEEN EXTRA ENCODING - body is al HTML
+                        var mailResult = await _emailService.SendAsync(
+                            reservatie.CustomUser.Email,
+                            enqueteOnderwerp,
+                            enqueteHtmlBody // ✅ Direct de HTML body gebruiken
+                        );
+
+                        enqueteMailSuccess = mailResult.IsSuccess;
+
+                        if (mailResult.IsSuccess)
+                        {
+                            Console.WriteLine($"✅ Enquête mail verstuurd naar {reservatie.CustomUser.Email}");
+                        }
+                        else
+                        {
+                            Console.WriteLine($"⚠️ Enquête mail mislukt: {mailResult.ErrorMessage}");
+                        }
+                    }
+                }
+                catch (Exception mailEx)
+                {
+                    Console.WriteLine($"⚠️ Enquête mail exceptie: {mailEx.Message}");
+                }
+
+                // Bepaal bericht op basis van mail status
+                string message;
+                if (factuurMailSuccess && enqueteMailSuccess)
+                {
+                    message = $"Betaling via {betaalMethode} voltooid! Factuur en enquête verstuurd.";
+                }
+                else if (factuurMailSuccess)
+                {
+                    message = $"Betaling via {betaalMethode} voltooid en factuur verstuurd. Enquête mail kon niet verzonden worden.";
+                }
+                else if (enqueteMailSuccess)
+                {
+                    message = $"Betaling via {betaalMethode} voltooid en enquête verstuurd. Factuur mail kon niet verzonden worden.";
+                }
+                else
+                {
+                    message = $"Betaling via {betaalMethode} voltooid, maar mails konden niet verzonden worden.";
                 }
 
                 return Json(new
                 {
                     success = true,
-                    message = $"Betaling via {betaalMethode} voltooid en factuur verstuurd!"
+                    message = message,
+                    warning = !factuurMailSuccess || !enqueteMailSuccess
                 });
             }
             catch (Exception ex)
@@ -363,6 +409,59 @@ namespace Restaurant.Controllers
             catch (Exception ex)
             {
                 Console.WriteLine($"❌ Fout bij bouwen factuur: {ex.Message}");
+                return (null, null);
+            }
+        }
+
+        // ✅ NIEUW: Bouw enquête mail (simpel, zonder token)
+        private async Task<(string onderwerp, string body)> BouwEnqueteMailAsync(int reservatieId)
+        {
+            try
+            {
+                // Mail template ID 7 voor enquête
+                var mailTemplate = await _unitOfWork.Mails.GetByIdAsync(7);
+                if (mailTemplate == null)
+                {
+                    Console.WriteLine("⚠️ Mail template 7 (enquête) niet gevonden!");
+                    return (null, null);
+                }
+
+                var reservatie = await _unitOfWork.Reservaties.GetReservatieMetDetailsAsync(reservatieId);
+                if (reservatie == null || reservatie.CustomUser == null)
+                {
+                    return (null, null);
+                }
+
+                // ✅ Bouw enquête URL
+                var enqueteUrl = $"{Request.Scheme}://{Request.Host}/Enquete/Invullen";
+
+                var onderwerp = mailTemplate.Onderwerp
+                    .Replace("[VOORNAAM]", reservatie.CustomUser.Voornaam ?? "")
+                    .Replace("[ACHTERNAAM]", reservatie.CustomUser.Achternaam ?? "");
+
+                var body = mailTemplate.Body
+                    .Replace("[VOORNAAM]", reservatie.CustomUser.Voornaam ?? "")
+                    .Replace("[ACHTERNAAM]", reservatie.CustomUser.Achternaam ?? "")
+                    .Replace("[RESERVATIE_ID]", $"#{reservatie.Id}")
+                    .Replace("[DATUM]", reservatie.Datum.ToString("dd-MM-yyyy"))
+                    .Replace("[TIJD]", reservatie.Tijdslot?.Naam ?? "TBD")
+                    .Replace("[ENQUETE_LINK]", enqueteUrl) // ✅ Eerst URL tekst
+                    .Replace("[RESTAURANT_NAAM]", "Resto Disto")
+                    .Replace("[CONTACT_EMAIL]", "info@restodisto.be");
+
+                // ✅ NIEUW: Maak klikbare HTML link
+                // We encoderen eerst de hele body, dan vervangen we de plain URL door een <a> tag
+                var htmlBody = System.Web.HttpUtility.HtmlEncode(body)
+                    .Replace("\n", "<br/>") // Newlines naar <br/>
+                    .Replace(System.Web.HttpUtility.HtmlEncode(enqueteUrl),
+                             $"<a href=\"{enqueteUrl}\" style=\"color: #0d6efd; text-decoration: underline;\">{enqueteUrl}</a>");
+
+                Console.WriteLine("✅ Enquête mail opgebouwd!");
+                return (onderwerp, htmlBody); // ✅ Return HTML body in plaats van plain body
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"❌ Fout bij bouwen enquête mail: {ex.Message}");
                 return (null, null);
             }
         }
