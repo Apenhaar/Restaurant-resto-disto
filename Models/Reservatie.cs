@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Restaurant.Models
 {
@@ -28,8 +29,11 @@ namespace Restaurant.Models
         public int? EvaluatieAantalSterren { get; set; }
         public string? EvaluatieOpmerkingen { get; set; }
 
+        public bool ToonOpHomepage { get; set; } = false;
+
         // Navigation properties
         public virtual CustomUser CustomUser { get; set; }
+
         public virtual Tijdslot Tijdslot { get; set; }
         public virtual ICollection<TafelLijst> Tafellijsten { get; set; }
         public virtual ICollection<Bestelling> Bestellingen { get; set; } = new List<Bestelling>();

@@ -33,6 +33,9 @@
             justify-content: center;
         }
     </style>
+    @* ✅ NIEUW: Render custom styles per view *@
+    @await RenderSectionAsync("Styles", required: false)
+
 </head>
 
 <body>
