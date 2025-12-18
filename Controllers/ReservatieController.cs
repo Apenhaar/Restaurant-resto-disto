@@ -280,7 +280,7 @@ namespace Restaurant.Controllers
 
             return input;
         }
-[Authorize(Roles = "Zaalverantwoordelijke,Eigenaar")]
+[Authorize(Roles = "Eigenaar")]
         public async Task<IActionResult> Beheer(DateTime? datum, int? tijdslotId)
         {
             var vm = new ReservatieBeheerFilterViewModel
@@ -307,7 +307,7 @@ namespace Restaurant.Controllers
         }
         
         [HttpGet]
-        [Authorize(Roles = "Zaalverantwoordelijke,Eigenaar")]
+        [Authorize(Roles = "Eigenaar")]
         public async Task<IActionResult> Edit(int id)
         {
             var reservatie = await _unitOfWork.Reservaties.GetByIdAsync(id);
@@ -321,7 +321,7 @@ namespace Restaurant.Controllers
         }
         
         [HttpPost]
-        [Authorize(Roles = "Zaalverantwoordelijke,Eigenaar")]
+        [Authorize(Roles = "Eigenaar")]
         public async Task<IActionResult> Edit(ReservatieBeheerViewModel vm)
         {
             var minPersonen = await _unitOfWork.Parameters.GetMinPersonenPerReservatie();
