@@ -177,8 +177,14 @@ namespace Restaurant.Configuration
             // Voeg toe
             CreateMap<Tafel, TafelItemViewModel>()
                 .ForMember(dest => dest.IsGeselecteerd, opt => opt.Ignore())
-                .ForMember(dest => dest.IsBeschikbaar, opt => opt.Ignore());
-            CreateMap<Tafel, TafelBeheerViewModel>().ReverseMap();
+                .ForMember(dest => dest.IsBeschikbaar, opt => opt.Ignore())
+                .ForMember(dest => dest.Width, opt => opt.MapFrom(src => src.Width))
+                .ForMember(dest => dest.Height, opt => opt.MapFrom(src => src.Height))
+                .ForMember(dest => dest.Vorm, opt => opt.MapFrom(src => src.Vorm))
+                .ForMember(dest => dest.PositionX, opt => opt.MapFrom(src => src.PositionX))
+                .ForMember(dest => dest.PositionY, opt => opt.MapFrom(src => src.PositionY));
+            
+            CreateMap<Tafel, TafelBeheerViewModelV2>().ReverseMap();
             
         }
     }
