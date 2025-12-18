@@ -1,0 +1,560 @@
+@model IEnumerable<TafelBeheerViewModelV2>
+
+@{
+ViewData["Title"] = "Tafelbeheer";
+}
+
+<style>
+    .canvas-container {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow:  0 8px 32px rgba(0, 0, 0, 0.1);
+        position: relative;
+    }
+
+    /* Fabric.js canvas wrapper */
+    .canvas-container .canvas-wrapper {
+        border: 2px solid rgba(255, 255, 255, 0.4) !important;
+        border-radius: 8px ! important;
+        box-shadow:  0 4px 12px rgba(0, 0, 0, 0.15) !important;
+        background: #ffffff !important;
+        position: relative !important;
+    }
+
+    /* FORCEER PERFECTE UITLIJNING VAN BEIDE CANVAS LAGEN */
+    .canvas-container canvas {
+        position: absolute ! important;
+        left: 0 !important;
+        top:  0 !important;
+    }
+
+    .canvas-container .lower-canvas {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        background: #ffffff !important;
+    }
+
+    .canvas-container .upper-canvas {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 ! important;
+        background: transparent ! important;
+        pointer-events: auto !important;
+    }
+
+    /* Verwijder eventuele pseudo-elementen */
+    .canvas-container::before,
+    .canvas-container::after,
+    .canvas-container .canvas-wrapper::before,
+    .canvas-container .canvas-wrapper::after {
+        content: none !important;
+        display: none !important;
+    }
+
+    .controls-panel {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow:  0 4px 16px rgba(0, 0, 0, 0.1);
+    }
+
+    .tool-btn {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    .legend-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 8px;
+    }
+
+    .legend-color {
+        width: 20px;
+        height: 20px;
+        border-radius: 4px;
+        margin-right:  8px;
+    }
+</style>
+
+<h2 class="mb-4">Tafelbeheer</h2>
+
+<div class="row">
+    <div class="col-md-9">
+        <div class="canvas-container">
+            <canvas id="canvas" width="900" height="600"></canvas>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="controls-panel">
+            <h5 class="mb-3">Acties</h5>
+            <button class="btn btn-primary tool-btn" id="addCircleBtn">
+                <i class="bi bi-circle"></i> Ronde tafel
+            </button>
+            <button class="btn btn-primary tool-btn" id="addRectangleBtn">
+                <i class="bi bi-square"></i> Rechthoekige tafel
+            </button>
+            <button class="btn btn-primary tool-btn" id="addSquareBtn">
+                <i class="bi bi-square"></i> Vierkante tafel
+            </button>
+            <button class="btn btn-danger tool-btn" id="deleteBtn">
+                <i class="bi bi-trash"></i> Verwijder tafel
+            </button>
+
+            <hr class="my-3">
+
+            <h6>Legende</h6>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #28a745;"></div>
+                <small>Actief</small>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #6c757d;"></div>
+                <small>Inactief</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal voor tafel eigenschappen -->
+<div class="modal fade" id="tafelModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Tafel eigenschappen</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="tafelForm">
+                    <input type="hidden" id="tafelId" />
+                    <input type="hidden" id="positionX" />
+                    <input type="hidden" id="positionY" />
+                    <input type="hidden" id="vorm" />
+
+                    <div class="mb-3">
+                        <label for="tafelnummer" class="form-label">Tafelnummer</label>
+                        <input type="text" class="form-control" id="tafelnummer" required />
+                    </div>
+                    <div class="mb-3">
+                        <label for="minimumAantalPersonen" class="form-label">Minimum aantal personen</label>
+                        <input type="number" class="form-control" id="minimumAantalPersonen" required min="1" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="capaciteit" class="form-label">Capaciteit</label>
+                        <input type="number" class="form-control" id="capaciteit" required min="1" />
+                    </div>
+
+                    <!-- NIEUWE VELDEN VOOR WIDTH EN HEIGHT -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="width" class="form-label">Breedte (px)</label>
+                            <input type="number" class="form-control" id="width" required min="20" />
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="height" class="form-label">Hoogte (px)</label>
+                            <input type="number" class="form-control" id="height" required min="20" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="actief" checked />
+                        <label class="form-check-label" for="actief">Tafel is actief</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuleren</button>
+                <button type="button" class="btn btn-primary" id="saveTafel">Opslaan</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    let canvas;
+    let modal;
+    let currentShape = null;
+
+    $(document).ready(function() {
+        modal = new bootstrap.Modal(document. getElementById('tafelModal'));
+
+        canvas = new fabric.Canvas('canvas', {
+            backgroundColor: '#ffffff',
+            enableRetinaScaling: true,
+            renderOnAddRemove: true
+        });
+
+        // FORCEER UITLIJNING NA INITIALISATIE
+        setTimeout(function() {
+            $('.canvas-container .lower-canvas, .canvas-container .upper-canvas').css({
+                'position': 'absolute',
+                'left': '0px',
+                'top': '0px',
+                'margin': '0',
+                'padding': '0'
+            });
+
+            $('.canvas-container .lower-canvas').css({
+                'background': '#ffffff'
+            });
+
+            $('.canvas-container .upper-canvas').css({
+                'background': 'transparent'
+            });
+        }, 50);
+
+        fabric.Object.prototype.set({
+            transparentCorners: false,
+            borderColor: '#2196F3',
+            cornerColor:  '#2196F3',
+            cornerSize: 8,
+            cornerStyle: 'circle',
+            borderScaleFactor: 2
+        });
+
+        loadTafels();
+
+        canvas.on('object:moving', function(options) {
+            const obj = options.target;
+            const bounds = obj.getBoundingRect();
+
+            if (bounds.left < 0) {
+                obj.set({ left: obj. left - bounds.left });
+            }
+            if (bounds.top < 0) {
+                obj.set({ top: obj. top - bounds.top });
+            }
+            if (bounds.left + bounds.width > canvas.width) {
+                obj.set({ left: obj.left - (bounds.left + bounds.width - canvas.width) });
+            }
+            if (bounds.top + bounds.height > canvas.height) {
+                obj.set({ top: obj.top - (bounds.top + bounds.height - canvas.height) });
+            }
+        });
+
+        canvas.on('object:modified', function(options) {
+            const obj = options.target;
+            if (obj && obj.tafelData) {
+                updateTafelPosition(obj);
+            }
+        });
+
+        let lastClickTime = 0;
+        let lastClickedObject = null;
+
+        canvas.on('mouse:down', function(options) {
+            if (! options.target || !options.target.tafelData) return;
+
+            const currentTime = new Date().getTime();
+            const timeDiff = currentTime - lastClickTime;
+
+            if (timeDiff < 300 && lastClickedObject === options.target) {
+                openEditModal(options.target);
+                lastClickTime = 0;
+                lastClickedObject = null;
+            } else {
+                lastClickTime = currentTime;
+                lastClickedObject = options.target;
+            }
+        });
+
+        $('#addCircleBtn').click(function() {
+            openNewTafelModal('circle');
+        });
+
+        $('#addRectangleBtn').click(function() {
+            openNewTafelModal('rectangle');
+        });
+
+        $('#addSquareBtn').click(function() {
+            openNewTafelModal('square');
+        });
+
+        $('#deleteBtn').click(function() {
+            const activeObject = canvas.getActiveObject();
+            if (activeObject && activeObject.tafelData) {
+                deleteTafel(activeObject);
+            } else {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Geen selectie',
+                    text:  'Selecteer eerst een tafel om te verwijderen'
+                });
+            }
+        });
+
+        $('#saveTafel').click(function() {
+            saveTafel();
+        });
+    });
+
+    function loadTafels() {
+        const tafels = @Html.Raw(Json.Serialize(Model));
+
+        tafels.forEach(function(tafel) {
+            createTableOnCanvas(tafel);
+        });
+
+        canvas.renderAll();
+    }
+
+    function createTableOnCanvas(tafelData) {
+        const isActief = tafelData.actief;
+        const color = isActief ? '#28a745' : '#6c757d';
+        const aantalPersonen = tafelData. aantalPersonen || 4;
+        let shape;
+
+        // GEBRUIK WIDTH EN HEIGHT UIT DATA
+        if (tafelData. vorm === 'circle') {
+            // Voor cirkel gebruiken we width als diameter (radius = width/2)
+            const radius = (tafelData.width || 60) / 2;
+            shape = new fabric.Circle({
+                radius: radius,
+                fill: color,
+                stroke:  '#ffffff',
+                strokeWidth: 3,
+                originX: 'center',
+                originY: 'center'
+            });
+        } else if (tafelData.vorm === 'rectangle') {
+            const width = tafelData.width || 120;
+            const height = tafelData.height || 80;
+            shape = new fabric.Rect({
+                width:  width,
+                height: height,
+                fill: color,
+                stroke: '#ffffff',
+                strokeWidth: 3,
+                originX: 'center',
+                originY: 'center',
+                rx: 8,
+                ry: 8
+            });
+        } else { // square
+            const size = tafelData.width || 80;
+            shape = new fabric.Rect({
+                width:  size,
+                height: size,
+                fill: color,
+                stroke: '#ffffff',
+                strokeWidth: 3,
+                originX: 'center',
+                originY: 'center',
+                rx: 8,
+                ry: 8
+            });
+        }
+
+        const nummerText = new fabric.Text(tafelData. tafelNummer || '', {
+            fontSize: 20,
+            fill: '#ffffff',
+            fontWeight: 'bold',
+            originX: 'center',
+            originY: 'center',
+            top: -10
+        });
+
+        const capaciteitText = new fabric.Text(aantalPersonen + 'p', {
+            fontSize:  14,
+            fill: '#ffffff',
+            originX: 'center',
+            originY:  'center',
+            top:  12
+        });
+
+        const group = new fabric.Group([shape, nummerText, capaciteitText], {
+            left: tafelData.positionX || 100,
+            top: tafelData.positionY || 100,
+            selectable: true,
+            hasControls: true,
+            hasBorders: true,
+            lockRotation: true,
+            lockScalingX: true,
+            lockScalingY: true
+        });
+
+        group.tafelData = tafelData;
+
+        group.setControlsVisibility({
+            mt:  false, mb: false, ml: false, mr: false,
+            bl: false, br: false, tl: false, tr: false,
+            mtr: false
+        });
+
+        canvas.add(group);
+    }
+
+    function openNewTafelModal(vorm) {
+        $('#modalTitle').text('Nieuwe Tafel');
+        $('#tafelId').val('0');
+        $('#tafelnummer').val('');
+        $('#minimumAantalPersonen').val('2');
+        $('#capaciteit').val('4');
+        $('#actief').prop('checked', true);
+        $('#positionX').val('200');
+        $('#positionY').val('200');
+        $('#vorm').val(vorm);
+
+        // DEFAULT WAARDES VOOR WIDTH EN HEIGHT OP BASIS VAN VORM
+        if (vorm === 'circle') {
+            $('#width').val('60');  // diameter
+            $('#height').val('60'); // diameter (zelfde als width voor cirkel)
+        } else if (vorm === 'rectangle') {
+            $('#width').val('120');
+            $('#height').val('80');
+        } else { // square
+            $('#width').val('80');
+            $('#height').val('80');
+        }
+
+        currentShape = null;
+        modal. show();
+    }
+
+    function openEditModal(shape) {
+        const data = shape.tafelData;
+
+        $('#modalTitle').text('Tafel Bewerken');
+        $('#tafelId').val(data.id);
+        $('#tafelnummer').val(data.tafelNummer);
+        $('#minimumAantalPersonen').val(data.minAantalPersonen);
+        $('#capaciteit').val(data.aantalPersonen);
+        $('#actief').prop('checked', data.actief);
+        $('#positionX').val(shape.left);
+        $('#positionY').val(shape.top);
+        $('#vorm').val(data.vorm);
+
+        // LAAT WIDTH EN HEIGHT ZIEN
+        $('#width').val(data.width || 80);
+        $('#height').val(data.height || 80);
+
+        currentShape = shape;
+        modal. show();
+    }
+
+    function saveTafel() {
+        const id = parseInt($('#tafelId').val()) || 0;
+        const vorm = $('#vorm').val();
+
+        const data = {
+            id: id,
+            tafelNummer: $('#tafelnummer').val(),
+            aantalPersonen: parseInt($('#capaciteit').val()),
+            minAantalPersonen: parseInt($('#minimumAantalPersonen').val()),
+            actief: $('#actief').is(':checked'),
+            positionX: parseFloat($('#positionX').val()),
+            positionY: parseFloat($('#positionY').val()),
+            width: parseFloat($('#width').val()),
+            height: parseFloat($('#height').val()),
+            vorm: vorm
+        };
+
+        // Validatie
+        if (! data.tafelNummer) {
+            Swal.fire('Fout', 'Vul een tafelnummer in', 'error');
+            return;
+        }
+
+        if (!data.width || data.width < 20) {
+            Swal.fire('Fout', 'Breedte moet minimaal 20px zijn', 'error');
+            return;
+        }
+
+        if (!data.height || data.height < 20) {
+            Swal.fire('Fout', 'Hoogte moet minimaal 20px zijn', 'error');
+            return;
+        }
+
+        const url = id > 0 ? '/Tafel/UpdateV2' : '/Tafel/CreateV2';
+
+        $.ajax({
+            url: url,
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(data),
+            success: function(response) {
+                modal.hide();
+
+                if (id > 0) {
+                    if (currentShape) {
+                        canvas.remove(currentShape);
+                    }
+                    const updatedData = { ...data, id: id };
+                    createTableOnCanvas(updatedData);
+                } else {
+                    if (response.tafel) {
+                        createTableOnCanvas(response.tafel);
+                    }
+                }
+
+                canvas.renderAll();
+                Swal.fire('Succes', 'Tafel succesvol opgeslagen', 'success');
+            },
+            error: function(xhr) {
+                const message = xhr.responseJSON?.message || 'Er is een fout opgetreden';
+                Swal.fire('Fout', message, 'error');
+            }
+        });
+    }
+
+    function updateTafelPosition(shape) {
+        if (!shape.tafelData || !shape.tafelData.id) return;
+
+        const data = {
+            id: shape.tafelData.id,
+            tafelNummer:  shape.tafelData.tafelNummer,
+            aantalPersonen: shape.tafelData.aantalPersonen,
+            minAantalPersonen: shape.tafelData.minAantalPersonen,
+            actief:  shape.tafelData.actief,
+            positionX: shape.left,
+            positionY: shape.top,
+            width: shape.tafelData.width,
+            height: shape.tafelData.height,
+            vorm: shape.tafelData.vorm
+        };
+
+        $.ajax({
+            url: '/Tafel/UpdateV2',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(data)
+        });
+    }
+
+    function deleteTafel(shape) {
+        if (!shape.tafelData || !shape.tafelData.id) {
+            canvas.remove(shape);
+            return;
+        }
+
+        Swal.fire({
+            title: 'Weet je het zeker?',
+            text:  'Wil je tafel ' + shape.tafelData.tafelNummer + ' verwijderen?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor:  '#6c757d',
+            confirmButtonText: 'Ja, verwijder',
+            cancelButtonText: 'Annuleren'
+        }).then((result) => {
+            if (result. isConfirmed) {
+                $. ajax({
+                    url: '/Tafel/Delete/' + shape.tafelData. id,
+                    type: 'POST',
+                    success:  function() {
+                        canvas.remove(shape);
+                        canvas.renderAll();
+                        Swal.fire('Verwijderd! ', 'De tafel is verwijderd', 'success');
+                    },
+                    error: function() {
+                        Swal. fire('Fout', 'Kon tafel niet verwijderen', 'error');
+                    }
+                });
+            }
+        });
+    }
+</script>
+}

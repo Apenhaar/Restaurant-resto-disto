@@ -53,7 +53,7 @@
                                 <strong>Datum:</strong> @reservatie.Datum.ToString("dd/MM/yyyy")<br/>
                                 <strong>Tijdslot:</strong> @reservatie.TijdslotNaam<br/>
                                 <strong>Personen:</strong> @reservatie.AantalPersonen<br/>
-                                @if (!string.IsNullOrEmpty(reservatie.Opmerking))
+                                @if (! string.IsNullOrEmpty(reservatie.Opmerking))
                                 {
                                     <strong>Opmerking:</strong> @reservatie.Opmerking<br/>
                                 }
@@ -96,26 +96,56 @@ else
 }
 
 <div class="modal fade" id="tafelModal" tabindex="-1">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
         <div class="modal-content" id="modalContent"></div>
     </div>
 </div>
+
+<style>
+    /* Override Bootstrap modal defaults */
+    #tafelModal .modal-body {
+        padding: 1rem;
+    }
+    
+    #tafelModal .modal-xl {
+        max-width: 1000px;
+    }
+</style>
 
 @section Scripts {
     <script>
         function openTafelModal(reservatieId) {
             $.get('@Url.Action("GetTafels", "Tafel")?reservatieId=' + reservatieId, function(data) {
                 $('#modalContent').html(data);
-                $('#tafelModal').modal('show');
+                var myModal = new bootstrap.Modal(document.getElementById('tafelModal'));
+
+                // Initialiseer canvas NADAT modal DOM is geladen
+                myModal.show();
+
+                // Wacht tot modal animatie klaar is
+                $('#tafelModal').on('shown.bs.modal', function () {
+                    if (typeof initializeTafelCanvas === 'function') {
+                        initializeTafelCanvas();
+                    }
+                    bindTafelFormSubmit();
+                });
                 
-                // Bind submit handler na laden van modal content
-                bindTafelFormSubmit();
+                $('#tafelModal').on('hidden.bs.modal', function () {
+                    // Cleanup canvas bij sluiten
+                    if (typeof tafelCanvas !== 'undefined' && tafelCanvas) {
+                        tafelCanvas.dispose();
+                        tafelCanvas = null;
+                    }
+                    $('#modalContent').empty();
+                });
+                
             });
         }
-        
+
+
         function bindTafelFormSubmit() {
             $('form[action*="WijsTafelsToe"]').off('submit').on('submit', function(e) {
-                e.preventDefault();
+                e. preventDefault();
                 
                 var form = $(this);
                 var formData = form.serialize();
@@ -126,7 +156,8 @@ else
                     data: formData,
                     success: function(response) {
                         if (response.success) {
-                            $('#tafelModal').modal('hide');
+                            var myModal = bootstrap.Modal.getInstance(document.getElementById('tafelModal'));
+                            myModal.hide();
                             Swal.fire({
                                 icon: 'success',
                                 title: 'Gelukt',
@@ -140,15 +171,15 @@ else
                             Swal.fire({
                                 icon: 'error',
                                 title: 'Fout',
-                                text: response.message,
+                                text:  response.message,
                                 confirmButtonColor: '#dc3545'
                             });
                         }
                     },
                     error: function() {
-                        Swal.fire({
+                        Swal. fire({
                             icon: 'error',
-                            title: 'Fout',
+                            title:  'Fout',
                             text: 'Er is een onverwachte fout opgetreden.',
                             confirmButtonColor: '#dc3545'
                         });
@@ -159,7 +190,7 @@ else
         function markeerAanwezig(reservatieId) {
             Swal.fire({
                 title: 'Klant aanwezig?',
-                text: "Markeer deze reservatie als aanwezig",
+                text:  "Markeer deze reservatie als aanwezig",
                 icon: 'question',
                 showCancelButton: true,
                 confirmButtonColor: '#198754',
@@ -167,13 +198,13 @@ else
                 confirmButtonText: 'Ja, aanwezig',
                 cancelButtonText: 'Annuleren'
             }).then((result) => {
-                if (result.isConfirmed) {
+                if (result. isConfirmed) {
                     $.post('@Url.Action("ZetAanwezig", "Tafel")', { reservatieId: reservatieId }, function(response) {
                         if (response.success) {
                             Swal.fire({
                                 icon: 'success',
-                                title: 'Gelukt!',
-                                text: response.message,
+                                title: 'Gelukt! ',
+                                text: response. message,
                                 confirmButtonColor: '#198754',
                                 timer: 2000
                             }).then(() => {
@@ -193,4 +224,3 @@ else
         }
     </script>
 }
-

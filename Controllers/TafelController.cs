@@ -68,14 +68,9 @@ namespace Restaurant.Controllers
             if (reservatie == null)
                 return NotFound();
 
-            // Haal alle actieve tafels op
             var alleTafels = await _unitOfWork.Tafels.GetActiveTafels();
-
-            // Haal beschikbare tafels op voor deze datum en tijdslot
             var beschikbareTafels = await _unitOfWork.Tafels
                 .GetAvailableTablesAsync(reservatie.Datum, reservatie.TijdSlotId, reservatie.AantalPersonen);
-
-            // Haal toegewezen tafels op via repository
             var toegewezenTafels = await _unitOfWork.Tafels.GetToegewezenTafelIdsAsync(reservatieId);
 
             var tafelViewModels = _mapper.Map<List<TafelItemViewModel>>(alleTafels);
@@ -94,8 +89,9 @@ namespace Restaurant.Controllers
                 Tafels = tafelViewModels.OrderBy(t => t.TafelNummer).ToList()
             };
 
-            return PartialView("_TafelSelectieModal", vm);
+            return PartialView("_TafelSelectieModalV2", vm);
         }
+
 
         [HttpPost]
         public async Task<IActionResult> WijsTafelsToe(int reservatieId, List<int> tafelIds)
@@ -162,122 +158,7 @@ namespace Restaurant.Controllers
     
             return Json(new { success = false, message = "Er is een fout opgetreden." });
         }
-        [Authorize(Roles = "Eigenaar")]
-        public async Task<IActionResult> Beheer()
-        {
-            var tafels = await _unitOfWork.Tafels.GetAllAsync();
-            var viewModel = _mapper.Map<IEnumerable<TafelBeheerViewModel>>(tafels);
-            return View(viewModel);
-        }
-        [Authorize(Roles = "Eigenaar")]
-        [HttpPost]
-        public async Task<IActionResult> Create([FromBody] TafelBeheerViewModel viewModel)
-        {
-            try
-            {
-                // Debug check
-                if (viewModel == null)
-                {
-                    return BadRequest(new { message = "ViewModel is null" });
-                }
-                
-                // Validatie
-                if (string.IsNullOrWhiteSpace(viewModel.TafelNummer))
-                {
-                    return BadRequest(new { message = "Tafelnummer is verplicht." });
-                }
-
-                if (viewModel.AantalPersonen < 1 || viewModel.MinAantalPersonen < 1)
-                {
-                    return BadRequest(new { message = "Capaciteit en minimum aantal personen moeten minimaal 1 zijn." });
-                }
-
-                if (viewModel.MinAantalPersonen > viewModel.AantalPersonen)
-                {
-                    return BadRequest(new { message = "Minimum aantal personen kan niet groter zijn dan de capaciteit." });
-                }
-
-                // Controleer of tafelnummer al bestaat
-                if (await _unitOfWork.Tafels.TafelnummerExistsAsync(viewModel.TafelNummer))
-                {
-                    return BadRequest(new { message = $"Tafelnummer {viewModel.TafelNummer} bestaat al." });
-                }
-
-                var tafel = _mapper.Map<Tafel>(viewModel);
-                if (tafel == null)
-                {
-                    return BadRequest(new { message = "Mapping van viewModel naar Tafel is mislukt" });
-                }
-
-                tafel.Actief = true;
-                await _unitOfWork.Tafels.AddAsync(tafel);
-                await _unitOfWork.SaveChangesAsync();
-                return Ok(new { success = true });
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"Error: {ex.Message}");
-                Console.WriteLine($"StackTrace: {ex.StackTrace}");
-                return BadRequest(new { message = $"Error: {ex.Message}" });
-            }
-        }
-
-        [Authorize(Roles = "Eigenaar")]
-    [HttpPost]
-    public async Task<IActionResult> Update([FromBody] TafelBeheerViewModel viewModel)
-    {
-        try
-        {
-            // Validatie
-            if (string.IsNullOrWhiteSpace(viewModel.TafelNummer))
-            {
-                return BadRequest(new { message = "Tafelnummer is verplicht." });
-            }
-
-            if (viewModel.AantalPersonen < 1 || viewModel.MinAantalPersonen < 1)
-            {
-                return BadRequest(new { message = "Capaciteit en minimum aantal personen moeten minimaal 1 zijn." });
-            }
-
-            if (viewModel.MinAantalPersonen > viewModel.AantalPersonen)
-            {
-                return BadRequest(new { message = "Minimum aantal personen kan niet groter zijn dan de capaciteit." });
-            }
-
-            var tafel = await _unitOfWork.Tafels.GetByIdAsync(viewModel.Id);
-            if (tafel == null)
-                return NotFound(new { message = "Tafel niet gevonden." });
-
-            // Controleer of tafelnummer al bestaat (exclusief huidige tafel)
-            if (await _unitOfWork.Tafels.TafelnummerExistsAsync(viewModel.TafelNummer, viewModel.Id))
-            {
-                return BadRequest(new { message = $"Tafelnummer {viewModel.TafelNummer} bestaat al." });
-            }
-
-            _mapper.Map(viewModel, tafel);
-            _unitOfWork.Tafels.Update(tafel);
-            await _unitOfWork.SaveChangesAsync();
-            return Ok(new { success = true });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
-    }
-
-
-        [Authorize(Roles = "Eigenaar")]
-        [HttpGet]
-        public async Task<IActionResult> GetById(int id)
-        {
-            var tafel = await _unitOfWork.Tafels.GetByIdAsync(id);
-            if (tafel == null)
-                return NotFound();
-
-            var viewModel = _mapper.Map<TafelBeheerViewModel>(tafel);
-            return Ok(viewModel);
-        }
-
+        
         [HttpPost]
         public async Task<IActionResult> Delete(int id)
         {
@@ -296,6 +177,106 @@ namespace Restaurant.Controllers
                 return BadRequest(new { message = ex.Message });
             }
         }
-
+        [Authorize(Roles = "Eigenaar")]
+        public async Task<IActionResult> BeheerV2()
+        {
+            var tafels = await _unitOfWork.Tafels.GetAllAsync();
+            var viewModel = _mapper.Map<IEnumerable<TafelBeheerViewModelV2>>(tafels);
+            return View(viewModel);
+        }
+        
+        [Authorize(Roles = "Eigenaar")]
+        [HttpPost]
+        public async Task<IActionResult> CreateV2([FromBody] TafelBeheerViewModelV2 viewModel)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(viewModel.TafelNummer))
+                {
+                    return BadRequest(new { message = "Tafelnummer is verplicht." });
+                }
+        
+                if (viewModel.AantalPersonen < 1 || viewModel.MinAantalPersonen < 1)
+                {
+                    return BadRequest(new { message = "Capaciteit en minimum aantal personen moeten minimaal 1 zijn." });
+                }
+        
+                if (viewModel.MinAantalPersonen > viewModel.AantalPersonen)
+                {
+                    return BadRequest(new { message = "Minimum aantal personen kan niet groter zijn dan de capaciteit." });
+                }
+        
+                if (await _unitOfWork.Tafels.TafelnummerExistsAsync(viewModel.TafelNummer))
+                {
+                    return BadRequest(new { message = $"Tafelnummer {viewModel.TafelNummer} bestaat al." });
+                }
+        
+                var tafel = _mapper.Map<Tafel>(viewModel);
+                tafel.Actief = viewModel.Actief;
+                await _unitOfWork.Tafels.AddAsync(tafel);
+                await _unitOfWork.SaveChangesAsync();
+                
+                var result = _mapper.Map<TafelBeheerViewModelV2>(tafel);
+                return Ok(new { success = true, tafel = result });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = $"Error: {ex.Message}" });
+            }
+        }
+        
+        [Authorize(Roles = "Eigenaar")]
+        [HttpPost]
+        public async Task<IActionResult> UpdateV2([FromBody] TafelBeheerViewModelV2 viewModel)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(viewModel.TafelNummer))
+                {
+                    return BadRequest(new { message = "Tafelnummer is verplicht." });
+                }
+        
+                if (viewModel.AantalPersonen < 1 || viewModel.MinAantalPersonen < 1)
+                {
+                    return BadRequest(new { message = "Capaciteit en minimum aantal personen moeten minimaal 1 zijn." });
+                }
+        
+                if (viewModel.MinAantalPersonen > viewModel.AantalPersonen)
+                {
+                    return BadRequest(new { message = "Minimum aantal personen kan niet groter zijn dan de capaciteit." });
+                }
+        
+                var tafel = await _unitOfWork.Tafels.GetByIdAsync(viewModel.Id);
+                if (tafel == null)
+                    return NotFound(new { message = "Tafel niet gevonden." });
+        
+                if (await _unitOfWork.Tafels.TafelnummerExistsAsync(viewModel.TafelNummer, viewModel.Id))
+                {
+                    return BadRequest(new { message = $"Tafelnummer {viewModel.TafelNummer} bestaat al." });
+                }
+        
+                _mapper.Map(viewModel, tafel);
+                _unitOfWork.Tafels.Update(tafel);
+                await _unitOfWork.SaveChangesAsync();
+                return Ok(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+        
+        [Authorize(Roles = "Eigenaar")]
+        [HttpGet]
+        public async Task<IActionResult> GetByIdV2(int id)
+        {
+            var tafel = await _unitOfWork.Tafels.GetByIdAsync(id);
+            if (tafel == null)
+                return NotFound();
+        
+            var viewModel = _mapper.Map<TafelBeheerViewModelV2>(tafel);
+            return Ok(viewModel);
+        }
+        
     }
 }
