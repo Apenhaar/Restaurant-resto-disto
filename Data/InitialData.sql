@@ -1,4 +1,4 @@
-﻿-- Restaurant Database Seed Data Script
+﻿	-- Restaurant Database Seed Data Script
 -- !!Dit bestand voegt geen records toe aan de tabellen AspNetUsers, reservaties en bestellingen
 
 -- AspNetRoles
@@ -38,18 +38,19 @@ INSERT INTO TijdSlot (Id, Naam, Actief) VALUES
 (4, 'diner van 19u tot 21u', 1);
 SET IDENTITY_INSERT [dbo].[TijdSlot] OFF
 
--- Tafel
+-- Tafel (met posities en afmetingen voor layout)
 SET IDENTITY_INSERT [dbo].[Tafel] ON
-INSERT INTO Tafel (Id, TafelNummer, AantalPersonen, MinAantalPersonen, Actief, QrBarcode) VALUES 
-(1, 'T01', 2, 1, 1, 'QR001'),
-(2, 'T02', 2, 1, 1, 'QR002'),
-(3, 'T03', 4, 2, 1, 'QR003'),
-(4, 'T04', 4, 2, 1, 'QR004'),
-(5, 'T05', 6, 4, 1, 'QR005'),
-(6, 'T06', 6, 4, 1, 'QR006'),
-(7, 'T07', 8, 6, 1, 'QR007'),
-(8, 'T08', 2, 1, 0, 'QR008'); -- Niet actief
+INSERT INTO Tafel (Id, TafelNummer, AantalPersonen, MinAantalPersonen, Actief, QrBarcode, PositionX, PositionY, Width, Height, Vorm) VALUES 
+(1, 'T01', 2, 1, 1, 'QR001', 100, 100, 80, 80, 'circle'),
+(2, 'T02', 2, 1, 1, 'QR002', 250, 100, 80, 80, 'circle'),
+(3, 'T03', 4, 2, 1, 'QR003', 400, 100, 120, 80, 'rectangle'),
+(4, 'T04', 4, 2, 1, 'QR004', 100, 250, 120, 80, 'rectangle'),
+(5, 'T05', 6, 4, 1, 'QR005', 250, 250, 150, 100, 'rectangle'),
+(6, 'T06', 6, 4, 1, 'QR006', 450, 250, 150, 100, 'rectangle'),
+(7, 'T07', 8, 6, 1, 'QR007', 100, 400, 180, 120, 'rectangle'),
+(8, 'T08', 2, 1, 0, 'QR008', 400, 400, 80, 80, 'circle'); -- Niet actief
 SET IDENTITY_INSERT [dbo].[Tafel] OFF
+ 
 
 -- Type
 SET IDENTITY_INSERT [dbo].[CategorieType] ON
