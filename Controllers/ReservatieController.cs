@@ -280,5 +280,178 @@ namespace Restaurant.Controllers
 
             return input;
         }
+[Authorize(Roles = "Zaalverantwoordelijke,Eigenaar")]
+        public async Task<IActionResult> Beheer(DateTime? datum, int? tijdslotId)
+        {
+            var vm = new ReservatieBeheerFilterViewModel
+            {
+                Datum = datum ?? DateTime.Today,
+                TijdslotId = tijdslotId,
+                Tijdsloten = await MapTijdslotenAsync()
+            };
+        
+            if (tijdslotId.HasValue)
+            {
+                var reservaties = await _unitOfWork.Reservaties
+                    .GetReservatieByTimeslotAndDate(tijdslotId.Value, vm.Datum.Value);
+        
+                vm.Reservaties = reservaties.Select(r => 
+                {
+                    var mapped = _mapper.Map<ReservatieBeheerViewModel>(r);
+                    mapped.Tijdsloten = vm.Tijdsloten;
+                    return mapped;
+                }).ToList();
+            }
+        
+            return View(vm);
+        }
+        
+        [HttpGet]
+        [Authorize(Roles = "Zaalverantwoordelijke,Eigenaar")]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var reservatie = await _unitOfWork.Reservaties.GetByIdAsync(id);
+            if (reservatie == null)
+                return NotFound();
+        
+            var vm = _mapper.Map<ReservatieBeheerViewModel>(reservatie);
+            vm.Tijdsloten = await MapTijdslotenAsync();
+        
+            return PartialView("_ReservatieEditModal", vm);
+        }
+        
+        [HttpPost]
+        [Authorize(Roles = "Zaalverantwoordelijke,Eigenaar")]
+        public async Task<IActionResult> Edit(ReservatieBeheerViewModel vm)
+        {
+            var minPersonen = await _unitOfWork.Parameters.GetMinPersonenPerReservatie();
+            var maxPersonen = await _unitOfWork.Parameters.GetMaxPersonenPerReservatie();
+        
+            if (vm.AantalPersonen < int.Parse(minPersonen.Waarde))
+            {
+                return Json(new { success = false, message = $"Minimum aantal personen is {minPersonen.Waarde}" });
+            }
+        
+            if (vm.AantalPersonen > int.Parse(maxPersonen.Waarde))
+            {
+                return Json(new { success = false, message = $"Maximum aantal personen is {maxPersonen.Waarde}" });
+            }
+        
+            if (vm.Datum.Date < DateTime.Today)
+            {
+                return Json(new { success = false, message = "Datum kan niet in het verleden liggen" });
+            }
+        
+            // Beschikbaarheidscheck (dezelfde logica als Create)
+            var tafels = (await _unitOfWork.Tafels.GetActiveTafels()).ToList();
+            var reservatiesOpMoment = (await _unitOfWork.Reservaties
+                .GetReservatieByTimeslotAndDate(vm.TijdslotId, vm.Datum))
+                .Where(r => r.Id != vm.Id) // Exclude current reservation
+                .ToList();
+        
+            foreach (var reservatie in reservatiesOpMoment)
+            {
+                if (reservatie.AantalPersonen > tafels.Max(t => t.AantalPersonen))
+                {
+                    int aantal1 = reservatie.AantalPersonen - tafels.Max(t => t.AantalPersonen);
+                    int aantal2 = reservatie.AantalPersonen - aantal1;
+        
+                    var tempTafels1 = tafels.Where(t => t.MinAantalPersonen <= aantal1 &&
+                        t.AantalPersonen >= aantal1 && t.Actief).ToList();
+                    var tempTafels2 = tafels.Where(t => t.MinAantalPersonen <= aantal2 &&
+                        t.AantalPersonen >= aantal2 && t.Actief && t != tempTafels1.First()).ToList();
+        
+                    if (tempTafels1.Any() && tempTafels2.Any())
+                    {
+                        int index1 = tafels.IndexOf(tempTafels1.First());
+                        int index2 = tafels.IndexOf(tempTafels2.First());
+                        tafels[index1].Actief = false;
+                        tafels[index2].Actief = false;
+                    }
+                }
+                else
+                {
+                    var tempTafels = tafels.Where(t => t.MinAantalPersonen <= reservatie.AantalPersonen &&
+                        t.AantalPersonen >= reservatie.AantalPersonen && t.Actief).ToList();
+        
+                    if (tempTafels.Any())
+                    {
+                        int index = tafels.FindIndex(t => t.Id == tempTafels.First().Id);
+                        tafels[index].Actief = false;
+                    }
+                }
+            }
+        
+            // Check nieuwe reservatie beschikbaarheid
+            if (vm.AantalPersonen > tafels.Max(t => t.AantalPersonen))
+            {
+                int aantal1 = vm.AantalPersonen - tafels.Max(t => t.AantalPersonen);
+                int aantal2 = vm.AantalPersonen - aantal1;
+                var tempTafels1 = tafels.Where(t => t.MinAantalPersonen <= aantal1 &&
+                    t.AantalPersonen >= aantal1 && t.Actief).ToList();
+                var tempTafels2 = tafels.Where(t => t.MinAantalPersonen <= aantal2 &&
+                    t.AantalPersonen >= aantal2 && t.Actief && !tempTafels1.Contains(t)).ToList();
+        
+                if (!tempTafels1.Any() || !tempTafels2.Any())
+                {
+                    return Json(new { success = false, message = "Geen beschikbare tafels voor dit aantal personen" });
+                }
+            }
+            else if (!tafels.Any(t => t.MinAantalPersonen <= vm.AantalPersonen &&
+                t.AantalPersonen >= vm.AantalPersonen && t.Actief))
+            {
+                return Json(new { success = false, message = "Geen beschikbare tafels voor dit aantal personen" });
+            }
+        
+            // Update reservatie
+            var bestaandeReservatie = await _unitOfWork.Reservaties.GetByIdAsync(vm.Id);
+            if (bestaandeReservatie == null)
+                return Json(new { success = false, message = "Reservatie niet gevonden" });
+        
+            bestaandeReservatie.Datum = vm.Datum;
+            bestaandeReservatie.TijdSlotId = vm.TijdslotId;
+            bestaandeReservatie.AantalPersonen = vm.AantalPersonen;
+            bestaandeReservatie.Opmerking = vm.Opmerking;
+        
+            _unitOfWork.Reservaties.Update(bestaandeReservatie);
+            await _unitOfWork.SaveChangesAsync();
+        
+            // Stuur mail
+            var klant = await _userManager.FindByIdAsync(bestaandeReservatie.KlantId);
+            if (klant?.Email != null)
+            {
+                var templates = await _unitOfWork.Mails.GetAllAsync();
+                var template = templates.FirstOrDefault(m => 
+                    string.Equals(m.Naam, "WijzigingReservatieMail", StringComparison.OrdinalIgnoreCase));
+        
+                var tijdslot = await _unitOfWork.Tijdsloten.GetByIdAsync(vm.TijdslotId);
+        
+                string subject = template?.Onderwerp ?? "Wijziging reservatie";
+                string body = template?.Body ?? 
+                    $"Beste {klant.Voornaam} {klant.Achternaam},\n\nUw reservatie is gewijzigd naar {vm.Datum:dd/MM/yyyy} om {tijdslot?.Naam} voor {vm.AantalPersonen} personen.\n\nTot binnenkort!";
+        
+                body = body
+                    .Replace("[VOORNAAM]", klant.Voornaam ?? "")
+                    .Replace("[ACHTERNAAM]", klant.Achternaam ?? "")
+                    .Replace("[DATUM]", vm.Datum.ToString("dd/MM/yyyy"))
+                    .Replace("[TIJD]", tijdslot?.Naam ?? "")
+                    .Replace("[AANTAL]", vm.AantalPersonen.ToString());
+        
+                body = NormalizeEscapedNewlines(body);
+        
+                bool looksLikeHtml = Regex.IsMatch(body, "<[^>]+>");
+                string htmlBody = looksLikeHtml ? body : 
+                    $"<div style=\"font-family:Segoe UI, Arial, sans-serif; line-height:1.4; white-space:pre-wrap\">{WebUtility.HtmlEncode(body)}</div>";
+        
+                await _mailService.SendAsync(klant.Email, subject, htmlBody);
+            }
+        
+            return Json(new { 
+                success = true, 
+                message = "Reservatie succesvol gewijzigd",
+                redirectUrl = Url.Action("Beheer", new { datum = vm.Datum, tijdslotId = vm.TijdslotId })
+            });
+        }
+        
     }
 }
