@@ -459,6 +459,9 @@ namespace Restaurant.Migrations
                     b.Property<bool>("Betaald")
                         .HasColumnType("bit");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("Datum")
                         .HasColumnType("date");
 
@@ -474,6 +477,9 @@ namespace Restaurant.Migrations
                     b.Property<string>("KlantId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<bool>("NeedsReminder")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Opmerking")
                         .HasColumnType("nvarchar(max)");
