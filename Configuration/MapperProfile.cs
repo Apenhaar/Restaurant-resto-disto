@@ -199,9 +199,8 @@ namespace Restaurant.Configuration
                 .ForMember(dest => dest.Vorm, opt => opt.MapFrom(src => src.Vorm))
                 .ForMember(dest => dest.PositionX, opt => opt.MapFrom(src => src.PositionX))
                 .ForMember(dest => dest.PositionY, opt => opt.MapFrom(src => src.PositionY));
-            
+
             CreateMap<Tafel, TafelBeheerViewModelV2>().ReverseMap();
-                .ForMember(dest => dest.IsBeschikbaar, opt => opt.Ignore());
 
             // ✅ NIEUW: Reservatie -> HomepageRecensieViewModel
             CreateMap<Reservatie, HomepageRecensieViewModel>()
@@ -222,7 +221,6 @@ namespace Restaurant.Configuration
                            opt => opt.MapFrom(src => src.EvaluatieAantalSterren ?? 0))
                 .ForMember(dest => dest.Opmerkingen, opt => opt.MapFrom(src => src.EvaluatieOpmerkingen))
                 .ForMember(dest => dest.ToonOpHomepage, opt => opt.MapFrom(src => src.ToonOpHomepage));
-            CreateMap<Tafel, TafelBeheerViewModel>().ReverseMap();
             
             CreateMap<Reservatie, ReservatieBeheerViewModel>()
                 .ForMember(dest => dest.KlantNaam, 
