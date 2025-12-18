@@ -216,6 +216,14 @@ namespace Restaurant.Configuration
                 .ForMember(dest => dest.ToonOpHomepage, opt => opt.MapFrom(src => src.ToonOpHomepage));
             CreateMap<Tafel, TafelBeheerViewModel>().ReverseMap();
             
+            CreateMap<Reservatie, ReservatieBeheerViewModel>()
+                .ForMember(dest => dest.KlantNaam, 
+                    opt => opt.MapFrom(src => $"{src.CustomUser.Voornaam} {src.CustomUser.Achternaam}"))
+                .ForMember(dest => dest.TijdslotId, 
+                    opt => opt.MapFrom(src => src.TijdSlotId))
+                .ForMember(dest => dest.Tijdsloten, 
+                    opt => opt.Ignore());
+            
         }
     }
 }

@@ -239,7 +239,24 @@ Alvast bedankt voor je tijd!
 Met vriendelijke groet,
 Het team van [RESTAURANT_NAAM]
 
-[CONTACT_EMAIL]');
+[CONTACT_EMAIL]'),
+(
+    1,
+    'WijzigingReservatieMail',
+    'Wijziging van uw reservatie',
+    '<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f8f9fa;">
+        <h2 style="color: #ffc107;">Wijziging reservatie</h2>
+        <p>Beste [VOORNAAM] [ACHTERNAAM],</p>
+        <p>Uw reservatie is aangepast naar de volgende gegevens:</p>
+        <div style="background-color: white; padding: 15px; border-radius: 5px; margin: 20px 0;">
+            <p><strong>Datum:</strong> [DATUM]</p>
+            <p><strong>Tijdstip:</strong> [TIJD]</p>
+            <p><strong>Aantal personen:</strong> [AANTAL]</p>
+        </div>
+        <p>Bij vragen kunt u contact met ons opnemen.</p>
+        <p>Met vriendelijke groet,<br>Resto Disto</p>
+    </div>'
+);
 SET IDENTITY_INSERT [dbo].[Mail] OFF
 
 -- Parameter (configuratie instellingen)
