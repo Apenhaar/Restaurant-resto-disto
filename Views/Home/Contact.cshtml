@@ -1,5 +1,21 @@
-﻿@{
+﻿@using Restaurant
+@{
     ViewData["Title"] = "Contact";
+
+    var addrLine1 = ParameterCache.Get("Contact_AddressLine1") ?? "Resto Disto";
+    var addrLine2 = ParameterCache.Get("Contact_AddressLine2") ?? "Antwerpsesteenweg 115";
+    var addrCityPostal = ParameterCache.Get("Contact_CityPostal") ?? "2440 Geel, België";
+
+    var phone = ParameterCache.Get("Contact_Phone") ?? "+32 14 58 12 34";
+    var phoneHref = ParameterCache.Get("Contact_PhoneHref") ?? "tel:+3214581234";
+
+    var email = ParameterCache.Get("Contact_Email") ?? "info@restodisto.be";
+    var hoursMonThu = ParameterCache.Get("Contact_Hours_MonThu") ?? "11:00 - 22:00";
+    var hoursFriSat = ParameterCache.Get("Contact_Hours_FriSat") ?? "11:00 - 23:00";
+    var hoursSun = ParameterCache.Get("Contact_Hours_Sun") ?? "12:00 - 21:00";
+
+    var mapEmbedUrl = ParameterCache.Get("Contact_MapEmbedUrl") 
+                      ?? "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2499.8793456789!2d4.9867!3d51.1667!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47c150d0c0000001%3A0x1234567890abcdef!2sAntwerpsesteenweg%20115%2C%202440%20Geel!5e0!3m2!1snl!2sbe!4v1234567890";
 }
 
 <div class="container mt-5">
@@ -32,9 +48,9 @@
                                     <div>
                                         <h6 class="fw-bold mb-1">Adres</h6>
                                         <p class="text-muted mb-0">
-                                            Resto Disto<br>
-                                            Antwerpsesteenweg 115<br>
-                                            2440 Geel, België
+                                            @addrLine1<br />
+                                            @addrLine2<br />
+                                            @addrCityPostal
                                         </p>
                                     </div>
                                 </div>
@@ -46,8 +62,8 @@
                                     <i class="fas fa-phone text-primary me-3 mt-1"></i>
                                     <div>
                                         <h6 class="fw-bold mb-1">Telefoon</h6>
-                                        <a href="tel:+3214581234" class="text-muted text-decoration-none">
-                                            +32 14 58 12 34
+                                        <a href="@phoneHref" class="text-muted text-decoration-none">
+                                            @phone
                                         </a>
                                     </div>
                                 </div>
@@ -59,8 +75,8 @@
                                     <i class="fas fa-envelope text-primary me-3 mt-1"></i>
                                     <div>
                                         <h6 class="fw-bold mb-1">Email</h6>
-                                        <a href="mailto:info@restodisto.be" class="text-muted text-decoration-none">
-                                            info@restodisto.be
+                                        <a href="mailto:@email" class="text-muted text-decoration-none">
+                                            @email
                                         </a>
                                     </div>
                                 </div>
@@ -76,15 +92,15 @@
                                             <tbody>
                                                 <tr>
                                                     <td class="ps-0">Ma - Do:</td>
-                                                    <td class="pe-0 text-end">11:00 - 22:00</td>
+                                                    <td class="pe-0 text-end">@hoursMonThu</td>
                                                 </tr>
                                                 <tr>
                                                     <td class="ps-0">Vr - Za:</td>
-                                                    <td class="pe-0 text-end">11:00 - 23:00</td>
+                                                    <td class="pe-0 text-end">@hoursFriSat</td>
                                                 </tr>
                                                 <tr>
                                                     <td class="ps-0">Zondag:</td>
-                                                    <td class="pe-0 text-end">12:00 - 21:00</td>
+                                                    <td class="pe-0 text-end">@hoursSun</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -203,7 +219,7 @@
                                 Vind ons
                             </h3>
                             <div class="ratio ratio-21x9" style="min-height: 400px;">
-                                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2499.8793456789!2d4.9867!3d51.1667!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47c150d0c0000001%3A0x1234567890abcdef!2sAntwerpsesteenweg%20115%2C%202440%20Geel!5e0!3m2!1snl!2sbe!4v1234567890"
+                                <iframe src="@mapEmbedUrl"
                                         style="border:0;" 
                                         allowfullscreen="" 
                                         loading="lazy" 
@@ -233,19 +249,14 @@
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    
     <script>
         $(document).ready(function() {
             $('#contactForm').on('submit', function(e) {
                 e.preventDefault();
-
-                // Validatie
                 if (!this.checkValidity()) {
                     this.classList.add('was-validated');
                     return;
                 }
-
-                // Haal formulier data op
                 var formData = {
                     naam: $('#naam').val().trim(),
                     email: $('#email').val().trim(),
@@ -254,20 +265,13 @@
                     bericht: $('#bericht').val().trim(),
                     __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
                 };
-
-                // Toon loading
                 Swal.fire({
                     title: 'Even geduld...',
                     html: 'Je bericht wordt verstuurd',
                     allowOutsideClick: false,
-                    didOpen: () => {
-                        Swal.showLoading();
-                    }
+                    didOpen: () => { Swal.showLoading(); }
                 });
-
-                // AJAX call (je kan dit later implementeren met een backend endpoint)
                 setTimeout(function() {
-                    // Simuleer succesvolle verzending
                     Swal.fire({
                         icon: 'success',
                         title: 'Bericht verzonden!',
@@ -275,14 +279,13 @@
                         confirmButtonText: 'Sluiten',
                         confirmButtonColor: '#198754'
                     }).then(() => {
-                        // Reset formulier
                         $('#contactForm')[0].reset();
                         $('#contactForm').removeClass('was-validated');
                     });
                 }, 1500);
 
                 /* UNCOMMENT DIT WANNEER JE EEN BACKEND ENDPOINT HEBT:
-                
+
                 $.ajax({
                     url: '@Url.Action("VerstuurContact", "Home")',
                     type: 'POST',

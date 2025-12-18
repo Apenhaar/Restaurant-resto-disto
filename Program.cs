@@ -8,6 +8,7 @@ using Restaurant.Data.Repository;
 using QuestPDF.Infrastructure;
 
 using Restaurant.MailServices;
+using Restaurant;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -87,5 +88,11 @@ app.UseAuthorization();
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=HomePage}/{id?}");
+
+using (var scope = app.Services.CreateScope())
+{
+    var ctx = scope.ServiceProvider.GetRequiredService<RestaurantContext>();
+    ParameterCache.Reload(ctx);
+}
 
 app.Run();
