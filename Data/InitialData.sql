@@ -1,5 +1,4 @@
-﻿
--- Restaurant Database Seed Data Script
+﻿	-- Restaurant Database Seed Data Script
 -- !!Dit bestand voegt geen records toe aan de tabellen AspNetUsers, reservaties en bestellingen
 
 -- AspNetRoles
@@ -39,18 +38,19 @@ INSERT INTO TijdSlot (Id, Naam, Actief) VALUES
 (4, 'diner van 19u tot 21u', 1);
 SET IDENTITY_INSERT [dbo].[TijdSlot] OFF
 
--- Tafel
+-- Tafel (met posities en afmetingen voor layout)
 SET IDENTITY_INSERT [dbo].[Tafel] ON
-INSERT INTO Tafel (Id, TafelNummer, AantalPersonen, MinAantalPersonen, Actief, QrBarcode) VALUES 
-(1, 'T01', 2, 1, 1, 'QR001'),
-(2, 'T02', 2, 1, 1, 'QR002'),
-(3, 'T03', 4, 2, 1, 'QR003'),
-(4, 'T04', 4, 2, 1, 'QR004'),
-(5, 'T05', 6, 4, 1, 'QR005'),
-(6, 'T06', 6, 4, 1, 'QR006'),
-(7, 'T07', 8, 6, 1, 'QR007'),
-(8, 'T08', 2, 1, 0, 'QR008'); -- Niet actief
+INSERT INTO Tafel (Id, TafelNummer, AantalPersonen, MinAantalPersonen, Actief, QrBarcode, PositionX, PositionY, Width, Height, Vorm) VALUES 
+(1, 'T01', 2, 1, 1, 'QR001', 100, 100, 80, 80, 'circle'),
+(2, 'T02', 2, 1, 1, 'QR002', 250, 100, 80, 80, 'circle'),
+(3, 'T03', 4, 2, 1, 'QR003', 400, 100, 120, 80, 'rectangle'),
+(4, 'T04', 4, 2, 1, 'QR004', 100, 250, 120, 80, 'rectangle'),
+(5, 'T05', 6, 4, 1, 'QR005', 250, 250, 150, 100, 'rectangle'),
+(6, 'T06', 6, 4, 1, 'QR006', 450, 250, 150, 100, 'rectangle'),
+(7, 'T07', 8, 6, 1, 'QR007', 100, 400, 180, 120, 'rectangle'),
+(8, 'T08', 2, 1, 0, 'QR008', 400, 400, 80, 80, 'circle'); -- Niet actief
 SET IDENTITY_INSERT [dbo].[Tafel] OFF
+ 
 
 -- Type
 SET IDENTITY_INSERT [dbo].[CategorieType] ON
@@ -180,7 +180,7 @@ INSERT INTO Mail (Id, Naam, Onderwerp, Body) VALUES
 (2, 'BevestigingMail', 'Bevestiging reservatie', 'Beste [VOORNAAM],\n\nUw reservatie is bevestigd:\nDatum: [DATUM]\nTijd: [TIJD]\nAantal personen: [AANTAL]\nTafel: [TAFEL]\n\nTot binnenkort!'),
 (3, 'AnnulatieKlant', 'Annulatie reservatie', 'Beste [VOORNAAM],\n\nUw reservatie van [DATUM] om [TIJD] is geannuleerd zoals gevraagd.\n\nWe hopen u binnenkort opnieuw te mogen verwelkomen.\n\nMet vriendelijke groeten'),
 (4, 'EvaluatieMail', 'Hoe was uw bezoek?', 'Beste [VOORNAAM],\n\nWe hopen dat u heeft genoten van uw bezoek op [DATUM].\n\nUw feedback is zeer waardevol voor ons. Zou u enkele minuten kunnen nemen om uw ervaring te evalueren?\n\nHartelijk dank!'),
-(5, 'VerjaardagWens', 'Gelukkige verjaardag!', 'Beste [VOORNAAM],\n\nVan harte gefeliciteerd met uw verjaardag!\n\nWij willen u graag uitnodigen voor een speciale verjaardagsdiner. Neem contact met ons op voor een reservatie.\n\nMet feestelijke groeten');
+(5, 'VerjaardagWens', 'Gelukkige verjaardag!', 'Beste [VOORNAAM],\n\nVan harte gefeliciteerd met uw verjaardag!\n\nWij willen u graag uitnodigen voor een speciale verjaardagsdiner. Neem contact met ons op voor een reservatie.\n\nMet feestelijke groeten'),
 (6, 'FactuurBestelling', 'Bedankt voor uw bestelling - Factuur', 
 'Beste [VOORNAAM] [ACHTERNAAM],
 
@@ -220,7 +220,26 @@ Het team van Restaurant [NAAM]
 ═══════════════════════════════════════════
 [RESTAURANT_ADRES]
 [RESTAURANT_TELEFOON] | [RESTAURANT_EMAIL]
-═══════════════════════════════════════════');
+═══════════════════════════════════════════'),
+(7, 'EnqueteMail', 'Deel je ervaring met Resto Disto!', 
+'Beste [VOORNAAM] [ACHTERNAAM],
+
+Bedankt voor je recente bezoek aan Resto Disto op [DATUM] om [TIJD]!
+
+We hopen dat je genoten hebt van je ervaring bij ons. Jouw mening is belangrijk voor ons en helpt ons om onze service te verbeteren.
+
+Zou je een paar minuten willen nemen om een korte enquête in te vullen?
+
+Klik hier om de enquête in te vullen: [ENQUETE_LINK]
+
+De enquête is geldig tot 2 weken na je bezoek en duurt slechts een paar minuten.
+
+Alvast bedankt voor je tijd!
+
+Met vriendelijke groet,
+Het team van [RESTAURANT_NAAM]
+
+[CONTACT_EMAIL]');
 SET IDENTITY_INSERT [dbo].[Mail] OFF
 
 -- Parameter (configuratie instellingen)

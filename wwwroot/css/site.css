@@ -59,7 +59,6 @@ body {
 
 main {
     margin-bottom: 50px;
-
 }
 
 body::before {
@@ -322,5 +321,51 @@ table th {
     color: #222;
 }
 
-</style >
+/* MOBILE NAV FIX */
+@media (max-width: 575.98px) {
+    /* maak de opengeklapte menu-sectie een nette "card" i.p.v. alles onder elkaar in het geel */
+    .main-navbar .navbar-collapse {
+        margin-top: 0.75rem;
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
 
+    /* links mooier en groter klikvlak */
+    .main-navbar .navbar-nav .nav-link {
+        padding: 0.75rem 0;
+        font-size: 1.1rem;
+    }
+
+    /* scheidingslijntje tussen items (behalve laatste) */
+    .main-navbar .navbar-nav .nav-item:not(:last-child) {
+        border-bottom: 1px solid rgba(0,0,0,0.08);
+    }
+
+    /* dashboard-item niet als rare flex naast elkaar op mobile */
+    .main-navbar .navbar-nav .nav-item.d-flex {
+        display: block !important;
+    }
+
+    /* dropdown menu: niet zweven/absoluut, maar gewoon mee in de flow (fix voor je screenshot) */
+    .main-navbar .dropdown-menu {
+        position: static !important;
+        float: none !important;
+        width: 100%;
+        margin-top: 0.5rem;
+        box-shadow: none;
+        border-radius: 12px;
+    }
+
+    /* user dropdown header + logout knop wat netter */
+    .main-navbar .dropdown-header {
+        white-space: normal;
+    }
+
+    .main-navbar .dropdown-menu .btn {
+        border-radius: 10px;
+    }
+}
+
+</style >

@@ -56,25 +56,20 @@ namespace Restaurant.Controllers
             if (vm.AantalPersonen < int.Parse(minPersonen.Waarde))
             {
                 ModelState.AddModelError("AantalPersonen", $"Het minimum aantel personen voor een reservatie is {minPersonen.Waarde}");
-
             }
             else if (vm.AantalPersonen > int.Parse(maxPersonen.Waarde))
             {
                 ModelState.AddModelError("AantalPersonen", $"Het maximaal aantel personen voor een reservatie is {maxPersonen.Waarde}");
-
             }
 
             if (vm.Datum.Date < DateTime.Today)
             {
                 ModelState.AddModelError("Datum", "De gekozen datum ligt in het verleden.");
-
             }
             else if (vm.Datum.Date > DateTime.Now.AddDays(int.Parse(maxDagenVooruitReserveren.Waarde)))
             {
                 ModelState.AddModelError("Datum", $"U kunt maximaal {maxDagenVooruitReserveren.Waarde} dagen vooraf reserveren.");
-
             }
-
 
             //Checken of reservatie weldegelijk mogelijk is!
             var tafels = await _unitOfWork
@@ -104,7 +99,6 @@ namespace Restaurant.Controllers
                     tafels[index1].Actief = false;
                     tafels[index2].Actief = false;
                 }
-
                 else
                 {
                     var tempTafels = tafels.Where(t => t.MinAantalPersonen <= reservatie.AantalPersonen &&
@@ -179,13 +173,11 @@ namespace Restaurant.Controllers
                     AantalPersonen = vm.AantalPersonen,
                     Betaald = false,
                     IsAanwezig = false,
-
-
+                    CreatedAt = DateTime.UtcNow
                 };
 
                 await _unitOfWork.Reservaties.AddAsync(reservatie);
                 await _unitOfWork.SaveChangesAsync();
-
 
                 // → Hier kan mailservice komen (optioneel)
                 var currentUser = await _userManager.GetUserAsync(User);
@@ -253,7 +245,6 @@ namespace Restaurant.Controllers
             vm.Tijdsloten = Test_Tijdsloten ?? await MapTijdslotenAsync();
             return View(vm);
         }
-
 
         // ------------------------
         //      PRIVATE METHODS

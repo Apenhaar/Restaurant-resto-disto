@@ -88,7 +88,6 @@ namespace Restaurant.Controllers
             var reservatieId = await GetActieveReservatieIdAsync();
             if (!reservatieId.HasValue)
             {
-                TempData["Error"] = "Je hebt geen actieve reservatie. Maak eerst een reservatie aan.";
                 return RedirectToAction("Create", "Reservatie");
             }
 
