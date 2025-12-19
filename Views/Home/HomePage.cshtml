@@ -10,8 +10,7 @@
     </div>
 </div>
 
-<!-- ✅ RECENSIES CAROUSEL - Verbeterde Styling -->
-@if (ViewBag.Recensies != null && ((List<Restaurant.ViewModels.HomepageRecensieViewModel>)ViewBag.Recensies).Any())
+@if (ViewBag.Recensies != null && ((List<Restaurant.ViewModels.HomepageRecensieViewModel>)ViewBag.Recensies).Count > 0)
 {
     <section class="recensies-section py-5">
         <div class="container">
@@ -22,7 +21,6 @@
             <p class="text-center text-muted text-color-black mb-5" style="color: #000 !important;">Echte ervaringen van onze tevreden gasten</p>
             
             <div id="recensieCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5000">
-                <!-- Carousel Indicators -->
                 @{
                     var recensies = (List<Restaurant.ViewModels.HomepageRecensieViewModel>)ViewBag.Recensies;
                     if (recensies.Count > 1)
@@ -43,61 +41,53 @@
                 }
                 
                 <div class="carousel-inner">
-                    @{
-                        for (int i = 0; i < recensies.Count; i++)
-                        {
-                            var recensie = recensies[i];
-                            <div class="carousel-item @(i == 0 ? "active" : "")">
-                                <div class="recensie-card mx-auto">
-                                    <div class="card border-0 shadow-lg">
-                                        <div class="card-body p-5">
-                                            <!-- Sterren Rating -->
-                                            <div class="stars-container mb-4">
-                                                @for (int s = 1; s <= 5; s++)
+                    @for (int i = 0; i < recensies.Count; i++)
+                    {
+                        var recensie = recensies[i];
+                        <div class="carousel-item @(i == 0 ? "active" : "")">
+                            <div class="recensie-card mx-auto">
+                                <div class="card border-0 shadow-lg">
+                                    <div class="card-body p-5">
+                                        <div class="stars-container mb-4">
+                                            @for (int s = 1; s <= 5; s++)
+                                            {
+                                                if (s <= recensie.AantalSterren)
                                                 {
-                                                    if (s <= recensie.AantalSterren)
-                                                    {
-                                                        <i class="fas fa-star star-filled"></i>
-                                                    }
-                                                    else
-                                                    {
-                                                        <i class="far fa-star star-empty"></i>
-                                                    }
+                                                    <i class="fas fa-star star-filled"></i>
                                                 }
-                                            </div>
-                                            
-                                            <!-- Recensie Tekst -->
-                                            @if (!string.IsNullOrEmpty(recensie.Opmerkingen))
-                                            {
-                                                <p class="recensie-text">
-                                                    "@recensie.Opmerkingen"
-                                                </p>
+                                                else
+                                                {
+                                                    <i class="far fa-star star-empty"></i>
+                                                }
                                             }
-                                            else
-                                            {
-                                                <p class="recensie-text fst-italic text-muted">
-                                                    "Een geweldige ervaring!"
-                                                </p>
-                                            }
-                                            
-                                            <!-- Klant Info -->
-                                            <div class="klant-info mt-4">
-                                                <div class="divider mb-3"></div>
-                                                <p class="klant-naam mb-1">@recensie.KlantNaam</p>
-                                                <p class="klant-datum mb-0">
-                                                    <i class="far fa-calendar-alt me-1"></i>
-                                                    @recensie.Datum.ToString("MMMM yyyy")
-                                                </p>
-                                            </div>
+                                        </div>
+                                        @if (!string.IsNullOrEmpty(recensie.Opmerkingen))
+                                        {
+                                            <p class="recensie-text">
+                                                "@recensie.Opmerkingen"
+                                            </p>
+                                        }
+                                        else
+                                        {
+                                            <p class="recensie-text fst-italic text-muted">
+                                                "Een geweldige ervaring!"
+                                            </p>
+                                        }
+                                        <div class="klant-info mt-4">
+                                            <div class="divider mb-3"></div>
+                                            <p class="klant-naam mb-1">@recensie.KlantNaam</p>
+                                            <p class="klant-datum mb-0">
+                                                <i class="far fa-calendar-alt me-1"></i>
+                                                @recensie.Datum.ToString("MMMM yyyy")
+                                            </p>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                        }
+                        </div>
                     }
                 </div>
                 
-                <!-- Carousel Controls -->
                 @if (recensies.Count > 1)
                 {
                     <button class="carousel-control-prev" type="button" data-bs-target="#recensieCarousel" data-bs-slide="prev">
@@ -120,22 +110,30 @@
 
 @section Styles {
     <style>
-        /* ========================================
-           RECENSIES CAROUSEL STYLING
-           ======================================== */
-        
         .recensies-section {
             background: transparent;
             position: relative;
             overflow: hidden;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
         }
         
         .recensies-section .container {
             position: relative;
             z-index: 1;
+            max-width: 100%;
+            overflow-x: hidden;
         }
         
-        /* Carousel Fade Effect */
+        #recensieCarousel {
+            overflow: hidden;
+            max-width: 100%;
+        }
+        
+        .carousel-inner {
+            overflow: hidden;
+        }
+        
         .carousel-fade .carousel-item {
             opacity: 0;
             transition: opacity 0.6s ease-in-out;
@@ -145,9 +143,11 @@
             opacity: 1;
         }
         
-        /* Recensie Card */
         .recensie-card {
             max-width: 800px;
+            width: 100%;
+            padding: 0 15px;
+            box-sizing: border-box;
             transition: transform 0.3s ease;
         }
         
@@ -155,16 +155,17 @@
             border-radius: 20px;
             background: #ffffff;
             min-height: 350px;
+            width: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
+            box-sizing: border-box;
         }
         
         .recensie-card:hover {
             transform: translateY(-5px);
         }
         
-        /* Sterren Container */
         .stars-container {
             text-align: center;
             font-size: 1.8rem;
@@ -180,7 +181,6 @@
             color: #dee2e6;
         }
         
-        /* Recensie Tekst */
         .recensie-text {
             font-size: 1.25rem;
             line-height: 1.8;
@@ -193,9 +193,10 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
         }
         
-        /* Klant Info */
         .klant-info {
             text-align: center;
         }
@@ -218,11 +219,11 @@
             color: #6c757d;
         }
         
-        /* Carousel Controls */
         .carousel-control-prev,
         .carousel-control-next {
             width: 60px;
             opacity: 1;
+            z-index: 10;
         }
         
         .carousel-control-custom {
@@ -254,9 +255,9 @@
             color: #ffffff;
         }
         
-        /* Carousel Indicators */
         .carousel-indicators {
             margin-bottom: -40px;
+            z-index: 10;
         }
         
         .carousel-indicators button {
@@ -273,6 +274,31 @@
             background-color: #ffc107;
             opacity: 1;
             transform: scale(1.2);
+        }
+        
+        @@media (max-width: 768px) {
+            .recensie-card {
+                max-width: 95%;
+                padding: 0 10px;
+            }
+            
+            .recensie-text {
+                font-size: 1.1rem;
+            }
+            
+            .stars-container {
+                font-size: 1.5rem;
+                letter-spacing: 3px;
+            }
+        }
+
+        body, html {
+            overflow-x: hidden;
+        }
+
+        .recensies-section {
+            overflow-x: hidden;
+            width: 100%;
         }
     </style>
 }
