@@ -57,9 +57,9 @@
                 <div class="navbar-collapse collapse d-sm-inline-flex">
                     <ul class="navbar-nav ms-auto">
 
-                        <li class="nav-item">
+@*                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-controller="Home" asp-action="HomePage">Home</a>
-                        </li>
+                        </li> *@
 
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-controller="Reservatie" asp-action="Create">Reserveer nu</a>
@@ -89,36 +89,6 @@
                             {
                                 var rollen = await UserManager.GetRolesAsync(user);
 
-                                string? dashboardController = null;
-                                string dashboardAction = "Index";
-
-                                if (rollen.Contains("Eigenaar"))
-                                {
-                                    dashboardController = "AccountBeheer";
-                                }
-                                else if (rollen.Contains("Kok") || rollen.Contains("Ober"))
-                                {
-                                    dashboardController = "Bestelling";
-                                    dashboardAction = "Dashboard";
-                                }
-                                else if (rollen.Contains("Zaalverantwoordelijke"))
-                                {
-                                    dashboardController = "Tafel";
-                                    dashboardAction = "Dashboard";
-                                }
-
-                                if (dashboardController != null)
-                                {
-                                    <li class="nav-item d-flex align-items-center">
-                                        <a class="nav-link text-dark d-flex align-items-center gap-1"
-                                           asp-controller="@dashboardController"
-                                           asp-action="@dashboardAction">
-                                            Dashboard
-                                            <i class="fa-solid fa-gauge-high"></i>
-                                        </a>
-                                    </li>
-                                }
-
                                 <li class="nav-item dropdown d-flex align-items-center">
                                     <a class="nav-link text-dark d-flex align-items-center"
                                        href="#"
@@ -136,6 +106,43 @@
                                         </li>
 
                                         <li><hr class="dropdown-divider" /></li>
+
+                                        @* Dashboard opties per rol *@
+                                        @if (rollen.Contains("Eigenaar"))
+                                        {
+                                            <li>
+                                                <a class="dropdown-item" asp-controller="AccountBeheer" asp-action="Index">
+                                                    <i class="fa-solid fa-gauge-high me-2"></i>
+                                                    Dashboard
+                                                </a>
+                                            </li>
+                                        }
+
+                                        @if (rollen.Contains("Kok") || rollen.Contains("Ober"))
+                                        {
+                                            <li>
+                                                <a class="dropdown-item" asp-controller="Bestelling" asp-action="Dashboard">
+                                                    <i class="fa-solid fa-gauge-high me-2"></i>
+                                                    Dashboard
+                                                </a>
+                                            </li>
+                                        }
+
+                                        @if (rollen.Contains("Zaalverantwoordelijke"))
+                                        {
+                                            <li>
+                                                <a class="dropdown-item" asp-controller="Tafel" asp-action="Dashboard">
+                                                    <i class="fa-solid fa-gauge-high me-2"></i>
+                                                    Dashboard
+                                                </a>
+                                            </li>
+                                        }
+
+                                        @* Divider alleen als er een dashboard is *@
+                                        @if (rollen.Any(r => r == "Eigenaar" || r == "Kok" || r == "Ober" || r == "Zaalverantwoordelijke"))
+                                        {
+                                            <li><hr class="dropdown-divider" /></li>
+                                        }
 
                                         <li>
                                             <a class="dropdown-item" asp-controller="Gebruiker" asp-action="Edit">
