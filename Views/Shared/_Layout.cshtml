@@ -144,6 +144,16 @@
                                             </a>
                                         </li>
 
+                                        @if (rollen.Contains("Eigenaar"))
+                                        {
+                                            <li>
+                                                <a class="dropdown-item" asp-controller="Parameter" asp-action="Index">
+                                                    <i class="fa-solid fa-gear me-2"></i>
+                                                    Systeemparameters beheren
+                                                </a>
+                                            </li>
+                                        }
+
                                         <li><hr class="dropdown-divider" /></li>
 
                                         <li class="px-3 pb-2">
