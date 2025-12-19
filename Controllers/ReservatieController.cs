@@ -280,32 +280,7 @@ namespace Restaurant.Controllers
 
             return input;
         }
-[Authorize(Roles = "Eigenaar")]
-        public async Task<IActionResult> Beheer(DateTime? datum, int? tijdslotId)
-        {
-            var vm = new ReservatieBeheerFilterViewModel
-            {
-                Datum = datum ?? DateTime.Today,
-                TijdslotId = tijdslotId,
-                Tijdsloten = await MapTijdslotenAsync()
-            };
-        
-            if (tijdslotId.HasValue)
-            {
-                var reservaties = await _unitOfWork.Reservaties
-                    .GetReservatieByTimeslotAndDate(tijdslotId.Value, vm.Datum.Value);
-        
-                vm.Reservaties = reservaties.Select(r => 
-                {
-                    var mapped = _mapper.Map<ReservatieBeheerViewModel>(r);
-                    mapped.Tijdsloten = vm.Tijdsloten;
-                    return mapped;
-                }).ToList();
-            }
-        
-            return View(vm);
-        }
-        
+
         [HttpGet]
         [Authorize(Roles = "Eigenaar")]
         public async Task<IActionResult> Edit(int id)
@@ -446,10 +421,10 @@ namespace Restaurant.Controllers
                 await _mailService.SendAsync(klant.Email, subject, htmlBody);
             }
         
-            return Json(new { 
-                success = true, 
+            return Json(new {
+                success = true,
                 message = "Reservatie succesvol gewijzigd",
-                redirectUrl = Url.Action("Beheer", new { datum = vm.Datum, tijdslotId = vm.TijdslotId })
+                redirectUrl = Url.Action("Index", "Tafel", new { datum = vm.Datum, tijdslotId = vm.TijdslotId })
             });
         }
         

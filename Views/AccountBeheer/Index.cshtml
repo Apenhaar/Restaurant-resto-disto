@@ -97,29 +97,7 @@
                 </div>
             </div>
         </div>
-
-        <!-- Tafels toewijzen -->
-        <div class="col-12 col-sm-6 col-lg-4">
-            <div class="card shadow-sm h-100 border-0 text-center">
-                <div class="card-body d-flex flex-column align-items-center">
-                    <div class="rounded-circle bg-light mb-3 d-flex align-items-center justify-content-center"
-                         style="width:3rem;height:3rem;">
-                        <i class="fa-solid fa-table-cells-large"></i>
-                    </div>
-                    <h5 class="card-title mb-1">Tafels</h5>
-                    <p class="card-text text-muted small mb-3">
-                        Tafels aan reservaties.
-                    </p>
-
-                    <a asp-controller="Tafel"
-                       asp-action="Index"
-                       class="btn btn-primary btn-sm mt-auto px-3">
-                        Wijs tafels toe
-                    </a>
-                </div>
-            </div>
-        </div>
-
+        
         <!-- Dranken beheren -->
         <div class="col-12 col-sm-6 col-lg-4">
             <div class="card shadow-sm h-100 border-0 text-center">
@@ -217,8 +195,8 @@
                         Reservatie gegevens wijzigen.
                     </p>
 
-                    <a asp-controller="Reservatie"
-                       asp-action="Beheer"
+                    <a asp-controller="Tafel"
+                       asp-action="Index"
                        class="btn btn-primary btn-sm mt-auto px-3">
                         Beheer reservaties
                     </a>
