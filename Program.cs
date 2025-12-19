@@ -95,4 +95,21 @@ using (var scope = app.Services.CreateScope())
     ParameterCache.Reload(ctx);
 }
 
-app.Run();
+// ✅ NIEUW: Seed test data (alleen in Development)
+if (app.Environment.IsDevelopment())
+{
+    using (var scope = app.Services.CreateScope())
+    {
+        try
+        {
+            await SeedData.Initialize(scope.ServiceProvider);
+        }
+        catch (Exception ex)
+        {
+            var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+            logger.LogError(ex, "❌ Fout bij seed data");
+        }
+    }
+}
+
+await app.RunAsync();

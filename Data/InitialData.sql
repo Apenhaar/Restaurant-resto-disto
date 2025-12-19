@@ -241,7 +241,7 @@ Het team van [RESTAURANT_NAAM]
 
 [CONTACT_EMAIL]'),
 (
-    1,
+    8,
     'WijzigingReservatieMail',
     'Wijziging van uw reservatie',
     '<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #f8f9fa;">
