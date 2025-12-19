@@ -16,5 +16,11 @@ namespace Restaurant.ViewModels
         public int MinAantalPersonen { get; set; }
         public bool IsGeselecteerd { get; set; }
         public bool IsBeschikbaar { get; set; }
+        public double Width { get; set; } = 2;
+        public double Height { get; set; } = 2;
+        public string Vorm { get; set; } = "circle";
+        public double PositionX { get; set; }
+        public double PositionY { get; set; }
     }
+
 }

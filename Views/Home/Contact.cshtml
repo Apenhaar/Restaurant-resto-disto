@@ -1,6 +1,327 @@
-﻿@{
+﻿@using Restaurant
+@{
     ViewData["Title"] = "Contact";
-}
-<h1>@ViewData["Title"]</h1>
 
-<p>Dit is de contactpagina</p>
+    var addrLine1 = ParameterCache.Get("Contact_AddressLine1") ?? "Resto Disto";
+    var addrLine2 = ParameterCache.Get("Contact_AddressLine2") ?? "Antwerpsesteenweg 115";
+    var addrCityPostal = ParameterCache.Get("Contact_CityPostal") ?? "2440 Geel, België";
+
+    var phone = ParameterCache.Get("Contact_Phone") ?? "+32 14 58 12 34";
+    var phoneHref = ParameterCache.Get("Contact_PhoneHref") ?? "tel:+3214581234";
+
+    var email = ParameterCache.Get("Contact_Email") ?? "info@restodisto.be";
+    var hoursMonThu = ParameterCache.Get("Contact_Hours_MonThu") ?? "11:00 - 22:00";
+    var hoursFriSat = ParameterCache.Get("Contact_Hours_FriSat") ?? "11:00 - 23:00";
+    var hoursSun = ParameterCache.Get("Contact_Hours_Sun") ?? "12:00 - 21:00";
+
+    var mapEmbedUrl = ParameterCache.Get("Contact_MapEmbedUrl") 
+                      ?? "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2499.8793456789!2d4.9867!3d51.1667!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47c150d0c0000001%3A0x1234567890abcdef!2sAntwerpsesteenweg%20115%2C%202440%20Geel!5e0!3m2!1snl!2sbe!4v1234567890";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            
+            <!-- Header -->
+            <div class="text-center mb-5">
+                <h1 class="display-4 fw-bold">Neem contact met ons op</h1>
+                <p class="lead text-muted text-dark" style="color: #000 !important;">
+                    Heb je vragen of opmerkingen? We horen graag van je!
+                </p>
+            </div>
+
+            <div class="row g-4">
+                
+                <!-- Contact Informatie -->
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body p-4">
+                            <h3 class="h5 fw-bold mb-4">
+                                <i class="fas fa-info-circle text-primary me-2"></i>
+                                Contactgegevens
+                            </h3>
+                            
+                            <!-- Adres -->
+                            <div class="mb-4">
+                                <div class="d-flex align-items-start">
+                                    <i class="fas fa-map-marker-alt text-primary me-3 mt-1"></i>
+                                    <div>
+                                        <h6 class="fw-bold mb-1">Adres</h6>
+                                        <p class="text-muted mb-0">
+                                            @addrLine1<br />
+                                            @addrLine2<br />
+                                            @addrCityPostal
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Telefoon -->
+                            <div class="mb-4">
+                                <div class="d-flex align-items-start">
+                                    <i class="fas fa-phone text-primary me-3 mt-1"></i>
+                                    <div>
+                                        <h6 class="fw-bold mb-1">Telefoon</h6>
+                                        <a href="@phoneHref" class="text-muted text-decoration-none">
+                                            @phone
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Email -->
+                            <div class="mb-4">
+                                <div class="d-flex align-items-start">
+                                    <i class="fas fa-envelope text-primary me-3 mt-1"></i>
+                                    <div>
+                                        <h6 class="fw-bold mb-1">Email</h6>
+                                        <a href="mailto:@email" class="text-muted text-decoration-none">
+                                            @email
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Openingsuren -->
+                            <div>
+                                <div class="d-flex align-items-start">
+                                    <i class="fas fa-clock text-primary me-3 mt-1"></i>
+                                    <div>
+                                        <h6 class="fw-bold mb-2">Openingsuren</h6>
+                                        <table class="table table-sm table-borderless text-muted mb-0">
+                                            <tbody>
+                                                <tr>
+                                                    <td class="ps-0">Ma - Do:</td>
+                                                    <td class="pe-0 text-end">@hoursMonThu</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="ps-0">Vr - Za:</td>
+                                                    <td class="pe-0 text-end">@hoursFriSat</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="ps-0">Zondag:</td>
+                                                    <td class="pe-0 text-end">@hoursSun</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Formulier -->
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body p-4">
+                            <h3 class="h5 fw-bold mb-4">
+                                <i class="fas fa-paper-plane text-primary me-2"></i>
+                                Stuur ons een bericht
+                            </h3>
+                            
+                            <form id="contactForm">
+                                @Html.AntiForgeryToken()
+                                
+                                <div class="row g-3">
+                                    <!-- Naam -->
+                                    <div class="col-md-6">
+                                        <label for="naam" class="form-label fw-semibold">
+                                            Naam <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="text" 
+                                               class="form-control" 
+                                               id="naam" 
+                                               name="naam"
+                                               placeholder="Uw volledige naam" 
+                                               required>
+                                    </div>
+
+                                    <!-- Email -->
+                                    <div class="col-md-6">
+                                        <label for="email" class="form-label fw-semibold">
+                                            Email <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="email" 
+                                               class="form-control" 
+                                               id="email" 
+                                               name="email"
+                                               placeholder="uw.email@voorbeeld.be" 
+                                               required>
+                                    </div>
+
+                                    <!-- Telefoon -->
+                                    <div class="col-md-6">
+                                        <label for="telefoon" class="form-label fw-semibold">
+                                            Telefoonnummer
+                                        </label>
+                                        <input type="tel" 
+                                               class="form-control" 
+                                               id="telefoon" 
+                                               name="telefoon"
+                                               placeholder="+32 123 45 67 89">
+                                    </div>
+
+                                    <!-- Onderwerp -->
+                                    <div class="col-md-6">
+                                        <label for="onderwerp" class="form-label fw-semibold">
+                                            Onderwerp <span class="text-danger">*</span>
+                                        </label>
+                                        <select class="form-select" id="onderwerp" name="onderwerp" required>
+                                            <option value="">Kies een onderwerp...</option>
+                                            <option value="reservatie">Vraag over reservatie</option>
+                                            <option value="menu">Vraag over het menu</option>
+                                            <option value="allergie">Allergie/dieetwensen</option>
+                                            <option value="evenement">Groepsreservatie/evenement</option>
+                                            <option value="klacht">Klacht</option>
+                                            <option value="compliment">Compliment</option>
+                                            <option value="anders">Andere vraag</option>
+                                        </select>
+                                    </div>
+
+                                    <!-- Bericht -->
+                                    <div class="col-12">
+                                        <label for="bericht" class="form-label fw-semibold">
+                                            Bericht <span class="text-danger">*</span>
+                                        </label>
+                                        <textarea class="form-control" 
+                                                  id="bericht" 
+                                                  name="bericht"
+                                                  rows="6" 
+                                                  placeholder="Typ hier uw bericht..."
+                                                  maxlength="1000"
+                                                  required></textarea>
+                                        <div class="form-text">Maximaal 1000 karakters</div>
+                                    </div>
+
+                                    <!-- Submit Button -->
+                                    <div class="col-12">
+                                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                                            <i class="fas fa-paper-plane me-2"></i>
+                                            Verstuur bericht
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Google Maps -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-body p-0">
+                            <h3 class="h5 fw-bold p-4 mb-0">
+                                <i class="fas fa-map text-primary me-2"></i>
+                                Vind ons
+                            </h3>
+                            <div class="ratio ratio-21x9" style="min-height: 400px;">
+                                <iframe src="@mapEmbedUrl"
+                                        style="border:0;" 
+                                        allowfullscreen="" 
+                                        loading="lazy" 
+                                        referrerpolicy="no-referrer-when-downgrade">
+                                </iframe>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .card {
+            transition: transform 0.2s ease-in-out;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+        }
+    </style>
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        $(document).ready(function() {
+            $('#contactForm').on('submit', function(e) {
+                e.preventDefault();
+                if (!this.checkValidity()) {
+                    this.classList.add('was-validated');
+                    return;
+                }
+                var formData = {
+                    naam: $('#naam').val().trim(),
+                    email: $('#email').val().trim(),
+                    telefoon: $('#telefoon').val().trim(),
+                    onderwerp: $('#onderwerp').val(),
+                    bericht: $('#bericht').val().trim(),
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                };
+                Swal.fire({
+                    title: 'Even geduld...',
+                    html: 'Je bericht wordt verstuurd',
+                    allowOutsideClick: false,
+                    didOpen: () => { Swal.showLoading(); }
+                });
+                setTimeout(function() {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Bericht verzonden!',
+                        html: '<strong>Bedankt voor je bericht!</strong><br><br>We nemen zo snel mogelijk contact met je op via <strong>' + formData.email + '</strong>.',
+                        confirmButtonText: 'Sluiten',
+                        confirmButtonColor: '#198754'
+                    }).then(() => {
+                        $('#contactForm')[0].reset();
+                        $('#contactForm').removeClass('was-validated');
+                    });
+                }, 1500);
+
+                /* UNCOMMENT DIT WANNEER JE EEN BACKEND ENDPOINT HEBT:
+
+                $.ajax({
+                    url: '@Url.Action("VerstuurContact", "Home")',
+                    type: 'POST',
+                    data: formData,
+                    success: function(response) {
+                        if (response.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Bericht verzonden!',
+                                html: '<strong>Bedankt voor je bericht!</strong><br><br>We nemen zo snel mogelijk contact met je op.',
+                                confirmButtonText: 'Sluiten',
+                                confirmButtonColor: '#198754'
+                            }).then(() => {
+                                $('#contactForm')[0].reset();
+                                $('#contactForm').removeClass('was-validated');
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Fout',
+                                text: response.message || 'Er ging iets mis bij het versturen.',
+                                confirmButtonColor: '#dc3545'
+                            });
+                        }
+                    },
+                    error: function() {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Fout',
+                            text: 'Er ging iets mis. Probeer het later opnieuw.',
+                            confirmButtonColor: '#dc3545'
+                        });
+                    }
+                });
+                */
+            });
+        });
+    </script>
+}

@@ -1,0 +1,50 @@
+﻿@model List<Restaurant.ViewModels.ParameterViewModel>
+@{
+    ViewData["Title"] = "Systeemparameters";
+}
+
+<h2 class="mb-4">Systeemparameters</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Fout"] != null)
+{
+    <div class="alert alert-danger">@TempData["Fout"]</div>
+}
+
+<p>
+    <a class="btn btn-primary" asp-action="Edit">Nieuwe parameter</a>
+</p>
+
+<table class="table table-striped" style="table-layout: fixed; width:100%">
+    <thead>
+        <tr>
+            <th style="width:25%">Naam</th>
+            <th>Waarde</th>
+            <th style="width:220px">Acties</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var p in Model)
+    {
+        <tr>
+            <td>@p.Naam</td>
+            <td>
+                <div title="@p.Waarde"
+                     style="max-width:100%; white-space:pre-wrap; word-break:break-word; overflow-wrap:break-word; overflow:hidden;">
+                    @p.Waarde
+                </div>
+            </td>
+            <td>
+                <a class="btn btn-sm btn-secondary" asp-action="Edit" asp-route-id="@p.Id">Wijzig</a>
+                <form asp-action="Delete" method="post" style="display:inline" onsubmit="return confirm('Weet je zeker dat je deze parameter wilt verwijderen?');">
+                    <input type="hidden" name="id" value="@p.Id" />
+                    <button type="submit" class="btn btn-sm btn-danger">Verwijder</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

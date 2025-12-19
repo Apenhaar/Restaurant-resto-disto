@@ -11,56 +11,68 @@
     Kies wat je wil beheren voor Resto Disto.
 </p>
 
-<div class="d-flex flex-column flex-md-row justify-content-center gap-4">
+<div class="row g-4 justify-content-center">
 
     @* ================== KOK ================== *@
     @if (User.IsInRole("Kok"))
     {
         <!-- Categorieën beheren -->
-        <div class="card shadow-sm" style="min-width:260px;">
-            <div class="card-body text-center">
-                <h4 class="card-title mb-3">Categorieën beheren</h4>
-                <p class="card-text">
-                    Beheer alle gerechten-categorieën van Resto Disto.
-                </p>
-
-                <a asp-controller="Categorie"
-                   asp-action="Index"
-                   class="btn btn-primary">
-                    Naar categorieën
-                </a>
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="card dashboard-card h-100">
+                <div class="card-body text-center d-flex flex-column">
+                    <div class="dashboard-icon mb-3">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <h4 class="card-title mb-2">Categorieën</h4>
+                    <p class="card-text text-muted mb-4 flex-grow-1">
+                        Indeling van gerechten.
+                    </p>
+                    <a asp-controller="Categorie"
+                       asp-action="Index"
+                       class="btn btn-primary dashboard-btn mt-auto">
+                        Beheer categorieën
+                    </a>
+                </div>
             </div>
         </div>
 
         <!-- Gerechten beheren -->
-        <div class="card shadow-sm" style="min-width:260px;">
-            <div class="card-body text-center">
-                <h4 class="card-title mb-3">Gerechten beheren</h4>
-                <p class="card-text">
-                    Voeg gerechten toe, wijzig ze of verwijder ze van het menu.
-                </p>
-
-                <a asp-controller="Menu"
-                   asp-action="Beheer"
-                   class="btn btn-primary">
-                    Naar gerechten
-                </a>
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="card dashboard-card h-100">
+                <div class="card-body text-center d-flex flex-column">
+                    <div class="dashboard-icon mb-3">
+                        <i class="fa-solid fa-utensils"></i>
+                    </div>
+                    <h4 class="card-title mb-2">Gerechten</h4>
+                    <p class="card-text text-muted mb-4 flex-grow-1">
+                        Gerechten op het menu.
+                    </p>
+                    <a asp-controller="Menu"
+                       asp-action="Beheer"
+                       class="btn btn-primary dashboard-btn mt-auto">
+                        Beheer gerechten
+                    </a>
+                </div>
             </div>
         </div>
 
         <!-- Bestellingen beheren (KOK) -->
-        <div class="card shadow-sm" style="min-width:260px;">
-            <div class="card-body text-center">
-                <h4 class="card-title mb-3">Bestellingen beheren</h4>
-                <p class="card-text">
-                    Beheer alle bestellingen van gerechten van de klant.
-                </p>
-
-                <a asp-controller="Levering"
-                   asp-action="KokBestellingen"
-                   class="btn btn-primary">
-                    Naar bestellingen
-                </a>
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="card dashboard-card h-100">
+                <div class="card-body text-center d-flex flex-column">
+                    <div class="dashboard-icon mb-3">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                    </div>
+                    <h4 class="card-title mb-2">Bestellingen</h4>
+                    <p class="card-text text-muted mb-4 flex-grow-1">
+                        Beheer alle bestellingen van gerechten van de klant.
+                    </p>
+                    <a asp-controller="Levering"
+                       asp-action="KokBestellingen"
+                       class="btn btn-primary dashboard-btn mt-auto">
+                        Naar bestellingen
+                    </a>
+                </div>
             </div>
         </div>
     }
@@ -69,20 +81,47 @@
     @if (User.IsInRole("Ober"))
     {
         <!-- Bestellingen beheren (OBER) -->
-        <div class="card shadow-sm" style="min-width:260px;">
-            <div class="card-body text-center">
-                <h4 class="card-title mb-3">Bestellingen beheren</h4>
-                <p class="card-text">
-                    Beheer alle bestellingen (eten + drinken) van de klant.
-                </p>
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="card dashboard-card h-100">
+                <div class="card-body text-center d-flex flex-column">
+                    <div class="dashboard-icon mb-3">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                    </div>
+                    <h4 class="card-title mb-2">Bestellingen</h4>
+                    <p class="card-text text-muted mb-4 flex-grow-1">
+                        Beheer alle bestellingen (eten + drinken) van de klant.
+                    </p>
+                    <a asp-controller="Levering"
+                       asp-action="OberBestellingen"
+                       class="btn btn-primary dashboard-btn mt-auto">
+                        Naar bestellingen
+                    </a>
+                </div>
+            </div>
+        </div>
 
-                <a asp-controller="Levering"
-                   asp-action="OberBestellingen"
-                   class="btn btn-primary">
-                    Naar bestellingen
-                </a>
+        <!-- Dranken beheren (OBER) -->
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="card dashboard-card h-100">
+                <div class="card-body text-center d-flex flex-column">
+                    <div class="dashboard-icon mb-3">
+                        <i class="fa-solid fa-wine-glass"></i>
+                    </div>
+                    <h4 class="card-title mb-2">Dranken</h4>
+                    <p class="card-text text-muted mb-4 flex-grow-1">
+                        Dranken op de kaart.
+                    </p>
+                    <a asp-controller="Menu"
+                       asp-action="BeheerDranken"
+                       class="btn btn-primary dashboard-btn mt-auto">
+                        Beheer dranken
+                    </a>
+                </div>
             </div>
         </div>
     }
 
 </div>
+
+
+}

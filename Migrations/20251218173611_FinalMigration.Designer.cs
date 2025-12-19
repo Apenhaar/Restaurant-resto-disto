@@ -12,8 +12,8 @@ using Restaurant.Data;
 namespace Restaurant.Migrations
 {
     [DbContext(typeof(RestaurantContext))]
-    [Migration("20251112132355_Initial_create")]
-    partial class Initial_create
+    [Migration("20251218173611_FinalMigration")]
+    partial class FinalMigration
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -247,6 +247,7 @@ namespace Restaurant.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Achternaam")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("Actief")
@@ -312,6 +313,7 @@ namespace Restaurant.Migrations
                         .HasColumnType("nvarchar(256)");
 
                     b.Property<string>("Voornaam")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
@@ -457,13 +459,16 @@ namespace Restaurant.Migrations
                     b.Property<int>("AantalPersonen")
                         .HasColumnType("int");
 
-                    b.Property<bool>("Bestaald")
+                    b.Property<bool>("Betaald")
                         .HasColumnType("bit");
 
-                    b.Property<DateTime?>("Datum")
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Datum")
                         .HasColumnType("date");
 
-                    b.Property<int>("EvaluatieAantalSterren")
+                    b.Property<int?>("EvaluatieAantalSterren")
                         .HasColumnType("int");
 
                     b.Property<string>("EvaluatieOpmerkingen")
@@ -476,11 +481,17 @@ namespace Restaurant.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<bool>("NeedsReminder")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Opmerking")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("TijdSlotId")
                         .HasColumnType("int");
+
+                    b.Property<bool>("ToonOpHomepage")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime?>("WelkomstmailVerstuurdOp")
                         .HasColumnType("date");
@@ -492,6 +503,33 @@ namespace Restaurant.Migrations
                     b.HasIndex("TijdSlotId");
 
                     b.ToTable("Reservatie", (string)null);
+                });
+
+            modelBuilder.Entity("Restaurant.Models.SentEmail", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsSuccessful")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Onderwerp")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Ontvanger")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("VerzendDatum")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SentEmail", (string)null);
                 });
 
             modelBuilder.Entity("Restaurant.Models.Sluitingsdag", b =>
@@ -547,14 +585,30 @@ namespace Restaurant.Migrations
                     b.Property<bool>("Actief")
                         .HasColumnType("bit");
 
+                    b.Property<double>("Height")
+                        .HasColumnType("float");
+
                     b.Property<int>("MinAantalPersonen")
                         .HasColumnType("int");
+
+                    b.Property<double>("PositionX")
+                        .HasColumnType("float");
+
+                    b.Property<double>("PositionY")
+                        .HasColumnType("float");
 
                     b.Property<string>("QrBarcode")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("TafelNummer")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Vorm")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("Width")
+                        .HasColumnType("float");
 
                     b.HasKey("Id");
 

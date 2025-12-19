@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Restaurant.Migrations
 {
     /// <inheritdoc />
-    public partial class CreateDatabase : Migration
+    public partial class FinalMigration : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -83,6 +83,22 @@ namespace Restaurant.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "SentEmail",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Ontvanger = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Onderwerp = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    VerzendDatum = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    IsSuccessful = table.Column<bool>(type: "bit", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_SentEmail", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Sluitingsdag",
                 columns: table => new
                 {
@@ -120,6 +136,11 @@ namespace Restaurant.Migrations
                     AantalPersonen = table.Column<int>(type: "int", nullable: false),
                     MinAantalPersonen = table.Column<int>(type: "int", nullable: false),
                     Actief = table.Column<bool>(type: "bit", nullable: false),
+                    PositionX = table.Column<double>(type: "float", nullable: false),
+                    PositionY = table.Column<double>(type: "float", nullable: false),
+                    Width = table.Column<double>(type: "float", nullable: false),
+                    Height = table.Column<double>(type: "float", nullable: false),
+                    Vorm = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     QrBarcode = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
@@ -188,8 +209,8 @@ namespace Restaurant.Migrations
                 columns: table => new
                 {
                     Id = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    Voornaam = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Achternaam = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    Voornaam = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Achternaam = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Adres = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Huisnummer = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Postcode = table.Column<string>(type: "nvarchar(max)", nullable: true),
@@ -338,15 +359,18 @@ namespace Restaurant.Migrations
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     KlantId = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    Datum = table.Column<DateTime>(type: "date", nullable: true),
+                    Datum = table.Column<DateTime>(type: "date", nullable: false),
                     AantalPersonen = table.Column<int>(type: "int", nullable: false),
                     TijdSlotId = table.Column<int>(type: "int", nullable: false),
                     Opmerking = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Bestaald = table.Column<bool>(type: "bit", nullable: false),
+                    Betaald = table.Column<bool>(type: "bit", nullable: false),
                     IsAanwezig = table.Column<bool>(type: "bit", nullable: false),
                     WelkomstmailVerstuurdOp = table.Column<DateTime>(type: "date", nullable: true),
-                    EvaluatieAantalSterren = table.Column<int>(type: "int", nullable: false),
-                    EvaluatieOpmerkingen = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    EvaluatieAantalSterren = table.Column<int>(type: "int", nullable: true),
+                    EvaluatieOpmerkingen = table.Column<string>(type: "nvarchar(max)", nullable: true),
+                    ToonOpHomepage = table.Column<bool>(type: "bit", nullable: false),
+                    NeedsReminder = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -572,6 +596,9 @@ namespace Restaurant.Migrations
 
             migrationBuilder.DropTable(
                 name: "PrijsProduct");
+
+            migrationBuilder.DropTable(
+                name: "SentEmail");
 
             migrationBuilder.DropTable(
                 name: "Sluitingsdag");

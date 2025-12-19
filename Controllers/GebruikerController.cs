@@ -201,12 +201,13 @@ namespace Restaurant.Controllers
                 new { email = model.Email, token = encodedToken }, Request.Scheme);
 
             var subject = "Wachtwoord resetten";
-            var body = $"Beste {user.Voornaam} {user.Achternaam},\n\n" +
-                       "Je ontving dit bericht omdat er een verzoek werd gedaan om het wachtwoord van je account te wijzigen.\n\n" +
-                       $"Klik op de volgende link om je wachtwoord te resetten:\n\n{resetLink}\n\n" +
+
+            var body = $"Beste {user.Voornaam} {user.Achternaam},<br/><br/>" +
+                       "Je ontving dit bericht omdat er een verzoek werd gedaan om het wachtwoord van je account te wijzigen.<br/><br/>" +
+                       $"<a target=\"_blank\" href=\"{resetLink}\">Klik hier om je wachtwoord te resetten</a><br/><br/>" +
                        "Als je dit niet hebt aangevraagd, negeer dan deze e-mail.";
 
-            var htmlBody = System.Net.WebUtility.HtmlEncode(body).Replace("\n", "<br/>");
+            var htmlBody = body;
 
             var result = await emailService.SendAsync(model.Email, subject, htmlBody);
 

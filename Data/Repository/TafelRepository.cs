@@ -78,6 +78,11 @@
                 .Where(t => tafelIds.Contains(t.Id))
                 .ToListAsync();
         }
+        public async Task<bool> TafelnummerExistsAsync(string tafelnummer, int? excludeId = null)
+        {
+            return await _context.Tafels
+                .AnyAsync(t => t.TafelNummer == tafelnummer && (!excludeId.HasValue || t.Id != excludeId.Value));
+        }
         
         
         

@@ -25,7 +25,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
+    <script src="https://cdn.jsdelivr.net/npm/fabric@latest/dist/index.min.js"></script>
     <style>
         .nav-item i {
             display: inline-flex;
@@ -33,11 +33,15 @@
             justify-content: center;
         }
     </style>
+    @* ✅ NIEUW: Render custom styles per view *@
+    @await RenderSectionAsync("Styles", required: false)
+
 </head>
 
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-light border-bottom box-shadow">
+        <nav class="navbar main-navbar navbar-expand-sm navbar-light border-bottom box-shadow">
+
             <div class="container-fluid">
 
                 <a class="navbar-brand d-flex align-items-center" asp-controller="Home" asp-action="HomePage">
@@ -53,9 +57,9 @@
                 <div class="navbar-collapse collapse d-sm-inline-flex">
                     <ul class="navbar-nav ms-auto">
 
-                        <li class="nav-item">
+@*                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-controller="Home" asp-action="HomePage">Home</a>
-                        </li>
+                        </li> *@
 
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-controller="Reservatie" asp-action="Create">Reserveer nu</a>
@@ -79,77 +83,99 @@
                         @if (SignInManager.IsSignedIn(User))
                         {
                             var user = await UserManager.GetUserAsync(User);
-                            var rollen = await UserManager.GetRolesAsync(user);
+                            
+                            // ✅ Check of user niet null is
+                            if (user != null)
+                            {
+                                var rollen = await UserManager.GetRolesAsync(user);
 
-                            string? dashboardController = null;
-                            string dashboardAction = "Index";
-
-                            if (rollen.Contains("Eigenaar"))
-                            {
-                                dashboardController = "AccountBeheer";
-                            }
-                            else if (rollen.Contains("Kok") || rollen.Contains("Ober"))
-                            {
-                                dashboardController = "Bestelling";
-                                dashboardAction = "Dashboard";
-                            }
-                            else if (rollen.Contains("Zaalverantwoordelijke"))
-                            {
-                                dashboardController = "Tafel";
-                                dashboardAction = "Dashboard";
-                            }
-
-                            if (dashboardController != null)
-                            {
-                                <li class="nav-item d-flex align-items-center">
-                                    <a class="nav-link text-dark d-flex align-items-center gap-1"
-                                       asp-controller="@dashboardController"
-                                       asp-action="@dashboardAction">
-                                        Dashboard
-                                        <i class="fa-solid fa-gauge-high"></i>
+                                <li class="nav-item dropdown d-flex align-items-center">
+                                    <a class="nav-link text-dark d-flex align-items-center"
+                                       href="#"
+                                       role="button"
+                                       data-bs-toggle="dropdown"
+                                       aria-expanded="false">
+                                        <i class="fa-solid fa-user fa-lg"></i>
                                     </a>
+
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li class="dropdown-header small">
+                                            <strong>@user.Voornaam @user.Achternaam</strong><br />
+                                            Rol: @string.Join(", ", rollen)<br />
+                                            <small class="text-muted">@user.Email</small>
+                                        </li>
+
+                                        <li><hr class="dropdown-divider" /></li>
+
+                                        @* Dashboard opties per rol *@
+                                        @if (rollen.Contains("Eigenaar"))
+                                        {
+                                            <li>
+                                                <a class="dropdown-item" asp-controller="AccountBeheer" asp-action="Index">
+                                                    <i class="fa-solid fa-gauge-high me-2"></i>
+                                                    Dashboard
+                                                </a>
+                                            </li>
+                                        }
+
+                                        @if (rollen.Contains("Kok") || rollen.Contains("Ober"))
+                                        {
+                                            <li>
+                                                <a class="dropdown-item" asp-controller="Bestelling" asp-action="Dashboard">
+                                                    <i class="fa-solid fa-gauge-high me-2"></i>
+                                                    Dashboard
+                                                </a>
+                                            </li>
+                                        }
+
+                                        @if (rollen.Contains("Zaalverantwoordelijke"))
+                                        {
+                                            <li>
+                                                <a class="dropdown-item" asp-controller="Tafel" asp-action="Dashboard">
+                                                    <i class="fa-solid fa-gauge-high me-2"></i>
+                                                    Dashboard
+                                                </a>
+                                            </li>
+                                        }
+
+                                        @* Divider alleen als er een dashboard is *@
+                                        @if (rollen.Any(r => r == "Eigenaar" || r == "Kok" || r == "Ober" || r == "Zaalverantwoordelijke"))
+                                        {
+                                            <li><hr class="dropdown-divider" /></li>
+                                        }
+
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Gebruiker" asp-action="Edit">
+                                                <i class="fa-regular fa-id-badge me-2"></i>
+                                                Profiel bewerken
+                                            </a>
+                                        </li>
+
+                                        @if (rollen.Contains("Eigenaar"))
+                                        {
+                                            <li>
+                                                <a class="dropdown-item" asp-controller="Parameter" asp-action="Index">
+                                                    <i class="fa-solid fa-gear me-2"></i>
+                                                    Systeemparameters beheren
+                                                </a>
+                                            </li>
+                                        }
+
+                                        <li><hr class="dropdown-divider" /></li>
+
+                                        <li class="px-3 pb-2">
+                                            <form asp-controller="Gebruiker" asp-action="Logout" method="post">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-danger w-100 d-flex align-items-center justify-content-center gap-2">
+                                                    <i class="fa-solid fa-right-from-bracket"></i>
+                                                    Uitloggen
+                                                </button>
+                                            </form>
+                                        </li>
+                                    </ul>
                                 </li>
                             }
-
-                            <li class="nav-item dropdown d-flex align-items-center">
-                                <a class="nav-link text-dark d-flex align-items-center"
-                                   href="#"
-                                   role="button"
-                                   data-bs-toggle="dropdown"
-                                   aria-expanded="false">
-                                    <i class="fa-solid fa-user fa-lg"></i>
-                                </a>
-
-                                <ul class="dropdown-menu dropdown-menu-end">
-                                    <li class="dropdown-header small">
-                                        <strong>@user.Voornaam @user.Achternaam</strong><br />
-                                        Rol: @string.Join(", ", rollen)<br />
-                                        <small class="text-muted">@user.Email</small>
-                                    </li>
-
-                                    <li><hr class="dropdown-divider" /></li>
-
-                                    <li>
-                                        <a class="dropdown-item" asp-controller="Gebruiker" asp-action="Edit">
-                                            <i class="fa-regular fa-id-badge me-2"></i>
-                                            Profiel bewerken
-                                        </a>
-                                    </li>
-
-                                    <li><hr class="dropdown-divider" /></li>
-
-                                    <li class="px-3 pb-2">
-                                        <form asp-controller="Gebruiker" asp-action="Logout" method="post">
-                                            @Html.AntiForgeryToken()
-                                            <button type="submit"
-                                                    class="btn btn-sm btn-outline-danger w-100 d-flex align-items-center justify-content-center gap-2">
-                                                <i class="fa-solid fa-right-from-bracket"></i>
-                                                Uitloggen
-                                            </button>
-                                        </form>
-                                    </li>
-                                </ul>
-                            </li>
                         }
                         else
                         {

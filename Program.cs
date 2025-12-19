@@ -1,16 +1,19 @@
-using System;
+﻿using System;
 using AutoMapper;
 using Restaurant.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Restaurant.Data;
 using Restaurant.Data.Repository;
-
-using Restaurant.Models;
+using QuestPDF.Infrastructure;
 
 using Restaurant.MailServices;
+using Restaurant;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// ✅ QuestPDF licentie instellen (Community = gratis voor o.a. onderwijs)
+QuestPDF.Settings.License = LicenseType.Community;
 
 builder.Services.AddControllersWithViews();
 
@@ -52,6 +55,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.Configure<ResendOptions>(builder.Configuration.GetSection("Resend"));
 builder.Services.AddHttpClient<IEmailService, ResendEmailService>()
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler());
+
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
@@ -59,6 +63,8 @@ builder.Services.AddSession(options =>
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
 });
+
+builder.Services.AddHostedService<Restaurant.Services.ReservatieReminderService>();
 
 var app = builder.Build();
 
@@ -83,4 +89,27 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=HomePage}/{id?}");
 
-app.Run();
+using (var scope = app.Services.CreateScope())
+{
+    var ctx = scope.ServiceProvider.GetRequiredService<RestaurantContext>();
+    ParameterCache.Reload(ctx);
+}
+
+// ✅ NIEUW: Seed test data (alleen in Development)
+if (app.Environment.IsDevelopment())
+{
+    using (var scope = app.Services.CreateScope())
+    {
+        try
+        {
+            await SeedData.Initialize(scope.ServiceProvider);
+        }
+        catch (Exception ex)
+        {
+            var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+            logger.LogError(ex, "❌ Fout bij seed data");
+        }
+    }
+}
+
+await app.RunAsync();

@@ -1,29 +1,52 @@
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = "Dashboard voor de zaalverantwoordelijke";
 }
 
-<h2 class="mb-4 text-center">Dashboard</h2>
+<h2 class="mb-4 text-center">Dashboard voor de zaalverantwoordelijke</h2>
 <p class="text-center mb-4">
     Kies wat je wil beheren voor Resto Disto.
 </p>
 
-<div class="d-flex flex-column flex-md-row justify-content-center gap-4">
+<div class="row g-4 justify-content-center">
 
-    <!-- Mails beheren -->
-    <div class="card shadow-sm" style="min-width:260px;">
-        <div class="card-body text-center">
-            <h4 class="card-title mb-3">Tafels Toewijzen</h4>
-            <p class="card-text">
-                De tafels aan de reservaties toewijzen.
-            </p>
-
-            <a asp-controller="Tafel"
-               asp-action="Index"
-               class="btn btn-primary">
-                Naar toewijzen
-            </a>
+    <!-- Tafels Toewijzen -->
+    <div class="col-12 col-md-6 col-lg-4">
+        <div class="card dashboard-card h-100">
+            <div class="card-body text-center d-flex flex-column">
+                <div class="dashboard-icon mb-3">
+                    <i class="fa-solid fa-table-cells-large"></i>
+                </div>
+                <h4 class="card-title mb-2">Tafels</h4>
+                <p class="card-text text-muted mb-4 flex-grow-1">
+                    Tafels aan reservaties.
+                </p>
+                <a asp-controller="Tafel"
+                   asp-action="Index"
+                   class="btn btn-primary dashboard-btn mt-auto">
+                    Wijs tafels toe
+                </a>
+            </div>
         </div>
     </div>
 
+    <!-- Afrekenen -->
+    <div class="col-12 col-md-6 col-lg-4">
+        <div class="card dashboard-card h-100">
+            <div class="card-body text-center d-flex flex-column">
+                <div class="dashboard-icon mb-3">
+                    <i class="fa-solid fa-cash-register"></i>
+                </div>
+                <h4 class="card-title mb-2">Afrekenen</h4>
+                <p class="card-text text-muted mb-4 flex-grow-1">
+                    Overzichten van reservaties, omzet & feedback.
+                </p>
+                <a asp-controller="Afreken"
+                   asp-action="TafelOverzicht"
+                   class="btn btn-primary dashboard-btn mt-auto">
+                    Bekijk rapporten
+                </a>
+            </div>
+        </div>
+    </div>
 
 </div>

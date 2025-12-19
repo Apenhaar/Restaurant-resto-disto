@@ -459,6 +459,9 @@ namespace Restaurant.Migrations
                     b.Property<bool>("Betaald")
                         .HasColumnType("bit");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("Datum")
                         .HasColumnType("date");
 
@@ -475,11 +478,17 @@ namespace Restaurant.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<bool>("NeedsReminder")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Opmerking")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("TijdSlotId")
                         .HasColumnType("int");
+
+                    b.Property<bool>("ToonOpHomepage")
+                        .HasColumnType("bit");
 
                     b.Property<DateTime?>("WelkomstmailVerstuurdOp")
                         .HasColumnType("date");
@@ -504,20 +513,20 @@ namespace Restaurant.Migrations
                     b.Property<bool>("IsSuccessful")
                         .HasColumnType("bit");
 
-                    b.Property<string>("Recipient")
+                    b.Property<string>("Onderwerp")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime>("SentDate")
+                    b.Property<string>("Ontvanger")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("VerzendDatum")
                         .HasColumnType("datetime2");
-
-                    b.Property<string>("Subject")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
 
-                    b.ToTable("SentEmails");
+                    b.ToTable("SentEmail", (string)null);
                 });
 
             modelBuilder.Entity("Restaurant.Models.Sluitingsdag", b =>
@@ -573,14 +582,30 @@ namespace Restaurant.Migrations
                     b.Property<bool>("Actief")
                         .HasColumnType("bit");
 
+                    b.Property<double>("Height")
+                        .HasColumnType("float");
+
                     b.Property<int>("MinAantalPersonen")
                         .HasColumnType("int");
+
+                    b.Property<double>("PositionX")
+                        .HasColumnType("float");
+
+                    b.Property<double>("PositionY")
+                        .HasColumnType("float");
 
                     b.Property<string>("QrBarcode")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("TafelNummer")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Vorm")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("Width")
+                        .HasColumnType("float");
 
                     b.HasKey("Id");
 

@@ -2,29 +2,30 @@
 @model TafelViewModel
 
 @{
-    ViewData["Title"] = "Tafel toewijzen";
+    ViewData["Title"] = "Reservaties";
 }
 
-<h2 class="mb-4">Tafel toewijzen</h2>
+<h2 class="mb-4">Reservaties & tafels toewijzen</h2>
 
 <form method="get" id="filterForm">
     <div class="row">
         <div class="col-md-6">
             <div class="form-group">
                 <label>Datum</label>
-                <input asp-for="Datum" 
-                       name="datum" 
-                       type="date" 
+                <input asp-for="Datum"
+                       name="datum"
+                       type="date"
                        class="form-control"
-                       onchange="document.getElementById('filterForm').submit()"  />
+                       value="@Model.Datum.ToString("yyyy-MM-dd")"
+                       onchange="document.getElementById('filterForm').submit()" />
             </div>
         </div>
         <div class="col-md-6">
             <div class="form-group">
                 <label>Tijdslot</label>
-                <select name="tijdslotId" 
+                <select name="tijdslotId"
                         asp-for="TijdslotId"
-                        class="form-control" 
+                        class="form-control"
                         asp-items="@(new SelectList(Model.Tijdsloten, "Id", "Naam"))"
                         onchange="document.getElementById('filterForm').submit()">
                     <option value="">-- Selecteer een tijdslot --</option>
@@ -44,7 +45,7 @@
                 <div class="col-md-4 mb-3">
                     <div class="card">
                         <div class="card-body">
-                            <h5 class="card-title">@reservatie.KlantNaam 
+                            <h5 class="card-title">@reservatie.KlantNaam
                                 @if (reservatie.IsAanwezig)
                                 {
                                 <span class="badge bg-success ms-2">Aanwezig</span>
@@ -53,17 +54,23 @@
                                 <strong>Datum:</strong> @reservatie.Datum.ToString("dd/MM/yyyy")<br/>
                                 <strong>Tijdslot:</strong> @reservatie.TijdslotNaam<br/>
                                 <strong>Personen:</strong> @reservatie.AantalPersonen<br/>
-                                @if (!string.IsNullOrEmpty(reservatie.Opmerking))
+                                @if (! string.IsNullOrEmpty(reservatie.Opmerking))
                                 {
                                     <strong>Opmerking:</strong> @reservatie.Opmerking<br/>
                                 }
-                                <strong>Tafels:</strong> @(reservatie.ToegewezenTafelIds.Any() 
-                                    ? string.Join(", ", reservatie.ToegewezenTafelIds) 
+                                <strong>Tafels:</strong> @(reservatie.ToegewezenTafelIds.Any()
+                                    ? string.Join(", ", reservatie.ToegewezenTafelIds)
                                     : "Nog niet toegewezen")
                             </p>
                             <button class="btn btn-primary" onclick="openTafelModal(@reservatie.Id)">
                                 <i class="fa-solid fa-chair"></i>
                             </button>
+                            @if (User.IsInRole("Eigenaar"))
+                            {
+                                <button class="btn btn-warning ms-2" onclick="openEditModal(@reservatie.Id)">
+                                    <i class="fa-solid fa-pen-to-square"></i></button> 
+                            }
+                           
                             @if(reservatie.IsAanwezig)
                             {
                                 <button class="btn btn-secondary disabled ms-2" onclick="markeerAanwezig(@reservatie.Id)">
@@ -96,25 +103,69 @@ else
 }
 
 <div class="modal fade" id="tafelModal" tabindex="-1">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
         <div class="modal-content" id="modalContent"></div>
     </div>
 </div>
+
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content" id="editModalContent"></div>
+    </div>
+</div>
+
+<style>
+    /* Override Bootstrap modal defaults */
+    #tafelModal .modal-body {
+        padding: 1rem;
+    }
+
+    #tafelModal .modal-xl {
+        max-width: 1000px;
+    }
+</style>
 
 @section Scripts {
     <script>
         function openTafelModal(reservatieId) {
             $.get('@Url.Action("GetTafels", "Tafel")?reservatieId=' + reservatieId, function(data) {
                 $('#modalContent').html(data);
-                $('#tafelModal').modal('show');
-                
-                // Bind submit handler na laden van modal content
-                bindTafelFormSubmit();
+                var myModal = new bootstrap.Modal(document.getElementById('tafelModal'));
+
+                // Initialiseer canvas NADAT modal DOM is geladen
+                myModal.show();
+
+                // Wacht tot modal animatie klaar is
+                $('#tafelModal').on('shown.bs.modal', function () {
+                    if (typeof initializeTafelCanvas === 'function') {
+                        initializeTafelCanvas();
+                    }
+                    bindTafelFormSubmit();
+                });
+
+                $('#tafelModal').on('hidden.bs.modal', function () {
+                    // Cleanup canvas bij sluiten
+                    if (typeof tafelCanvas !== 'undefined' && tafelCanvas) {
+                        tafelCanvas.dispose();
+                        tafelCanvas = null;
+                    }
+                    $('#modalContent').empty();
+                });
+
             });
         }
-        
-        function bindTafelFormSubmit() {
-            $('form[action*="WijsTafelsToe"]').off('submit').on('submit', function(e) {
+
+        function openEditModal(reservatieId) {
+            $.get('@Url.Action("Edit", "Reservatie")?id=' + reservatieId, function(data) {
+                $('#editModalContent').html(data);
+                var editModal = new bootstrap.Modal(document.getElementById('editModal'));
+                editModal.show();
+                bindEditFormSubmit();
+            });
+        }
+
+        function bindEditFormSubmit() {
+            $('form[action*="Edit"]').off('submit').on('submit', function(e) {
                 e.preventDefault();
                 
                 var form = $(this);
@@ -126,7 +177,8 @@ else
                     data: formData,
                     success: function(response) {
                         if (response.success) {
-                            $('#tafelModal').modal('hide');
+                            var editModal = bootstrap.Modal.getInstance(document.getElementById('editModal'));
+                            editModal.hide();
                             Swal.fire({
                                 icon: 'success',
                                 title: 'Gelukt',
@@ -156,10 +208,56 @@ else
                 });
             });
         }
+
+        function bindTafelFormSubmit() {
+            $('form[action*="WijsTafelsToe"]').off('submit').on('submit', function(e) {
+                e.preventDefault();
+
+                var form = $(this);
+                var formData = form.serialize();
+
+                $.ajax({
+                    url: form.attr('action'),
+                    type: 'POST',
+                    data: formData,
+                    success: function(response) {
+                        if (response.success) {
+                            var myModal = bootstrap.Modal.getInstance(document.getElementById('tafelModal'));
+                            myModal.hide();
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Gelukt',
+                                text: response.message,
+                                confirmButtonColor: '#198754',
+                                timer: 2000
+                            }).then(() => {
+                                window.location.href = response.redirectUrl;
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Fout',
+                                text:  response.message,
+                                confirmButtonColor: '#dc3545'
+                            });
+                        }
+                    },
+                    error: function() {
+                        Swal.fire({
+                            icon: 'error',
+                            title:  'Fout',
+                            text: 'Er is een onverwachte fout opgetreden.',
+                            confirmButtonColor: '#dc3545'
+                        });
+                    }
+                });
+            });
+        }
+        
         function markeerAanwezig(reservatieId) {
             Swal.fire({
                 title: 'Klant aanwezig?',
-                text: "Markeer deze reservatie als aanwezig",
+                text:  "Markeer deze reservatie als aanwezig",
                 icon: 'question',
                 showCancelButton: true,
                 confirmButtonColor: '#198754',
@@ -193,4 +291,3 @@ else
         }
     </script>
 }
-
